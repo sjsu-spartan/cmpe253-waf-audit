@@ -4,6 +4,9 @@
 > Track confirmed: **Track A**. Solo project. Follows the Initial-Report checklist from the
 > course slides. See [`../../subagents/cmpe253-sec01.agents.md`](../../subagents/cmpe253-sec01.agents.md).
 >
+> **Selected Topic & Full Design Paper**: See [`cloudflare-waf-governance-audit-design.md`](cloudflare-waf-governance-audit-design.md)
+> for the complete Cloudflare ML WAF audit, risk register, and offline probe design.
+>
 > **Non-negotiables (do not violate):** no live system testing or real user data; offline/
 > synthetic/authorized-public evidence only; IEEE citations; separate claims from evidence.
 

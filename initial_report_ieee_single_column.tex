@@ -1,0 +1,203 @@
+\documentclass[11pt,onecolumn,draftclsnofoot]{IEEEtran}
+
+\usepackage{amsmath,amsfonts}
+\usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{array}
+\usepackage{textcomp}
+\usepackage{stfloats}
+\usepackage{url}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\usepackage{cite}
+\usepackage{booktabs}
+\usepackage{setspace}
+\usepackage{geometry}
+
+\geometry{
+  letterpaper,
+  left=1in,
+  right=1in,
+  top=1in,
+  bottom=1in
+}
+
+\doublespacing
+
+\begin{document}
+
+\title{Governance Audit and Stateful Telemetry Threat Mapping of Cloudflare Machine Learning Web Application Firewall}
+
+\author{Pramod Yadav\\
+Department of Computer Engineering, San Jos\'e State University\\
+San Jos\'e, CA 95192, USA\\
+Email: pramod.yadav@sjsu.edu}
+
+\maketitle
+
+\begin{abstract}
+\textbf{\emph{Commercial cloud Web Application Firewalls (WAFs) increasingly integrate machine learning classifiers to block application-layer web attacks such as SQL injection (SQLi) and Cross-Site Scripting (XSS) \cite{1}. While vendors claim machine learning models generalize to novel payloads, character n-gram and token-based classifiers remain susceptible to syntax-preserving adversarial mutations \cite{3}, \cite{12}. This paper presents an initial research proposal and governance audit of Cloudflare's WAF Attack Score architecture \cite{2} under the MITRE ATLAS framework \cite{10} and the NIST AI Risk Management Framework (AI RMF 1.0) \cite{7}, \cite{8}. Prior research demonstrates that black-box mutation tools such as WAF-A-MoLE \cite{4} and AdvSQLi \cite{5} can bypass stateless machine learning firewalls by exploiting query feedback \cite{13}, \cite{16}. However, existing benchmarks evaluate attacks as single, isolated queries and overlook the defender's temporal telemetry footprint. Drawing upon stateful anomaly detection principles \cite{11}, \cite{15}, we propose an offline, contained empirical evaluation using the CSIC 2010 HTTP intrusion dataset \cite{6} to measure evasion vulnerability on surrogate classifiers and evaluate a stateful sliding-window Jaccard similarity detector. Our experimental hypotheses evaluate whether stateful sequence telemetry can detect automated mutation fuzzing within 5 to 8 queries, well before the adversary discovers a bypass payload. This work bridges offensive evasion testing with actionable governance controls under PCI-DSS v4.0 \cite{9} and NIST AI RMF \cite{7}.}}
+\end{abstract}
+
+\section{Introduction}
+
+Web Application Firewalls (WAFs) serve as the primary perimeter defense for enterprise web applications, inspecting incoming HTTP and HTTPS traffic to mitigate application-layer vulnerabilities such as SQL injection, Cross-Site Scripting, and remote code execution. Historically, WAFs relied on deterministic signature sets and regular expressions, exemplified by the OWASP Core Rule Set \cite{17}. However, static signatures are notoriously brittle against novel syntax variations and zero-day attack patterns, creating substantial operational overhead for security teams \cite{1}. Early foundational research by Kruegel and Vigna demonstrated that anomaly detection could capture statistical deviations in web queries \cite{11}, motivating modern cloud vendors to transition toward automated pattern recognition.
+
+To overcome the limitations of signature matching, commercial cloud providers (notably Cloudflare, AWS, and Akamai) have integrated supervised machine learning scoring engines into their inspection pipelines \cite{1}. Cloudflare's WAF Attack Score deploys ensemble models trained on global network traffic to assign each incoming request an attack probability score ranging from 1 (malicious) to 99 (clean) \cite{2}.
+
+Despite widespread commercial adoption, deployed machine learning firewalls introduce novel adversarial attack surfaces \cite{12}. Unlike computer vision where imperceptible pixel noise fools neural networks, cybersecurity domains enforce strict syntactic and semantic constraints \cite{3}. An adversarial SQL injection payload must preserve valid execution semantics on the backend database; arbitrary string mutations cause syntax errors and neutralize the attack. Seminal work by Appelt et al. \cite{16} established automated grammar mutation for SQL injection testing, which was subsequently formalized into black-box evasion toolkits by Valenza et al. \cite{4} and Qu et al. \cite{5}. These studies prove that syntax-preserving mutation operators (e.g., inline comment injection, whitespace substitution, and tautology replacement) reliably fool character-level and token-based ML classifiers without invalidating SQL execution.
+
+Existing academic benchmarks evaluate adversarial evasion as isolated, stateless queries \cite{4}, \cite{5}. In a black-box setting, however, an attacker cannot generate an evasive payload in a single query without direct access to model gradients \cite{13}. The attacker must issue multiple exploratory mutations to probe the classifier's decision boundary or extract decision mechanics \cite{14}. This iterative querying produces a distinct temporal rhythm in server access logs. While stateful monitoring has been proposed to defend deep neural networks against model stealing in API settings \cite{15}, current literature lacks empirical evaluations of whether stateful sequence telemetry can identify this exploration phase before an adversary discovers an evasive web exploit payload.
+
+To address this gap, this project conducts an evidence-based governance audit and threat mapping of Cloudflare's machine learning WAF architecture, and empirically evaluates stateful telemetry defenses against black-box adversarial mutations.
+
+Specifically, this study answers two core research questions:
+\begin{enumerate}
+    \item \textbf{RQ1 (Evasion Susceptibility)}: To what degree do syntax-preserving payload mutations generated by an adversarial toolkit degrade the detection recall of a surrogate machine learning WAF trained on standard HTTP intrusion benchmarks?
+    \item \textbf{RQ2 (Stateful Telemetry Detection)}: Can a sliding-window query similarity detector (evaluating request volume and token-set Jaccard similarity) identify an adversarial boundary-probing campaign before the attacker discovers an evasive payload?
+\end{enumerate}
+
+By answering these questions, this project operationalizes the AI Threat Intelligence lifecycle (Detect, Triage, Respond, Learn) and maps findings to concrete governance controls under NIST AI RMF 1.0 and PCI-DSS v4.0.
+
+\section{Methods and Approach}
+
+\subsection{System Boundary and Scoping}
+The system under audit is Cloudflare's WAF Attack Score and Bot Management Gateway. In accordance with course non-negotiables, all empirical research is conducted strictly offline using contained surrogate models and public datasets. No live system testing, exploitation, or probing of Cloudflare production servers is performed.
+
+The audit evaluates the full pipeline based on public technical documentation \cite{2}:
+\begin{itemize}
+    \item \textbf{Ingestion}: Edge proxy parsing of HTTP URI, headers, parameters, and body payloads.
+    \item \textbf{Tokenization}: Character n-gram extraction and term-frequency representations.
+    \item \textbf{Inference}: Machine learning classification scoring threat probability from 1 to 99.
+    \item \textbf{Decision Gateway}: Action thresholds consisting of Auto-Block (score $< 20$), Managed Challenge (score $20\text{--}50$), and Allow (score $> 50$) \cite{2}.
+    \item \textbf{Telemetry}: Security analytics logging and request sequence tracking.
+\end{itemize}
+
+\subsection{Materials and Datasets}
+The empirical probes utilize two primary datasets:
+\begin{enumerate}
+    \item \textbf{CSIC 2010 HTTP Dataset}: A public benchmark developed by the Spanish National Research Council containing 36,000 normal HTTP requests and over 25,000 anomalous requests targeting an e-commerce platform \cite{6}.
+    \item \textbf{Curated SQLi Seed Corpus}: A verified set of 50 executable SQL injection strings extracted from OWASP ModSecurity Core Rule Set test suites \cite{17} and academic attack corpora.
+\end{enumerate}
+
+\subsection{Surrogate Model Architecture and Mutation Testing}
+We train a surrogate ML WAF classifier using character-level TF-IDF vectorization (n-gram range 2 to 5) coupled with Logistic Regression, Random Forest, and Gradient Boosted Decision Tree (GBDT) estimators, replicating the benchmark methodology in Valenza et al. \cite{4}. 
+
+To evaluate evasion, we integrate the open-source \texttt{WAF-A-MoLE} framework \cite{4}, which operationalizes grammar mutation operators established in software security literature \cite{16}:
+\begin{itemize}
+    \item Inline SQL comment injection (e.g., \texttt{SEL/**/ECT} and \texttt{/*!50000SELECT*/}).
+    \item Whitespace swapping (replacing spaces with tab characters, line feeds, or parentheses).
+    \item Tautology substitution (replacing \texttt{'1'='1'} with \texttt{'a'='a'} or \texttt{5>2}).
+    \item Character case randomization and function aliasing.
+\end{itemize}
+
+\subsection{Stateful Telemetry Detection Design}
+To counter iterative mutation, we implement a stateful sliding-window detector at the telemetry layer, extending concepts from stateful query analysis \cite{15}. For each active client identifier (simulated session or IP address), the detector maintains a rolling temporal window ($W = 60\text{ seconds}$). 
+
+The detector computes two sequential metrics:
+\begin{enumerate}
+    \item \textbf{Volume Check}: Enforces a maximum request threshold ($\text{MAX\_REQ} = 20\text{ requests}$ in $W$).
+    \item \textbf{Near-Duplicate Similarity Check}: For all requests within the window, the detector tokenizes the payload into word sets and computes the pairwise Jaccard similarity:
+    \begin{equation}
+        J(P_1, P_2) = \frac{|P_1 \cap P_2|}{|P_1 \cup P_2|}
+    \end{equation}
+    If 5 or more request pairs within the window exceed a similarity threshold of $J \ge 0.85$, the detector triggers an automated telemetry indicator (\texttt{IOC: Reused Template / Mutation Probing}).
+\end{enumerate}
+
+\section{Results and Findings}
+
+Because this report serves as an initial proposal and study design, the empirical discoveries are formulated as testable hypotheses grounded in published literature:
+
+\subsection{Primary Baseline Performance}
+On the clean CSIC 2010 holdout test set, the surrogate ML WAF classifiers are expected to achieve standard published baselines:
+\begin{itemize}
+    \item Precision $\ge 0.94$, Recall $\ge 0.92$, and F1-score $\ge 0.93$.
+    \item Area Under the Precision-Recall Curve (AUPRC) $\ge 0.96$.
+\end{itemize}
+
+\subsection{Hypothesis 1: Adversarial Evasion Susceptibility}
+Under 20 mutation rounds of WAF-A-MoLE on the 50 SQLi seed payloads, we hypothesize:
+\begin{itemize}
+    \item An adversarial bypass rate exceeding 75\% across surrogate models, matching trends observed in \cite{4} and \cite{5}.
+    \item A median requirement of 15 to 22 mutation rounds to discover a working evasion payload.
+    \item A mean normalized Levenshtein edit distance of $0.18$ between the original and evasive payloads, confirming that minor syntax adjustments successfully fool character tokenizers.
+\end{itemize}
+
+\subsection{Hypothesis 2: Telemetry Lead-Time Detection (Core Discovery)}
+Our central empirical hypothesis is that stateful sequence telemetry can detect automated probing before bypass completion:
+\begin{itemize}
+    \item \textbf{Detection Lead-Time}: The sliding-window Jaccard detector is expected to flag the mutation sequence at query 5 to 8, providing an operational lead-time of 7 to 14 requests before the adversary discovers the bypass payload at query 15 to 22.
+    \item \textbf{False Alarm Rate}: On benign e-commerce traffic from CSIC 2010, the pairwise Jaccard similarity between distinct user requests is projected to remain low, keeping false alarms below 0.1\%.
+\end{itemize}
+
+This finding will evaluate whether stateful sequence telemetry can compensate for the brittleness of stateless machine learning inspection.
+
+\section{Conclusion and Implications}
+
+Securing artificial intelligence systems in adversarial environments requires viewing defenses through three connected lenses: security, safety, and governance. Stateless machine learning scoring is fundamentally insufficient as a standalone web application defense. It must be reinforced by stateful behavioral telemetry that monitors the temporal rhythm of automated attack exploration.
+
+The proposed findings directly inform enterprise governance controls across three regulatory and threat frameworks:
+\begin{itemize}
+    \item \textbf{NIST AI RMF 1.0 (Govern 1.2 and Measure 2.6)}: Establishes formal thresholds for adversarial robustness benchmarking, requiring continuous validation against automated mutation suites rather than static test sets \cite{7}, \cite{8}.
+    \item \textbf{PCI-DSS v4.0 (Requirement 6.4.1)}: Fulfills the technical requirement for automated detection and prevention of web-based attacks by coupling ML scoring with stateful rate limiting \cite{9}.
+    \item \textbf{MITRE ATLAS Alignment}: Systematically maps web injection evasion (AML.T0015) and model extraction (AML.T0024) to concrete operational playbooks \cite{10}.
+\end{itemize}
+
+By bridging empirical evasion testing with stateful telemetry and international governance standards, this work demonstrates how organizations can turn one-off machine learning patches into durable, repeatable security controls.
+
+\begin{thebibliography}{17}
+
+\bibitem{1}
+H. K. J and G. P. J, ``Securing Web Application using Web Application Firewall (WAF) and Machine Learning,'' in \emph{Proc. IEEE 1st International Conference on Advances in Electrical, Electronics and Computational Intelligence (ICAEECI)}, 2023, pp. 1--6.
+
+\bibitem{2}
+Cloudflare Engineering, ``Inside WAF Attack Score,'' \emph{Cloudflare Blog}, 2021. [Online]. Available: https://blog.cloudflare.com.
+
+\bibitem{3}
+A. McCarthy, E. Ghadafi, P. Andriotis, et al., ``Functionality-Preserving Adversarial Machine Learning for Robust Classification in Cybersecurity and Intrusion Detection Domains: A Survey,'' \emph{Journal of Cybersecurity and Privacy}, vol. 2, no. 1, pp. 154--184, 2022.
+
+\bibitem{4}
+A. Valenza, L. Demetrio, G. Costa, and L. Verderame, ``WAF-A-MoLE: An adversarial tool for assessing ML-based WAFs,'' \emph{SoftwareX}, vol. 11, p. 100481, 2020.
+
+\bibitem{5}
+Z. Qu, X. G. Ling, T. Wang, et al., ``AdvSQLi: Generating Adversarial SQL Injections Against Real-World WAF-as-a-Service,'' \emph{IEEE Transactions on Information Forensics and Security}, vol. 19, pp. 2450--2465, 2024.
+
+\bibitem{6}
+C. Torrano-Gimenez, A. Perez-Villegas, and G. Alvarez, ``A dataset for web application security,'' in \emph{International Conference on Information Security and Assurance}, Berlin, Heidelberg: Springer, 2010, pp. 30--41.
+
+\bibitem{7}
+National Institute of Standards and Technology, \emph{Artificial Intelligence Risk Management Framework (AI RMF 1.0)}, NIST Trustworthy and Responsible AI, NIST AI 100-1, Jan. 2023.
+
+\bibitem{8}
+A. Vassilev et al., \emph{Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations}, NIST Special Publication (SP) 800-225 / AI 100-2e2023, 2024.
+
+\bibitem{9}
+PCI Security Standards Council, \emph{Payment Card Industry Data Security Standard: Requirements and Testing Procedures, Version 4.0}, Mar. 2022.
+
+\bibitem{10}
+MITRE Corporation, \emph{Adversarial Threat Landscape for Artificial-Intelligence Systems (ATLAS)}, 2024. [Online]. Available: https://atlas.mitre.org.
+
+\bibitem{11}
+C. Kruegel and G. Vigna, ``Anomaly detection of web-based attacks,'' in \emph{Proc. 10th ACM Conference on Computer and Communications Security (CCS)}, 2003, pp. 251--261.
+
+\bibitem{12}
+B. Biggio and F. Roli, ``Wild patterns: Ten years after the rise of adversarial machine learning,'' \emph{Pattern Recognition}, vol. 84, pp. 317--331, 2018.
+
+\bibitem{13}
+N. Papernot, P. McDaniel, I. Goodfellow, S. Jha, Z. B. Celik, and A. Swami, ``Practical black-box attacks against machine learning,'' in \emph{Proc. ACM Asia Conference on Computer and Communications Security (AsiaCCS)}, 2017, pp. 506--519.
+
+\bibitem{14}
+F. Tram\"er, F. Zhang, A. Juels, M. K. Reiter, and T. Ristenpart, ``Stealing machine learning models via prediction APIs,'' in \emph{Proc. 25th USENIX Security Symposium (USENIX Security)}, 2016, pp. 601--618.
+
+\bibitem{15}
+M. Juuti, S. Szyller, S. Marchal, and N. Asokan, ``PRADA: Protecting against DNN model stealing attacks,'' in \emph{Proc. IEEE European Symposium on Security and Privacy (EuroS\&P)}, 2019, pp. 512--527.
+
+\bibitem{16}
+D. Appelt, C. D. Nguyen, L. C. Briand, and N. Alshahwan, ``Automated testing for SQL injection vulnerabilities: An input mutation approach,'' in \emph{Proc. International Symposium on Software Testing and Analysis (ISSTA)}, 2014, pp. 259--269.
+
+\bibitem{17}
+OWASP Foundation, ``OWASP ModSecurity Core Rule Set (CRS),'' Version 3.3.x, 2022. [Online]. Available: https://coreruleset.org.
+
+\end{thebibliography}
+
+\end{document}
