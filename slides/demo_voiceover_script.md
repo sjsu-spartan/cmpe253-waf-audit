@@ -1,6 +1,6 @@
 # CMPE 253 4-Act Visual Workbench Voiceover Script (~3.5 to 4.0 Minutes)
 
-Tailored for **Option B** (record the silent terminal screen first in OBS/QuickTime, then read this voiceover in iMovie while watching playback). Every screen transition and milestone pause is built right into `./demo/record_demo.sh`.
+Tailored for **Option B** (record the silent terminal screen first in OBS/QuickTime, then read this voiceover in iMovie while watching playback). Every screen transition and milestone pause is built right into `./demo/run_waf_audit.sh`.
 
 ---
 
@@ -12,10 +12,10 @@ Tailored for **Option B** (record the silent terminal screen first in OBS/QuickT
 
 ```bash
 cd /Users/sp1ffygeek/Code/spartan-msai/courses/CMPE253-ThreatIntel/project
-./demo/record_demo.sh
+./demo/run_waf_audit.sh
 ```
 
-*(For an ~18-second dry-run preview before recording, run `./demo/record_demo.sh --fast`.)*
+*(For an ~18-second dry-run preview before recording, run `./demo/run_waf_audit.sh --fast`.)*
 
 ---
 
