@@ -27,6 +27,15 @@
 }
 
 \doublespacing
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.75}
 
 \newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
@@ -34,7 +43,7 @@
 \newcommand{\includefigure}[3]{%
   \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.86\textwidth]{#1}%
+    \includegraphics[width=0.78\textwidth]{#1}%
     \caption{#2}
     \label{#3}
   \end{figure}
@@ -53,6 +62,7 @@ CMPE 253 Track A: Governance Audit and Threat Mapping (Final Report)}
 \maketitle
 
 \begin{abstract}
+\singlespacing
 \textbf{\emph{This project audits Cloudflare's machine learning Web Application Firewall (WAF Attack Score, 1 to 99) against MITRE ATLAS, NIST AI RMF 1.0, and PCI-DSS v4.0. Working strictly offline on deduplicated CSIC 2010 HTTP logs (34,585 unique requests from 97,065 raw records after removing 4,014 header-conflict rows and 58,466 duplicates), we train three character n-gram TF-IDF surrogates (Logistic Regression AUPRC 0.9920, Random Forest 0.9847, GBDT 0.9802) that initially block all 50 curated SQL injection seeds. Under 20 rounds of syntax-preserving mutation across five random seeds, Logistic Regression sees 64.0\% Auto-Block bypass and 20.0\% Allow bypass (median 56.5 queries, Levenshtein distance 0.854), Random Forest loses 79.6\% of Auto-Blocks without crossing Allow, and GBDT holds 2.0\% Block bypass at lower clean recall (0.8466). Because black-box search takes dozens of probes, a 60-second sliding-window Jaccard detector ($J \ge 0.85$, at least five pairs) with cross-IP (URI, JA4) grouping catches 100.0\% of evading campaigns at median Query 11.0 (+47.0 queries lead time; +45.5 at 8 to 12\,s pacing) while recovering from per-IP failure (0.0\%) under rotating proxies. Benign false alarms stay at 0.000\% across 500 browsing sessions (7,522 requests) and 200 single-endpoint burst sessions (2,849 requests). Adding six random nonce parameters at 5.0\,s or slower pacing drops Jaccard catch to 26.0\% to 30.0\%, showing why stateful telemetry must be layered with RFC normalization and SQL AST fallback.}}
 \end{abstract}
 
@@ -249,6 +259,7 @@ Coverage is high for grammar-constrained SQLi and iterative probing, and moderat
 \input{tables/tab_control_stack}
 
 \subsection{NIST AI RMF 1.0 and PCI-DSS v4.0 Governance Alignment}
+\label{sec:governance}
 Table~\ref{tab:nist_pci_mapping} maps each technical and operational control to regulatory requirements. Under NIST AI RMF 1.0 \cite{nist2023airmf,vassilev2024aml}, the stack covers Govern 1.2 (explicit risk tolerances between false-positive drop-off and bypass exposure), Map 1.5 (documented system scope and black-box adversary assumptions), Measure 2.6 and 2.7 (ongoing adversarial stress testing and drift tracking), and Manage 2.4 (automated step-up throttling and canary rollbacks tied to telemetry alerts). For payment environments, pairing ML Attack Score with stateful sequence rate limiting, AST verification, and structured SIEM logs supports PCI-DSS v4.0 Requirements 6.4.1 and 10.2 \cite{pcidss2022v4}.
 
 \input{tables/tab_nist_pci_mapping}
@@ -277,7 +288,9 @@ Stateless character n-gram ML inspection forces a clear tradeoff between clean r
 
 Our adaptive nonce-stuffing test also shows that single-layer Jaccard telemetry drops to 26.0\% to 30.0\% catch when an attacker pairs random query parameters with sub-cap pacing. Combining RFC normalization (TC-1), stateful sequence telemetry (TC-2), and deterministic SQL AST fallback on ambiguous scores (TC-3), backed by CI/CD red-teaming and drift checks, turns quiet single-request evasion into auditable edge defense aligned with NIST AI RMF 1.0 and PCI-DSS v4.0.
 
+{\singlespacing
 \bibliographystyle{IEEEtran}
 \bibliography{references}
+}
 
 \end{document}
