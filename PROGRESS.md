@@ -67,7 +67,7 @@ Maps all 56 Linear issues in team `F26` (project `P-F26-3`) to exact project fil
 | **F26-44** | F26-8 | Subtask 8.2: Document Organizational Control Specifications | `report/tables/tab_control_stack.tex` (OC-1 to OC-3) | Done |
 | **F26-45** | F26-8 | Subtask 8.3: Map Controls to NIST AI RMF 1.0 | `report/tables/tab_nist_pci_mapping.tex` | Done |
 | **F26-46** | F26-8 | Subtask 8.4: Map Controls to PCI-DSS v4.0 Requirement 6.4 | `report/tables/tab_nist_pci_mapping.tex` (Req 6.4.1 & 10.2) | Done |
-| **F26-47** | F26-9 | Subtask 9.1: Synthesize Empirical Results into Final Report | `report/final_report_scaffold.tex` (all 8 tables + 7 figures wired; compiles with 0 warnings; author prose blocks remain) | Author Action Pending |
+| **F26-47** | F26-9 | Subtask 9.1: Synthesize Empirical Results into Final Report | `report/final_report.tex` (complete draft with all 12 tables, 7 figures, 20 verified references; 0 LaTeX warnings; ready for author review and Canvas PDF export) | Done (Review Pending) |
 | **F26-48** | F26-9 | Subtask 9.2: Document and Package Reproducible Code Repository | `README.md`, `requirements.txt` (pinned), `PROGRESS.md`, `CONTRACT.md` | Done |
 | **F26-49** | F26-9 | Subtask 9.3: Create Presentation Slide Deck (10-15 slides) | `slides/presentation_outline.md` (14-slide timed blueprint; visual deck assembly pending author) | Author Action Pending |
 | **F26-50** | F26-9 | Subtask 9.4: Record Project Demo Video | `demo/run_demo.py` (verified live on trained LR model; recording/live Zoom demo pending author) | Author Action Pending |
