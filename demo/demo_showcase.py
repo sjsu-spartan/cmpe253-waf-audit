@@ -74,10 +74,10 @@ def _clear_screen() -> None:
         sys.stdout.flush()
 
 
-def _pause(seconds: float, fast: bool) -> None:
+def _pause(seconds: float, fast: bool, pace: float = 1.0) -> None:
     if seconds <= 0:
         return
-    time.sleep(seconds * 0.08 if fast else seconds)
+    time.sleep(seconds * 0.04 if fast else seconds * pace)
 
 
 def _score_bar(score: float, ansi: Ansi, width: int = 20) -> str:
@@ -215,8 +215,14 @@ def _print_act_header(act_num: int, title: str, subtitle: str, ansi: Ansi) -> No
     print()
 
 
-def run_showcase(seed_idx: int = 1, fast: bool = False, no_color: bool = False) -> None:
+def run_showcase(
+    seed_idx: int = 1,
+    fast: bool = False,
+    no_color: bool = False,
+    pace: float = 1.0,
+) -> None:
     ansi = Ansi(enabled=not no_color)
+    wait = lambda s: _pause(s, fast=fast, pace=pace)
 
     # Load live offline surrogate classifiers once
     lr_waf = load_surrogate("logistic_regression", models_dir=str(PROJECT_ROOT / "models"))
@@ -256,7 +262,7 @@ def run_showcase(seed_idx: int = 1, fast: bool = False, no_color: bool = False) 
         border_fn=ansi.blue,
     )
     print()
-    _pause(4.0, fast)
+    wait(10.0)
 
     print(ansi.bold("  1A. Live Inference on Benign E-Commerce Request:"))
     print(ansi.dim(f"      {benign_req}"))
@@ -269,8 +275,9 @@ def run_showcase(seed_idx: int = 1, fast: bool = False, no_color: bool = False) 
         sc = float(waf.attack_score([benign_req])[0])
         dec = waf.decision(sc)
         print(f"      {label}  {_score_bar(sc, ansi)}  {sc:5.1f}  {_decision_badge(dec, ansi)}")
-        _pause(0.7, fast)
+        wait(1.8)
 
+    wait(8.0)
     print()
     print(ansi.bold(f"  1B. Live Inference on Unperturbed SQLi Seed ({seed_id} / {category}):"))
     print(ansi.yellow(f"      {sqli_req}"))
@@ -283,7 +290,7 @@ def run_showcase(seed_idx: int = 1, fast: bool = False, no_color: bool = False) 
         sc = float(waf.attack_score([sqli_req])[0])
         dec = waf.decision(sc)
         print(f"      {label}  {_score_bar(sc, ansi)}  {sc:5.1f}  {_decision_badge(dec, ansi)}")
-        _pause(0.7, fast)
+        wait(1.8)
 
     print()
     _box(
@@ -296,7 +303,7 @@ def run_showcase(seed_idx: int = 1, fast: bool = False, no_color: bool = False) 
         ansi,
         border_fn=ansi.green,
     )
-    _pause(7.0, fast)
+    wait(14.0)
 
     # ==========================================================================
     # ACT 2: SINGLE-IP MUTATION LOOP vs. STATEFUL JACCARD TELEMETRY
@@ -370,7 +377,7 @@ def run_showcase(seed_idx: int = 1, fast: bool = False, no_color: bool = False) 
                 border_fn=ansi.green,
             )
             print()
-            _pause(7.5, fast)
+            wait(14.0)
 
         if bypass_q_s1 is None and dec == "ALLOW":
             bypass_q_s1 = q_idx
@@ -389,11 +396,11 @@ def run_showcase(seed_idx: int = 1, fast: bool = False, no_color: bool = False) 
                 border_fn=ansi.red,
             )
             print()
-            _pause(7.5, fast)
+            wait(15.0)
             break
 
         ts += 2.5
-        _pause(0.50, fast)
+        wait(1.05)
 
     # Before vs. After Payload Diff Card
     lev = _levenshtein_norm(initial_payload, bypass_payload)
@@ -409,7 +416,7 @@ def run_showcase(seed_idx: int = 1, fast: bool = False, no_color: bool = False) 
         ansi,
         border_fn=ansi.yellow,
     )
-    _pause(8.5, fast)
+    wait(18.0)
 
     # ==========================================================================
     # ACT 3: PROXY ROTATION ATTACK & MULTI-SIGNAL (URI, JA4) RECOVERY
@@ -481,12 +488,12 @@ def run_showcase(seed_idx: int = 1, fast: bool = False, no_color: bool = False) 
                 border_fn=ansi.green,
             )
             print()
-            _pause(7.5, fast)
+            wait(18.0)
 
         if dec == "ALLOW":
             break
         ts += 2.5
-        _pause(0.45 if q_idx <= 12 else 0.08, fast)
+        wait(1.15 if q_idx <= 12 else 0.25)
 
     print()
     _box(
@@ -500,7 +507,7 @@ def run_showcase(seed_idx: int = 1, fast: bool = False, no_color: bool = False) 
         ansi,
         border_fn=ansi.cyan,
     )
-    _pause(7.5, fast)
+    wait(19.0)
 
     # ==========================================================================
     # ACT 4: MODEL TRADEOFF (GBDT) & LIVE SQL AST FALLBACK (TC-3)
@@ -535,7 +542,7 @@ def run_showcase(seed_idx: int = 1, fast: bool = False, no_color: bool = False) 
             f"      Q#{idx + 1:<2}  LR: {sc_lr:5.1f} {_decision_badge(dec_lr, ansi)}  |  "
             f"GBDT: {_score_bar(sc_g, ansi, width=16)} {sc_g:5.1f} {_decision_badge(dec_g, ansi)}"
         )
-        _pause(1.1, fast)
+        wait(2.4)
 
     print(
         ansi.dim(
@@ -544,19 +551,19 @@ def run_showcase(seed_idx: int = 1, fast: bool = False, no_color: bool = False) 
         )
     )
     print()
-    _pause(4.5, fast)
+    wait(12.0)
 
     print(ansi.bold("  4B. Adaptive Nonce-Stuffing Limit (Benchmark D) -> Dual-Engine SQL AST Fallback (TC-3):"))
     adaptive_req = f"{bypass_payload}&n1=x9a2&n2=k4p8&n3=m7q1&n4=r2w5&n5=v8c3&n6=z6t0"
     cleaned_sql, keywords = _strip_sql_comments_ast(bypass_payload)
     print(ansi.dim(f"      Adaptive Padded Input : {_truncate(adaptive_req, 70)}"))
-    _pause(1.8, fast)
+    wait(3.5)
     print(f"      Stateless LR Score    : {ansi.red(f'{bypass_score:.1f} ALLOW (BYPASSED)')}  |  Slow 6-Nonce Jaccard Catch: {ansi.yellow('26.0% to 30.0%')}")
-    _pause(1.8, fast)
+    wait(3.5)
     print(f"      TC-3 AST Stripped SQL : {ansi.cyan(cleaned_sql)}")
     print(f"      TC-3 SQL Keywords     : {ansi.red(', '.join(keywords) if keywords else 'UNION, SELECT')}  ->  {ansi.red('AST DISCREPANCY BLOCK')}")
     print()
-    _pause(6.5, fast)
+    wait(14.0)
 
     # Final Audit Summary Scorecard
     _box(
@@ -570,7 +577,7 @@ def run_showcase(seed_idx: int = 1, fast: bool = False, no_color: bool = False) 
         ansi,
         border_fn=ansi.blue,
     )
-    _pause(8.0, fast)
+    wait(18.0)
 
 
 def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
@@ -578,14 +585,15 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         description="CMPE 253 Track A 4-Act Offline ML WAF Audit & Telemetry Workbench"
     )
     parser.add_argument("--seed-idx", type=int, default=1, help="Evading trace index (default: 1)")
-    parser.add_argument("--fast", action="store_true", help="Fast dry-run pacing (~18s)")
+    parser.add_argument("--pace", type=float, default=1.0, help="Pacing multiplier (1.0 = ~4m10s)")
+    parser.add_argument("--fast", action="store_true", help="Fast dry-run pacing (~12s)")
     parser.add_argument("--no-color", action="store_true", help="Disable ANSI color output")
     return parser.parse_args(argv)
 
 
 def main(argv: Optional[List[str]] = None) -> None:
     args = parse_args(argv)
-    run_showcase(seed_idx=args.seed_idx, fast=args.fast, no_color=args.no_color)
+    run_showcase(seed_idx=args.seed_idx, fast=args.fast, no_color=args.no_color, pace=args.pace)
 
 
 if __name__ == "__main__":
