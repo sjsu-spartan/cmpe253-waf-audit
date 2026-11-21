@@ -1,0 +1,28 @@
+\begin{table}[htbp]
+\centering
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.20}
+\caption{Governance Traceability Matrix Mapping Controls and Empirical Probes to NIST AI RMF 1.0 and PCI-DSS v4.0}
+\label{tab:nist_pci_mapping}
+\begin{tabularx}{\textwidth}{@{}L{1.15in}L{0.78in}L{0.92in}YY@{}}
+\toprule
+\textbf{Framework Control} & \textbf{Mapped Controls} & \textbf{Linked Probe / Artifact} & \textbf{Compliance Requirement Addressed} & \textbf{Verifiable Audit Evidence} \\
+\midrule
+NIST AI RMF 1.0: Govern 1.2 \cite{nist2023airmf} & OC-1, OC-2, TC-3 & Risk Register (Table~\ref{tab:risk_register}); Decision Tier Policy & Establish transparent risk tolerances balancing malicious bypass rates against benign false-positive impact. & Documented Attack Score thresholds ($<20$, 20 to 50, $>50$), 4-hour FP SLA logs, and CI gate policy. \\
+\midrule
+NIST AI RMF 1.0: Map 1.5 \cite{nist2023airmf} & TC-1, Scope Boundary & Architecture Diagram (Fig.~\ref{fig:architecture}); ATLAS Table~\ref{tab:atlas_ttp_mapping} & Formalize system boundaries, ingress interfaces, stakeholder harm surfaces, and black-box adversary assumptions. & Signed scope boundary matrix, evidence inventory (DOC-01 to DOC-11), and documented disclosure gaps. \\
+\midrule
+NIST AI RMF 1.0: Measure 2.6 \cite{nist2023airmf,vassilev2024aml} & OC-1, TC-3 & Probe 1 Mutation Stress Test (Table~\ref{tab:probe1_results}) & Evaluate AI models continuously for adversarial evasion resilience under realistic domain constraints. & Reproducible 5-seed evasion rates, query-to-bypass distributions, and Levenshtein distance logs. \\
+\midrule
+NIST AI RMF 1.0: Measure 2.7 \cite{nist2023airmf} & TC-2, OC-3 & Probe 2 Stateful Telemetry Sweep (Table~\ref{tab:probe2_results}) & Track operational security metrics, false-alarm bounds, and drift indicators across production-like streams. & Detection lead-time metrics, benign false positive rates ($<0.1\%$ target), and shadow divergence logs. \\
+\midrule
+NIST AI RMF 1.0: Manage 2.4 \cite{nist2023airmf} & TC-2, OC-2, OC-3 & Stateful IOC Alerts; Canary Rollback Policy & Connect automated monitoring signals to rapid containment, proactive throttling, and safe model rollback. & Automated IOC trigger logs (\texttt{Reused Template Probing}), rate-limit actions, and rollback records. \\
+\midrule
+PCI-DSS v4.0: Req 6.4.1 \cite{pcidss2022v4} & TC-1, TC-2, TC-3 & Baseline + Probe 1 + Probe 2 Defense Pipeline & Protect public-facing web applications with automated technical controls that detect and prevent web attacks. & Combined ML Attack Score + AST validation + stateful sequence throttling audit report. \\
+\midrule
+PCI-DSS v4.0: Req 10.2 \cite{pcidss2022v4} & TC-2, OC-2, OC-3 & SIEM Event Logs; Telemetry Sweeps & Maintain automated, tamper-evident audit trails and anomaly logs for all edge security enforcement events. & Structured JSON telemetry streams logging client JA4, Jaccard pair counts, Attack Score, and actions. \\
+\bottomrule
+\end{tabularx}
+\end{table}

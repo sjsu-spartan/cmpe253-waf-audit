@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Probe 2 Stateful Sliding-Window Telemetry Detection Results ($W = 60$\,s, $J \ge 0.85$, $\ge 5$ Pairs)}
+\label{tab:probe2_results}
+\begin{tabularx}{\textwidth}{@{}L{1.80in}YYYYY@{}}
+\toprule
+\textbf{Evaluation Scenario} & \textbf{Pre-Evasion Catch} & \textbf{Med. Alert Query} & \textbf{Med. Evasion Query} & \textbf{Med. Lead Time} & \textbf{Benign Req. FPR} \\
+\midrule
+Standard Pacing (Single-IP) & 100.00\% & 11.0 & 56.5 & +47.0 & 0.000\% \\
+Standard Pacing (Rotating IP, Per-IP Only) & 0.00\% & N/A & 56.5 & N/A & 0.000\% \\
+Standard Pacing (Rotating IP, URI + JA4) & 100.00\% & 11.0 & 56.5 & +47.0 & 0.000\% \\
+Low-and-Slow Pacing (Rotating IP, URI + JA4) & 100.00\% & 15.0 & 56.5 & +45.5 & 0.000\% \\
+\bottomrule
+\multicolumn{6}{@{}p{\textwidth}@{}}{
+\footnotesize \emph{Note:} Evaluated across all Probe 1 traces (tokenizer mode: \texttt{word\_and\_char3}) and 500 simulated benign CSIC 2010 sessions (7522 requests). Lead Time = Evasion Query $-$ Alert Query.}
+\end{tabularx}
+\end{table}

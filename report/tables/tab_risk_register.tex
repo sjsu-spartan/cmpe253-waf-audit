@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+\centering
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.20}
+\caption{Track A Risk Register Matrix with Anchored Likelihood $\times$ Impact ($L \times I$) Scoring and Residual Risk}
+\label{tab:risk_register}
+\begin{tabularx}{\textwidth}{@{}L{0.26in}L{1.45in}L{0.78in}YL{0.76in}L{1.22in}@{}}
+\toprule
+\textbf{ID} & \textbf{Risk Statement \& Asset} & \textbf{Initial $L \times I$} & \textbf{Proposed Controls} & \textbf{Residual $L \times I$} & \textbf{Evidence Signal} \\
+\midrule
+R1 & Syntax-preserving SQLi mutations bypass ML Attack Score; threatens DB integrity & $4 \times 5 = 20$ (Critical) & Domain-constrained adversarial training (OC-1); dual-engine SQL AST fallback (TC-3); strict normalization (TC-1) & $2 \times 4 = 8$ (Medium) & AST vs. ML score discrepancy log spikes \\
+\midrule
+R2 & Distributed low-and-slow probing extracts ML decision boundary; threatens model confidentiality & $4 \times 3 = 12$ (High) & Stateful 60s sliding-window Jaccard detector with URI + JA4 clustering (TC-2); threshold score jittering & $2 \times 2 = 4$ (Low) & Near-duplicate query alerts ($\ge 5$ pairs, $J \ge 0.85$) in 60s window \\
+\midrule
+R3 & Parsing asymmetry between edge tokenizer and origin DB parser; threatens defense integrity & $3 \times 4 = 12$ (High) & Strict RFC HTTP canonicalization prior to tokenization (TC-1); bounded parse depth; fail-closed timeout policy & $1 \times 4 = 4$ (Low) & Inspection timeout counters and malformed MIME parse error rates \\
+\midrule
+R4 & Elevated false positive challenge rate on benign traffic; threatens availability and user trust & $3 \times 3 = 9$ (Medium) & Managed Challenge intermediate gating [20, 50]; structured FP review queue with 4-hour remediation SLA (OC-2) & $2 \times 2 = 4$ (Low) & Managed Challenge drop-off rate and verified customer FP tickets \\
+\midrule
+R5 & Headless client and JA4 fingerprint spoofing evades bot scoring; threatens client filtering & $4 \times 3 = 12$ (High) & Multi-signal behavioral biometrics; cross-IP URI + JA4 sequence correlation (TC-2); step-up client attestation & $2 \times 3 = 6$ (Medium) & Canvas/audio browser entropy mismatch and headless challenge failures \\
+\midrule
+R6 & Application traffic concept drift degrades ML detection recall over time; threatens model accuracy & $3 \times 4 = 12$ (High) & Weekly clean-holdout drift benchmarking; automated canary shadow model deployment and rollback gates (OC-3) & $1 \times 3 = 3$ (Low) & Prediction divergence score between shadow and production models \\
+\bottomrule
+\multicolumn{6}{@{}p{\textwidth}@{}}{\footnotesize \emph{Note:} Risk tiers follow the standardized 4-tier scale: Low (1 to 5), Medium (6 to 10), High (11 to 15), and Critical (16 to 25). Transitions are plotted in Fig.~\ref{fig:risk_heatmap}.}
+\end{tabularx}
+\end{table}

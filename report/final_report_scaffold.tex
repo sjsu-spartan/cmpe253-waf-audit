@@ -1,0 +1,228 @@
+\documentclass[12pt,onecolumn,draftclsnofoot]{IEEEtran}
+
+% CMPE 253 Track A Final Report Scaffold (Single-Column, Double-Spaced, 12pt Times New Roman)
+% Target length: 18 to 20 pages double-spaced when [AUTHOR PROSE] blocks are completed.
+% Modular note: For a 10 to 12 page variant, move Tables tab_evidence_inventory and
+% tab_nist_pci_mapping plus Section VIII subsections into an optional Appendix.
+
+\usepackage{mathptmx}
+\usepackage{amsmath,amsfonts}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{ragged2e}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{setspace}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{float}
+
+\geometry{
+  letterpaper,
+  left=1in,
+  right=1in,
+  top=1in,
+  bottom=1in
+}
+
+\doublespacing
+
+% Calibrated column types guaranteeing all tables fit strictly inside 6.5in textwidth
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+
+% Scaffold callout macro for Turnitin-safe author-written narrative sections
+\newcommand{\authorprose}[1]{%
+  \begin{quote}
+  \singlespacing
+  \footnotesize
+  \color{blue!55!black}
+  \noindent\textbf{[AUTHOR PROSE]} #1
+  \end{quote}
+}
+
+% Graceful figure loader: embeds PNG when generated, else renders a clean boxed placeholder
+\newcommand{\includefigureorplaceholder}[4]{%
+  \begin{figure}[htbp]
+    \centering
+    \IfFileExists{#1}{%
+      \includegraphics[width=0.96\textwidth]{#1}%
+    }{%
+      \fbox{\parbox{0.92\textwidth}{\centering\vspace{1.2em}\footnotesize\texttt{[PENDING FIGURE: #1]}\\[0.4em]#4\vspace{1.2em}}}%
+    }%
+    \caption{#2}
+    \label{#3}
+  \end{figure}
+}
+
+\begin{document}
+
+\title{Governance Audit and Stateful Telemetry Threat Mapping of Cloudflare Machine Learning Web Application Firewall}
+
+\author{Pramod Yadav\\
+Department of Computer Engineering, San Jos\'e State University\\
+San Jos\'e, CA 95192, USA\\
+Email: pramod.yadav@sjsu.edu\\
+CMPE 253 Track A: Governance Audit and Threat Mapping (Final Report)}
+
+\maketitle
+
+\begin{abstract}
+\authorprose{Write 180 to 250 words in italic bold IEEE abstract style summarizing: (1) Cloudflare ML WAF Attack Score audit scope under MITRE ATLAS \cite{mitre2024atlas}, NIST AI RMF 1.0 \cite{nist2023airmf}, and PCI-DSS v4.0 \cite{pcidss2022v4}; (2) offline surrogate evaluation on deduplicated CSIC 2010 \cite{torrano2010csic}; (3) key empirical Probe 1 bypass rates across Logistic Regression, Random Forest, and GBDT under 20 rounds of WAF-A-MoLE style SQLi mutation \cite{valenza2020wafamole}; (4) key Probe 2 stateful sliding-window Jaccard and URI+JA4 lead-time detection results and benign false-positive rate; and (5) how the layered technical and organizational control stack reduces residual risk.}
+\end{abstract}
+
+% ==============================================================================
+\section{Introduction}
+\label{sec:intro}
+% ==============================================================================
+
+\authorprose{Target 1.5 to 2.0 pages double-spaced. Expand the Initial Report introduction into four concise paragraphs: (1) evolution from signature WAFs such as OWASP ModSecurity CRS \cite{owasp2022crs} and early statistical anomaly detection \cite{kruegel2003anomaly} to commercial cloud ML scoring engines such as Cloudflare WAF Attack Score \cite{hkj2023waf,cloudflare2021attackscore}; (2) adversarial vulnerability of character n-gram classifiers under functionality-preserving SQLi mutations \cite{biggio2018wild,mccarthy2022survey,appelt2014sqli,valenza2020wafamole,qu2024advsqli,amouei2022rat}; (3) the core literature gap that black-box evasion requires iterative query probing \cite{papernot2017blackbox,tramer2016stealing}, creating a detectable temporal footprint analogous to stateful model-stealing defenses \cite{juuti2019prada}; and (4) explicit summary of empirical findings and governance contributions.}
+
+This audit investigates two falsifiable research questions:
+\begin{enumerate}
+  \item \textbf{RQ1 (Evasion Susceptibility)}: To what degree do syntax-preserving SQL injection mutations degrade detection recall across surrogate ML WAF classifiers trained on standard HTTP intrusion benchmarks?
+  \item \textbf{RQ2 (Stateful Telemetry Detection)}: Can a sliding-window query similarity detector (combining request volume, pairwise Jaccard token overlap, and URI plus JA4 multi-signal clustering) flag an iterative mutation campaign before the adversary discovers a bypass payload, while keeping benign false alarms low?
+\end{enumerate}
+
+% ==============================================================================
+\section{System Architecture, Audit Scope, and Evidence Inventory}
+\label{sec:arch}
+% ==============================================================================
+
+\subsection{Cloudflare ML WAF Edge Inspection Pipeline}
+\authorprose{Target 0.75 to 1.0 page. Walk through the five pipeline phases shown in Fig.~\ref{fig:architecture}: Edge Ingestion (Anycast proxy, JA3/JA4 TLS fingerprinting, RFC normalization), Feature Tokenization (character n-grams 2 to 5, word tokens, entropy), ML Attack Score Inference (1 malicious to 99 clean) \cite{cloudflare2021attackscore}, Decision Gateway ($<20$ Auto-Block, 20 to 50 Managed Challenge, $>50$ Allow), and the proposed Stateful Telemetry plus Dual-Engine SQL AST Fallback layer.}
+
+\includefigureorplaceholder{../figures/fig_architecture.png}{Cloudflare ML WAF Edge Inspection Pipeline and Proposed Stateful Telemetry and Dual-Engine AST Fallback Layer.}{fig:architecture}{Run \texttt{src/generate\_governance\_figs.py} to render the 300-DPI architecture diagram.}
+
+\subsection{Stakeholders, Protected Assets, and Harm Surface}
+\authorprose{Target 0.5 page. Detail the three stakeholder groups (enterprise web operators, legitimate end users, and SOC analysts), the four protected assets (backend database integrity, web application availability, ML decision integrity, and security telemetry fidelity), and how false negatives versus false positives create asymmetric harms.}
+
+\subsection{Scope Boundaries, Offline Non-Negotiables, and Adversary Model}
+\authorprose{Target 0.5 page. Explicitly separate in-scope artifacts (public documentation, offline CSIC 2010 dataset, local surrogate models, synthetic/replayed telemetry logs) from out-of-scope targets (zero live Cloudflare probing, no proprietary weights or customer configurations). Formalize the black-box adversary model (arbitrary HTTP requests, discrete HTTP 200/403/429 or challenge status feedback, syntax-preserving mutation operators).}
+
+\subsection{Public Evidence Inventory and Documentation Gaps}
+\authorprose{Target 0.5 page. Introduce Table~\ref{tab:evidence_inventory} (DOC-01 to DOC-11, separating verified vendor claims from academic evidence) and analyze the three public documentation gaps: (1) proprietary tokenization bounds and regularization opacity, (2) undisclosed cross-IP template correlation for low-and-slow probing, and (3) absence of formal parsing canonicalization guarantees between edge tokenizers and origin database parsers.}
+
+\input{tables/tab_evidence_inventory}
+
+% ==============================================================================
+\section{MITRE ATLAS Threat Mapping and Risk Model}
+\label{sec:threat_model}
+% ==============================================================================
+
+\subsection{End-to-End Attack Path Narratives}
+\authorprose{Target 1.0 to 1.25 pages. Present structured Actor $\rightarrow$ Entry Point $\rightarrow$ ATLAS TTPs $\rightarrow$ Asset $\rightarrow$ Impact narratives for Attack Path 1 (Syntax-Preserving Mutation Evasion: AML.T0015, AML.T0040, AML.T0043 \cite{mitre2024atlas,valenza2020wafamole,qu2024advsqli}), Attack Path 2 (Black-Box Decision Boundary Extraction across rotating proxies: AML.T0024, AML.T0042 \cite{tramer2016stealing}), and Attack Path 3 (Algorithmic Complexity and Parsing Asymmetry DoS: AML.T0029, AML.T0035). Reference Table~\ref{tab:atlas_ttp_mapping}.}
+
+\input{tables/tab_atlas_ttp_mapping}
+
+\subsection{Anchored Likelihood and Impact Scales}
+\authorprose{Target 0.5 page. State the anchored 1 to 5 Likelihood scale (1 Rare to 5 Almost Certain), 1 to 5 Impact scale (1 Negligible to 5 Catastrophic), and standardized 4-tier $L \times I$ thresholds: Low (1 to 5), Medium (6 to 10), High (11 to 15), and Critical (16 to 25).}
+
+\subsection{Risk Register Matrix and Risk Heat Map}
+\authorprose{Target 0.75 page. Discuss the six audited risks (R1 to R6) in Table~\ref{tab:risk_register} and trace each Initial $\rightarrow$ Residual control transition visualized in Fig.~\ref{fig:risk_heatmap}, emphasizing why R1 drops from Critical (20) to Medium (8) and R2 drops from High (12) to Low (4) once stateful telemetry and dual-engine AST fallback are layered onto the edge gateway.}
+
+\input{tables/tab_risk_register}
+
+\includefigureorplaceholder{../figures/fig_risk_heatmap.png}{Track A 5$\times$5 Likelihood $\times$ Impact ($L \times I$) Risk Heat Map Showing Initial to Residual Risk Reduction Across R1 to R6.}{fig:risk_heatmap}{Run \texttt{src/generate\_governance\_figs.py} to render the 300-DPI risk heat map.}
+
+% ==============================================================================
+\section{Offline Experimental Setup and Clean Baselines}
+\label{sec:setup}
+% ==============================================================================
+
+\subsection{CSIC 2010 Dataset Preparation and Curated SQLi Seed Corpus}
+\authorprose{Target 0.75 page. Document exact offline preprocessing of CSIC 2010 \cite{torrano2010csic}: HTTP request normalization, exact-string deduplication prior to splitting to eliminate train/test leakage, stratified 70/15/15 split with fixed \texttt{DATA\_SEED = 42}, and curation of the 50 executable SQL injection seeds spanning tautology, UNION-based, stacked, error-based, and boolean/time-blind categories grounded in OWASP CRS test vectors \cite{owasp2022crs} and validated with \texttt{sqlparse}.}
+
+\subsection{Surrogate ML WAF Architecture and Score Calibration}
+\authorprose{Target 0.75 page. Describe character n-gram TF-IDF vectorization (range 2 to 5, \texttt{min\_df=3}, \texttt{max\_features=20000}, sublinear TF, fit strictly on training split) coupled with three surrogate estimators: L2-regularized Logistic Regression (with $C$ tuned on validation split), Random Forest (200 trees), and Gradient Boosted Decision Trees (GBDT). State the Cloudflare-aligned Attack Score calibration formula:}
+\begin{equation}
+  \text{AttackScore}(x) = 1.0 + 98.0 \times \bigl(1.0 - P(\text{malicious} \mid x)\bigr) \in [1, 99],
+  \label{eq:attack_score}
+\end{equation}
+with enforcement thresholds $<20$ (Auto-Block), $20$ to $50$ (Managed Challenge), and $>50$ (Allow / Evaded).
+
+\subsection{Clean Holdout Baseline Performance}
+\authorprose{Target 0.75 page. Interpret the exact numbers populated in Table~\ref{tab:baseline_results} and the ROC/PR curves in Fig.~\ref{fig:baseline_roc_pr}. Verify whether all three surrogates meet clean baseline expectations (Precision, Recall, F1, AUPRC, FPR with 1000-resample 95\% bootstrap CIs) and report initial Attack Score distributions across the 50 unperturbed SQLi seeds.}
+
+\input{tables/tab_baseline_results}
+
+\includefigureorplaceholder{../figures/fig_baseline_roc_pr.png}{Clean Holdout Precision-Recall and ROC Curves Across Logistic Regression, Random Forest, and GBDT Surrogates on CSIC 2010.}{fig:baseline_roc_pr}{Run \texttt{src/train\_surrogates.py} to render the clean baseline ROC/PR figure.}
+
+% ==============================================================================
+\section{Probe 1 Results: Adversarial SQLi Mutation Stress Test}
+\label{sec:probe1}
+% ==============================================================================
+
+\subsection{Syntax-Preserving Mutation Engine and Search Protocol}
+\authorprose{Target 0.75 page. Explain the offline WAF-A-MoLE-inspired mutation operators \cite{valenza2020wafamole,appelt2014sqli} (inline SQL comments, whitespace substitution, tautology replacement, case randomization, comment padding, logical operator rewriting), \texttt{sqlparse} syntax validity gating, 20-round black-box guided search protocol across 5 independent random seeds (\texttt{MUTATION\_SEEDS = [0, 1, 2, 3, 4]}), and full chronological query logging for Probe 2 compatibility.}
+
+\subsection{Empirical Evasion Rates, Query Cost, and Edit Distance}
+\authorprose{Target 1.25 pages. Report and interpret exact numbers from Table~\ref{tab:probe1_results}, Fig.~\ref{fig:probe1_evasion_curves}, and Fig.~\ref{fig:probe1_edit_distance}. Compare Block-tier bypass ($\ge 20$) versus Allow-tier bypass ($>50$) across LR, RF, and GBDT; discuss why linear TF-IDF models versus tree ensembles exhibit different evasion trajectories; analyze median rounds/queries to evasion and normalized Levenshtein edit distance relative to Hypothesis 1.}
+
+\input{tables/tab_probe1_results}
+
+\includefigureorplaceholder{../figures/fig_probe1_evasion_curves.png}{Probe 1 Cumulative Adversarial Evasion Rate Across 20 Mutation Rounds (Mean $\pm$ SD Across 5 Random Seeds).}{fig:probe1_evasion_curves}{Run \texttt{src/probe1\_evasion.py} to render Probe 1 evasion curves.}
+
+\includefigureorplaceholder{../figures/fig_probe1_edit_distance.png}{Distribution of Normalized Levenshtein Edit Distance and Query Budget Required for Successful SQLi Evasions.}{fig:probe1_edit_distance}{Run \texttt{src/probe1\_evasion.py} to render Probe 1 edit distance plots.}
+
+% ==============================================================================
+\section{Probe 2 Results: Stateful Telemetry Detection and Parameter Sweeps}
+\label{sec:probe2}
+% ==============================================================================
+
+\subsection{Sliding-Window Jaccard Similarity and Multi-Signal JA4 Design}
+\authorprose{Target 0.75 page. Formalize the rolling-window detector ($W = 60$\,s, $\text{MAX\_REQ} = 20$, minimum 5 near-duplicate non-identical request pairs with Jaccard similarity $J \ge 0.85$) grounded in stateful probing defense principles \cite{juuti2019prada}. Explain token-set extraction (\texttt{word\_and\_char3} plus ablations on \texttt{word} and \texttt{char3}) and dual-key tracking (per-IP deque plus cross-IP \texttt{URI + JA4} correlation to counter proxy rotation).}
+
+\begin{equation}
+  J(P_1, P_2) = \frac{|P_1 \cap P_2|}{|P_1 \cup P_2|}, \qquad \text{Trigger IOC if } \bigl|\{(i,j) : P_i \neq P_j,\; J(P_i, P_j) \ge \tau_J\}\bigr| \ge k_{\text{pairs}}.
+  \label{eq:jaccard}
+\end{equation}
+
+\subsection{Detection Lead Time, Proxy Rotation Resilience, and Benign FPR}
+\authorprose{Target 1.25 pages. Analyze exact verified results from Table~\ref{tab:probe2_results} and Fig.~\ref{fig:probe2_lead_time}. Highlight: (1) Alert Query Index versus Evasion Query Index and resulting positive Detection Lead Time margin; (2) failure of naive per-IP tracking under rotating residential proxies versus recovery via URI + JA4 multi-signal clustering; (3) resilience under low-and-slow pacing (8 to 12\,s inter-arrival); and (4) benign session and request false-positive rates on simulated CSIC 2010 e-commerce traffic.}
+
+\input{tables/tab_probe2_results}
+
+\includefigureorplaceholder{../figures/fig_probe2_lead_time.png}{Probe 2 Detection Lead Time Distribution: Stateful Telemetry Alert Query Index vs. Adversarial Evasion Query Index.}{fig:probe2_lead_time}{Run \texttt{src/probe2\_telemetry.py} to render Probe 2 lead-time plots.}
+
+\subsection{Sensitivity Analysis: 2D Parameter Sweep and Tokenizer Ablation}
+\authorprose{Target 0.75 page. Interpret the 2D grid sweep over window size $W \in \{30, 60, 120, 300\}$\,s and Jaccard threshold $\tau_J \in \{0.70, 0.75, 0.80, 0.85, 0.90\}$ shown in Fig.~\ref{fig:probe2_param_sweep}, plus tokenizer ablation across \texttt{word}, \texttt{char3}, and \texttt{word\_and\_char3}. Justify the selected operating point ($W = 60$\,s, $\tau_J = 0.85$) based on the detection-rate versus benign-FPR Pareto frontier.}
+
+\includefigureorplaceholder{../figures/fig_probe2_param_sweep.png}{Probe 2 Two-Dimensional Sensitivity Sweep Across Window Duration ($W$) and Jaccard Similarity Threshold ($\tau_J$).}{fig:probe2_param_sweep}{Run \texttt{src/probe2\_telemetry.py} to render Probe 2 sensitivity heatmaps.}
+
+% ==============================================================================
+\section{Layered Control Stack and Governance Alignment}
+\label{sec:controls}
+% ==============================================================================
+
+\subsection{Technical and Organizational Control Stack}
+\authorprose{Target 1.0 page. Present the six layered controls in Table~\ref{tab:control_stack}: technical controls TC-1 (strict RFC normalization), TC-2 (stateful sliding-window Jaccard and JA4 telemetry), and TC-3 (dual-engine SQL AST fallback for scores 20 to 50), paired with organizational controls OC-1 (continuous CI/CD mutation red-teaming informed by ModSec-AdvLearn \cite{floris2025modsec}), OC-2 (false-positive triage playbook under 4-hour SLA), and OC-3 (weekly drift audits and canary shadow rollouts). Discuss qualitative assurance coverage, memory/latency feasibility, and operational dependencies.}
+
+\input{tables/tab_control_stack}
+
+\subsection{NIST AI RMF 1.0 and PCI-DSS v4.0 Governance Traceability}
+\label{sec:governance}
+\authorprose{Target 0.75 page. Walk through Table~\ref{tab:nist_pci_mapping}, showing how each technical and organizational control and offline probe satisfies NIST AI RMF 1.0 functions (Govern 1.2, Map 1.5, Measure 2.6, Measure 2.7, Manage 2.4 \cite{nist2023airmf,vassilev2024aml}) and PCI-DSS v4.0 Requirements 6.4.1 and 10.2 \cite{pcidss2022v4}, linking directly to verifiable SIEM and CI/CD audit artifacts.}
+
+\input{tables/tab_nist_pci_mapping}
+
+% ==============================================================================
+\section{Threats to Validity, Limitations, and Reproducibility}
+\label{sec:validity}
+% ==============================================================================
+
+\authorprose{Target 1.0 to 1.25 pages. Provide an honest, peer-review-grade validity assessment across four subsections: (1) \textbf{External Validity}: local TF-IDF surrogates approximate published Cloudflare character n-gram designs \cite{cloudflare2021attackscore} but do not replicate proprietary production ensembles, feature vocabularies, or bot-management heuristics; CSIC 2010 represents legacy e-commerce HTTP patterns rather than modern JSON/GraphQL APIs; (2) \textbf{Internal Validity}: deduplication and train-only vectorizer fitting eliminate data leakage, and 5-seed evaluation bounds stochastic variance; (3) \textbf{Construct Validity}: \texttt{sqlparse} validates syntactic SQL structure rather than live RDBMS execution, and JA4 correlation assumes adversaries do not simultaneously randomize TLS stacks per query; (4) \textbf{Adaptive Adversary Limitations}: an adaptive attacker aware of $W = 60$\,s and $\tau_J = 0.85$ could pace probes beyond $W$ or pad random benign parameters to depress Jaccard similarity, motivating longer multi-timescale windows and AST fallback (TC-3). Note full deterministic offline reproducibility via pinned seeds and open scripts.}
+
+% ==============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% ==============================================================================
+
+\authorprose{Target 0.5 to 0.75 page. Synthesize the end-to-end Track A governance audit and empirical results: stateless ML inspection alone fails against syntax-preserving SQLi mutations, whereas pairing stateful sliding-window Jaccard plus URI/JA4 sequence telemetry with dual-engine AST fallback transforms silent single-request bypasses into early-warning multi-request detections that align directly with NIST AI RMF 1.0 and PCI-DSS v4.0.}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\end{document}

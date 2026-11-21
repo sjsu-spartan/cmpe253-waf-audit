@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.20}
+\caption{Comprehensive MITRE ATLAS Threat Mapping Across Audited Attack Paths 1, 2, and 3}
+\label{tab:atlas_ttp_mapping}
+\begin{tabularx}{\textwidth}{@{}L{0.78in}L{0.72in}L{0.82in}L{0.92in}L{0.76in}YY@{}}
+\toprule
+\textbf{Attack Path} & \textbf{Threat Actor} & \textbf{Entry Point} & \textbf{MITRE ATLAS TTPs} & \textbf{Target Asset} & \textbf{Telemetry Signal} & \textbf{Primary Control} \\
+\midrule
+Path 1: Syntax-Preserving SQLi Evasion (R1) & External black-box attacker using automated fuzzers (WAF-A-MoLE, SQLMap) & HTTP query string, login forms, and POST body parameters & AML.T0015 (Evade ML Model); AML.T0040 (ML-Enabled Evasion); AML.T0043 (Craft Adversarial Data) & Backend DB integrity; ML decision integrity & High pairwise Jaccard alerts ($J \ge 0.85$); AST vs. ML score discrepancy spikes & TC-1 RFC normalization; TC-2 sliding-window Jaccard detector; TC-3 dual-engine SQL AST fallback \\
+\midrule
+Path 2: Black-Box Boundary Extraction (R2, R5) & Distributed external actor using rotating residential proxies & Public HTTP(S) edge gateway returning 200, 403, or CAPTCHA status & AML.T0024 (Model Inversion / Extraction); AML.T0042 (Verify Attack) & ML model confidentiality; scoring boundary opacity & Sustained low-rate near-duplicate probes clustered by URI + JA4 TLS hash; score boundary sweeps & TC-2 multi-signal JA4 correlation; score jittering near thresholds; step-up device attestation \\
+\midrule
+Path 3: Parsing Asymmetry \& Complexity DoS (R3) & Commodity or skilled external attacker crafting malformed payloads & Edge HTTP parser handling nested multipart and exotic encodings & AML.T0029 (Denial of ML Service); AML.T0035 (ML Artifact Manipulation) & Edge availability; WAF inspection coverage & Edge tokenizer CPU latency spikes; inspection timeout counters; malformed MIME parse errors & TC-1 strict RFC pre-tokenization canonicalization; bounded parse depth; fail-closed policy on timeout \\
+\bottomrule
+\end{tabularx}
+\end{table}

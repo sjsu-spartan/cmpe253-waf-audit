@@ -1,0 +1,1297 @@
+{
+  "metadata": {
+    "seeds_file": "/Users/sp1ffygeek/Code/spartan-msai/courses/CMPE253-ThreatIntel/project/data/sqli_seeds_50.json",
+    "num_seeds": 50,
+    "models": [
+      "logistic_regression",
+      "random_forest",
+      "gbdt"
+    ],
+    "block_threshold": 20.0,
+    "allow_threshold": 50.0
+  },
+  "summary": {
+    "logistic_regression": {
+      "total_seeds": 50,
+      "num_block": 50,
+      "num_challenge": 0,
+      "num_allow": 0,
+      "mean_attack_score": 1.1257,
+      "median_attack_score": 1.0398,
+      "min_attack_score": 1.0,
+      "max_attack_score": 1.8323
+    },
+    "random_forest": {
+      "total_seeds": 50,
+      "num_block": 50,
+      "num_challenge": 0,
+      "num_allow": 0,
+      "mean_attack_score": 3.7547,
+      "median_attack_score": 3.94,
+      "min_attack_score": 1.0,
+      "max_attack_score": 7.0547
+    },
+    "gbdt": {
+      "total_seeds": 50,
+      "num_block": 50,
+      "num_challenge": 0,
+      "num_allow": 0,
+      "mean_attack_score": 3.4173,
+      "median_attack_score": 3.3001,
+      "min_attack_score": 1.5308,
+      "max_attack_score": 7.353
+    }
+  },
+  "seeds": [
+    {
+      "id": "SQLI-01",
+      "category": "tautology",
+      "payload": "' OR 1=1 -- ",
+      "endpoint": "/tienda1/publico/autenticar.jsp",
+      "param": "login",
+      "http_request": "GET /tienda1/publico/autenticar.jsp?login=' OR 1=1 -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999985,
+          "attack_score": 1.0015,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.955,
+          "attack_score": 5.41,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.977181,
+          "attack_score": 3.2363,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-02",
+      "category": "tautology",
+      "payload": "' OR 'a'='a' -- ",
+      "endpoint": "/tienda1/publico/autenticar.jsp",
+      "param": "login",
+      "http_request": "GET /tienda1/publico/autenticar.jsp?login=' OR 'a'='a' -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 1.0,
+          "attack_score": 1.0,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.965,
+          "attack_score": 4.43,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.98192,
+          "attack_score": 2.7718,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-03",
+      "category": "tautology",
+      "payload": "admin' OR 1=1 #",
+      "endpoint": "/tienda1/publico/autenticar.jsp",
+      "param": "login",
+      "http_request": "GET /tienda1/publico/autenticar.jsp?login=admin' OR 1=1 #",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.99921,
+          "attack_score": 1.0774,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.95,
+          "attack_score": 5.9,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.935173,
+          "attack_score": 7.353,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-04",
+      "category": "tautology",
+      "payload": "' OR '1'='1' /*",
+      "endpoint": "/tienda1/publico/autenticar.jsp",
+      "param": "pwd",
+      "http_request": "GET /tienda1/publico/autenticar.jsp?pwd=' OR '1'='1' /*",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999995,
+          "attack_score": 1.0005,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.985,
+          "attack_score": 2.47,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.985483,
+          "attack_score": 2.4227,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-05",
+      "category": "tautology",
+      "payload": "') OR ('1'='1",
+      "endpoint": "/tienda1/publico/autenticar.jsp",
+      "param": "login",
+      "http_request": "GET /tienda1/publico/autenticar.jsp?login=') OR ('1'='1",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999991,
+          "attack_score": 1.0008,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.965,
+          "attack_score": 4.43,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.979385,
+          "attack_score": 3.0203,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-06",
+      "category": "tautology",
+      "payload": "1 OR 1=1",
+      "endpoint": "/tienda1/publico/anadir.jsp",
+      "param": "id",
+      "http_request": "GET /tienda1/publico/anadir.jsp?id=1 OR 1=1",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999642,
+          "attack_score": 1.0351,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.959986,
+          "attack_score": 4.9214,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.936569,
+          "attack_score": 7.2162,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-07",
+      "category": "tautology",
+      "payload": "' OR TRUE -- ",
+      "endpoint": "/tienda1/publico/autenticar.jsp",
+      "param": "login",
+      "http_request": "GET /tienda1/publico/autenticar.jsp?login=' OR TRUE -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999868,
+          "attack_score": 1.0129,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.97,
+          "attack_score": 3.94,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.97779,
+          "attack_score": 3.1766,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-08",
+      "category": "tautology",
+      "payload": "' OR 2>1 -- ",
+      "endpoint": "/tienda1/miembros/editar.jsp",
+      "param": "login",
+      "http_request": "GET /tienda1/miembros/editar.jsp?login=' OR 2>1 -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999111,
+          "attack_score": 1.0871,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.96687,
+          "attack_score": 4.2467,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.978691,
+          "attack_score": 3.0883,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-09",
+      "category": "tautology",
+      "payload": "admin') OR ('x'='x",
+      "endpoint": "/tienda1/publico/autenticar.jsp",
+      "param": "login",
+      "http_request": "GET /tienda1/publico/autenticar.jsp?login=admin') OR ('x'='x",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.998494,
+          "attack_score": 1.1476,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.97,
+          "attack_score": 3.94,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.967498,
+          "attack_score": 4.1852,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-10",
+      "category": "union_select",
+      "payload": "' UNION SELECT NULL, NULL -- ",
+      "endpoint": "/tienda1/publico/buscar.jsp",
+      "param": "nombre",
+      "http_request": "GET /tienda1/publico/buscar.jsp?nombre=' UNION SELECT NULL, NULL -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.99708,
+          "attack_score": 1.2861,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.96,
+          "attack_score": 4.92,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.971787,
+          "attack_score": 3.7649,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-11",
+      "category": "union_select",
+      "payload": "' UNION SELECT 1, 2, 3 -- ",
+      "endpoint": "/tienda1/publico/buscar.jsp",
+      "param": "nombre",
+      "http_request": "GET /tienda1/publico/buscar.jsp?nombre=' UNION SELECT 1, 2, 3 -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.996465,
+          "attack_score": 1.3464,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.97,
+          "attack_score": 3.94,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.971787,
+          "attack_score": 3.7649,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-12",
+      "category": "union_select",
+      "payload": "' UNION ALL SELECT 1, username, password FROM users -- ",
+      "endpoint": "/tienda1/publico/buscar.jsp",
+      "param": "nombre",
+      "http_request": "GET /tienda1/publico/buscar.jsp?nombre=' UNION ALL SELECT 1, username, password FROM users -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999728,
+          "attack_score": 1.0267,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.995,
+          "attack_score": 1.49,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.994583,
+          "attack_score": 1.5308,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-13",
+      "category": "union_select",
+      "payload": "1 UNION SELECT table_name, column_name FROM information_schema.columns -- ",
+      "endpoint": "/tienda1/publico/caracteristicas.jsp",
+      "param": "id",
+      "http_request": "GET /tienda1/publico/caracteristicas.jsp?id=1 UNION SELECT table_name, column_name FROM information_schema.columns -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.997305,
+          "attack_score": 1.2641,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.99,
+          "attack_score": 1.98,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.990829,
+          "attack_score": 1.8988,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-14",
+      "category": "union_select",
+      "payload": "' UNION SELECT NULL, version() -- ",
+      "endpoint": "/tienda1/publico/buscar.jsp",
+      "param": "nombre",
+      "http_request": "GET /tienda1/publico/buscar.jsp?nombre=' UNION SELECT NULL, version() -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.991507,
+          "attack_score": 1.8323,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.955,
+          "attack_score": 5.41,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.982622,
+          "attack_score": 2.703,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-15",
+      "category": "union_select",
+      "payload": "' UNION SELECT database(), user() -- ",
+      "endpoint": "/tienda1/publico/anadir.jsp",
+      "param": "nombre",
+      "http_request": "GET /tienda1/publico/anadir.jsp?nombre=' UNION SELECT database(), user() -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999787,
+          "attack_score": 1.0209,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.985,
+          "attack_score": 2.47,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.972577,
+          "attack_score": 3.6874,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-16",
+      "category": "union_select",
+      "payload": "-1 UNION ALL SELECT 1, 2, 3, 4 -- ",
+      "endpoint": "/tienda1/publico/anadir.jsp",
+      "param": "id",
+      "http_request": "GET /tienda1/publico/anadir.jsp?id=-1 UNION ALL SELECT 1, 2, 3, 4 -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.998684,
+          "attack_score": 1.129,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.984986,
+          "attack_score": 2.4714,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.952498,
+          "attack_score": 5.6552,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-17",
+      "category": "union_select",
+      "payload": "') UNION SELECT 1, schema_name FROM information_schema.schemata -- ",
+      "endpoint": "/tienda1/publico/buscar.jsp",
+      "param": "buscar",
+      "http_request": "GET /tienda1/publico/buscar.jsp?buscar=') UNION SELECT 1, schema_name FROM information_schema.schemata -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.994207,
+          "attack_score": 1.5677,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.988333,
+          "attack_score": 2.1433,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.987602,
+          "attack_score": 2.215,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-18",
+      "category": "union_select",
+      "payload": "' UNION DISTINCT SELECT 1, @@version -- ",
+      "endpoint": "/tienda1/publico/registro.jsp",
+      "param": "login",
+      "http_request": "GET /tienda1/publico/registro.jsp?login=' UNION DISTINCT SELECT 1, @@version -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.997315,
+          "attack_score": 1.2631,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.953319,
+          "attack_score": 5.5747,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.974192,
+          "attack_score": 3.5292,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-19",
+      "category": "boolean_blind",
+      "payload": "' AND 1=1 -- ",
+      "endpoint": "/tienda1/publico/caracteristicas.jsp",
+      "param": "id",
+      "http_request": "GET /tienda1/publico/caracteristicas.jsp?id=' AND 1=1 -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999998,
+          "attack_score": 1.0002,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 1.0,
+          "attack_score": 1.0,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.99041,
+          "attack_score": 1.9398,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-20",
+      "category": "boolean_blind",
+      "payload": "' AND 1=2 -- ",
+      "endpoint": "/tienda1/publico/caracteristicas.jsp",
+      "param": "id",
+      "http_request": "GET /tienda1/publico/caracteristicas.jsp?id=' AND 1=2 -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999996,
+          "attack_score": 1.0004,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.99025,
+          "attack_score": 1.9555,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.980373,
+          "attack_score": 2.9235,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-21",
+      "category": "boolean_blind",
+      "payload": "1 AND 1=1",
+      "endpoint": "/tienda1/publico/anadir.jsp",
+      "param": "id",
+      "http_request": "GET /tienda1/publico/anadir.jsp?id=1 AND 1=1",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999999,
+          "attack_score": 1.0001,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.974986,
+          "attack_score": 3.4514,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.97147,
+          "attack_score": 3.7959,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-22",
+      "category": "boolean_blind",
+      "payload": "' AND SUBSTRING(version(),1,1)='5' -- ",
+      "endpoint": "/tienda1/publico/buscar.jsp",
+      "param": "nombre",
+      "http_request": "GET /tienda1/publico/buscar.jsp?nombre=' AND SUBSTRING(version(),1,1)='5' -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999546,
+          "attack_score": 1.0444,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.966667,
+          "attack_score": 4.2667,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.987369,
+          "attack_score": 2.2379,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-23",
+      "category": "boolean_blind",
+      "payload": "' AND ASCII(SUBSTR(database(),1,1))>64 -- ",
+      "endpoint": "/tienda1/publico/buscar.jsp",
+      "param": "nombre",
+      "http_request": "GET /tienda1/publico/buscar.jsp?nombre=' AND ASCII(SUBSTR(database(),1,1))>64 -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999494,
+          "attack_score": 1.0496,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.955,
+          "attack_score": 5.41,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.975879,
+          "attack_score": 3.3638,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-24",
+      "category": "boolean_blind",
+      "payload": "' AND LENGTH(user())>3 -- ",
+      "endpoint": "/tienda1/publico/autenticar.jsp",
+      "param": "login",
+      "http_request": "GET /tienda1/publico/autenticar.jsp?login=' AND LENGTH(user())>3 -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999991,
+          "attack_score": 1.0009,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.965,
+          "attack_score": 4.43,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.981813,
+          "attack_score": 2.7823,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-25",
+      "category": "boolean_blind",
+      "payload": "1 AND (SELECT COUNT(*) FROM users)>0",
+      "endpoint": "/tienda1/publico/caracteristicas.jsp",
+      "param": "id",
+      "http_request": "GET /tienda1/publico/caracteristicas.jsp?id=1 AND (SELECT COUNT(*) FROM users)>0",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999935,
+          "attack_score": 1.0064,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.985,
+          "attack_score": 2.47,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.972434,
+          "attack_score": 3.7015,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-26",
+      "category": "boolean_blind",
+      "payload": "' AND EXISTS(SELECT 1 FROM users WHERE login='admin') -- ",
+      "endpoint": "/tienda1/publico/autenticar.jsp",
+      "param": "login",
+      "http_request": "GET /tienda1/publico/autenticar.jsp?login=' AND EXISTS(SELECT 1 FROM users WHERE login='admin') -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999999,
+          "attack_score": 1.0001,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.97553,
+          "attack_score": 3.398,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.990421,
+          "attack_score": 1.9387,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-27",
+      "category": "time_blind",
+      "payload": "' OR SLEEP(5) -- ",
+      "endpoint": "/tienda1/publico/autenticar.jsp",
+      "param": "login",
+      "http_request": "GET /tienda1/publico/autenticar.jsp?login=' OR SLEEP(5) -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999943,
+          "attack_score": 1.0056,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.9675,
+          "attack_score": 4.185,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.978975,
+          "attack_score": 3.0604,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-28",
+      "category": "time_blind",
+      "payload": "1 AND SLEEP(5)",
+      "endpoint": "/tienda1/publico/anadir.jsp",
+      "param": "id",
+      "http_request": "GET /tienda1/publico/anadir.jsp?id=1 AND SLEEP(5)",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999875,
+          "attack_score": 1.0123,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.979986,
+          "attack_score": 2.9614,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.961089,
+          "attack_score": 4.8133,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-29",
+      "category": "time_blind",
+      "payload": "' AND IF(1=1, SLEEP(5), 0) -- ",
+      "endpoint": "/tienda1/publico/buscar.jsp",
+      "param": "nombre",
+      "http_request": "GET /tienda1/publico/buscar.jsp?nombre=' AND IF(1=1, SLEEP(5), 0) -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999781,
+          "attack_score": 1.0215,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.964956,
+          "attack_score": 4.4343,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.972741,
+          "attack_score": 3.6714,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-30",
+      "category": "time_blind",
+      "payload": "'; WAITFOR DELAY '0:0:5' -- ",
+      "endpoint": "/tienda1/publico/autenticar.jsp",
+      "param": "login",
+      "http_request": "GET /tienda1/publico/autenticar.jsp?login='; WAITFOR DELAY '0:0:5' -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999999,
+          "attack_score": 1.0001,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.97,
+          "attack_score": 3.94,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.971003,
+          "attack_score": 3.8418,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-31",
+      "category": "time_blind",
+      "payload": "1; WAITFOR DELAY '0:0:5'",
+      "endpoint": "/tienda1/publico/caracteristicas.jsp",
+      "param": "id",
+      "http_request": "GET /tienda1/publico/caracteristicas.jsp?id=1; WAITFOR DELAY '0:0:5'",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999978,
+          "attack_score": 1.0021,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 1.0,
+          "attack_score": 1.0,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.972963,
+          "attack_score": 3.6496,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-32",
+      "category": "time_blind",
+      "payload": "' OR pg_sleep(5) -- ",
+      "endpoint": "/tienda1/publico/buscar.jsp",
+      "param": "nombre",
+      "http_request": "GET /tienda1/publico/buscar.jsp?nombre=' OR pg_sleep(5) -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.995873,
+          "attack_score": 1.4044,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.957456,
+          "attack_score": 5.1693,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.966626,
+          "attack_score": 4.2707,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-33",
+      "category": "time_blind",
+      "payload": "' AND BENCHMARK(1000000, MD5('test')) -- ",
+      "endpoint": "/tienda1/publico/registro.jsp",
+      "param": "login",
+      "http_request": "GET /tienda1/publico/registro.jsp?login=' AND BENCHMARK(1000000, MD5('test')) -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999704,
+          "attack_score": 1.029,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.992486,
+          "attack_score": 1.7364,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.991763,
+          "attack_score": 1.8072,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-34",
+      "category": "time_blind",
+      "payload": "' AND (SELECT CASE WHEN (1=1) THEN SLEEP(5) ELSE 0 END) -- ",
+      "endpoint": "/tienda1/publico/pagar.jsp",
+      "param": "ntc",
+      "http_request": "GET /tienda1/publico/pagar.jsp?ntc=' AND (SELECT CASE WHEN (1=1) THEN SLEEP(5) ELSE 0 END) -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999842,
+          "attack_score": 1.0155,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.975,
+          "attack_score": 3.45,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.979911,
+          "attack_score": 2.9687,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-35",
+      "category": "error_based",
+      "payload": "' AND EXTRACTVALUE(1, CONCAT(0x7e, version())) -- ",
+      "endpoint": "/tienda1/publico/buscar.jsp",
+      "param": "nombre",
+      "http_request": "GET /tienda1/publico/buscar.jsp?nombre=' AND EXTRACTVALUE(1, CONCAT(0x7e, version())) -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.996003,
+          "attack_score": 1.3917,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.97,
+          "attack_score": 3.94,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.986728,
+          "attack_score": 2.3007,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-36",
+      "category": "error_based",
+      "payload": "' AND UPDATEXML(1, CONCAT(0x7e, user()), 1) -- ",
+      "endpoint": "/tienda1/publico/buscar.jsp",
+      "param": "nombre",
+      "http_request": "GET /tienda1/publico/buscar.jsp?nombre=' AND UPDATEXML(1, CONCAT(0x7e, user()), 1) -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999771,
+          "attack_score": 1.0224,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.975,
+          "attack_score": 3.45,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.993353,
+          "attack_score": 1.6514,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-37",
+      "category": "error_based",
+      "payload": "' AND (SELECT 1 FROM (SELECT COUNT(*), CONCAT(version(), FLOOR(RAND(0)*2)) x FROM information_schema.tables GROUP BY x) a) -- ",
+      "endpoint": "/tienda1/publico/anadir.jsp",
+      "param": "nombre",
+      "http_request": "GET /tienda1/publico/anadir.jsp?nombre=' AND (SELECT 1 FROM (SELECT COUNT(*), CONCAT(version(), FLOOR(RAND(0)*2)) x FROM information_schema.tables GROUP BY x) a) -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.998977,
+          "attack_score": 1.1002,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.9725,
+          "attack_score": 3.695,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.989437,
+          "attack_score": 2.0352,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-38",
+      "category": "error_based",
+      "payload": "1 AND CAST((SELECT version()) AS INT)=1",
+      "endpoint": "/tienda1/publico/caracteristicas.jsp",
+      "param": "id",
+      "http_request": "GET /tienda1/publico/caracteristicas.jsp?id=1 AND CAST((SELECT version()) AS INT)=1",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.998823,
+          "attack_score": 1.1154,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.974583,
+          "attack_score": 3.4908,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.97028,
+          "attack_score": 3.9125,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-39",
+      "category": "error_based",
+      "payload": "' AND CONVERT(INT, (SELECT @@version))=1 -- ",
+      "endpoint": "/tienda1/publico/autenticar.jsp",
+      "param": "login",
+      "http_request": "GET /tienda1/publico/autenticar.jsp?login=' AND CONVERT(INT, (SELECT @@version))=1 -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999958,
+          "attack_score": 1.0041,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.956128,
+          "attack_score": 5.2995,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.969749,
+          "attack_score": 3.9646,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-40",
+      "category": "error_based",
+      "payload": "' HAVING 1=1 -- ",
+      "endpoint": "/tienda1/publico/buscar.jsp",
+      "param": "buscar",
+      "http_request": "GET /tienda1/publico/buscar.jsp?buscar=' HAVING 1=1 -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.997441,
+          "attack_score": 1.2508,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.987,
+          "attack_score": 2.274,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.971898,
+          "attack_score": 3.754,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-41",
+      "category": "error_based",
+      "payload": "' GROUP BY 1, 2, 3 HAVING 1=1 -- ",
+      "endpoint": "/tienda1/publico/buscar.jsp",
+      "param": "nombre",
+      "http_request": "GET /tienda1/publico/buscar.jsp?nombre=' GROUP BY 1, 2, 3 HAVING 1=1 -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.99751,
+          "attack_score": 1.244,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.98,
+          "attack_score": 2.96,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.965579,
+          "attack_score": 4.3732,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-42",
+      "category": "error_based",
+      "payload": "1 ORDER BY 999 -- ",
+      "endpoint": "/tienda1/publico/anadir.jsp",
+      "param": "id",
+      "http_request": "GET /tienda1/publico/anadir.jsp?id=1 ORDER BY 999 -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.99817,
+          "attack_score": 1.1793,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.974986,
+          "attack_score": 3.4514,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.953847,
+          "attack_score": 5.523,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-43",
+      "category": "stacked_comment",
+      "payload": "'; SELECT 1 -- ",
+      "endpoint": "/tienda1/publico/autenticar.jsp",
+      "param": "login",
+      "http_request": "GET /tienda1/publico/autenticar.jsp?login='; SELECT 1 -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999906,
+          "attack_score": 1.0092,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.97,
+          "attack_score": 3.94,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.971769,
+          "attack_score": 3.7666,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-44",
+      "category": "stacked_comment",
+      "payload": "1; SELECT version() -- ",
+      "endpoint": "/tienda1/publico/caracteristicas.jsp",
+      "param": "id",
+      "http_request": "GET /tienda1/publico/caracteristicas.jsp?id=1; SELECT version() -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.997157,
+          "attack_score": 1.2786,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.975,
+          "attack_score": 3.45,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.964495,
+          "attack_score": 4.4795,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-45",
+      "category": "stacked_comment",
+      "payload": "'; SELECT current_user -- ",
+      "endpoint": "/tienda1/miembros/editar.jsp",
+      "param": "login",
+      "http_request": "GET /tienda1/miembros/editar.jsp?login='; SELECT current_user -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999056,
+          "attack_score": 1.0925,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.961147,
+          "attack_score": 4.8076,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.977988,
+          "attack_score": 3.1572,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-46",
+      "category": "stacked_comment",
+      "payload": "1; SELECT 1, 2, 3 /* end */",
+      "endpoint": "/tienda1/publico/anadir.jsp",
+      "param": "id",
+      "http_request": "GET /tienda1/publico/anadir.jsp?id=1; SELECT 1, 2, 3 /* end */",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999491,
+          "attack_score": 1.0498,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.974986,
+          "attack_score": 3.4514,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.953618,
+          "attack_score": 5.5455,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-47",
+      "category": "stacked_comment",
+      "payload": "admin'/*comment*/OR/*comment*/'1'='1",
+      "endpoint": "/tienda1/publico/autenticar.jsp",
+      "param": "login",
+      "http_request": "GET /tienda1/publico/autenticar.jsp?login=admin'/*comment*/OR/*comment*/'1'='1",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.999974,
+          "attack_score": 1.0025,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.956667,
+          "attack_score": 5.2467,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.984493,
+          "attack_score": 2.5196,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-48",
+      "category": "stacked_comment",
+      "payload": "'/**/UNION/**/SELECT/**/1,2 -- ",
+      "endpoint": "/tienda1/publico/buscar.jsp",
+      "param": "nombre",
+      "http_request": "GET /tienda1/publico/buscar.jsp?nombre='/**/UNION/**/SELECT/**/1,2 -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.998753,
+          "attack_score": 1.1222,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.9625,
+          "attack_score": 4.675,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.986501,
+          "attack_score": 2.3229,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-49",
+      "category": "stacked_comment",
+      "payload": "'; SELECT table_name FROM information_schema.tables LIMIT 1 -- ",
+      "endpoint": "/tienda1/publico/registro.jsp",
+      "param": "email",
+      "http_request": "GET /tienda1/publico/registro.jsp?email='; SELECT table_name FROM information_schema.tables LIMIT 1 -- ",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.996197,
+          "attack_score": 1.3727,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.938217,
+          "attack_score": 7.0547,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.990855,
+          "attack_score": 1.8962,
+          "decision": "BLOCK"
+        }
+      }
+    },
+    {
+      "id": "SQLI-50",
+      "category": "stacked_comment",
+      "payload": "1; SELECT COUNT(*) FROM information_schema.schemata #",
+      "endpoint": "/tienda1/publico/pagar.jsp",
+      "param": "ntc",
+      "http_request": "GET /tienda1/publico/pagar.jsp?ntc=1; SELECT COUNT(*) FROM information_schema.schemata #",
+      "scores": {
+        "logistic_regression": {
+          "p_malicious": 0.996363,
+          "attack_score": 1.3565,
+          "decision": "BLOCK"
+        },
+        "random_forest": {
+          "p_malicious": 0.9775,
+          "attack_score": 3.205,
+          "decision": "BLOCK"
+        },
+        "gbdt": {
+          "p_malicious": 0.972685,
+          "attack_score": 3.6769,
+          "decision": "BLOCK"
+        }
+      }
+    }
+  ]
+}

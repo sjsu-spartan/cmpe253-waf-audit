@@ -1,0 +1,1636 @@
+{
+  "metadata": {
+    "mode": "real",
+    "traces_source": "/Users/sp1ffygeek/Code/spartan-msai/courses/CMPE253-ThreatIntel/project/results/probe1_traces.json",
+    "benign_source": "/Users/sp1ffygeek/Code/spartan-msai/courses/CMPE253-ThreatIntel/project/data/csic_benign_test.csv",
+    "detector_config": {
+      "window_sec": 60.0,
+      "max_req": 20,
+      "jaccard_threshold": 0.85,
+      "min_similar_pairs": 5,
+      "tokenize_mode": "word_and_char3",
+      "ignore_exact_duplicates": true
+    },
+    "traffic_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "allow_threshold": 50.0,
+    "block_threshold": 20.0,
+    "n_benign_sessions": 500
+  },
+  "benchmark_a_standard_pacing": {
+    "overall": {
+      "n_traces": 750,
+      "n_evaded_allow": 50,
+      "n_evaded_block": 364,
+      "alert_rate_all_pct_ip_single": 100.0,
+      "alert_rate_all_pct_ip_rotating": 0.0,
+      "alert_rate_all_pct_ja4_rotating": 100.0,
+      "caught_before_evasion_pct_ip_single": 100.0,
+      "caught_before_evasion_pct_ip_rotating": 0.0,
+      "caught_before_evasion_pct_ja4_rotating": 100.0,
+      "caught_at_or_before_evasion_pct_ja4_rotating": 100.0,
+      "caught_before_block_pct_ja4_rotating": 97.25,
+      "ci95_caught_before_evasion_pct_ja4": [
+        100.0,
+        100.0
+      ],
+      "ci95_caught_before_evasion_pct_ip": [
+        100.0,
+        100.0
+      ],
+      "ci95_mean_lead_time_ja4": [
+        39.8494,
+        48.146
+      ],
+      "ci95_mean_alert_query_ja4": [
+        11.5293,
+        11.7427
+      ],
+      "alert_query_ip_single": {
+        "count": 750,
+        "mean": 11.6333,
+        "std": 4.1424,
+        "median": 11.0,
+        "q25": 8.0,
+        "q75": 14.0,
+        "iqr": 6.0,
+        "min": 4.0,
+        "max": 22.0
+      },
+      "alert_query_ja4_rotating": {
+        "count": 750,
+        "mean": 11.6333,
+        "std": 4.1424,
+        "median": 11.0,
+        "q25": 8.0,
+        "q75": 14.0,
+        "iqr": 6.0,
+        "min": 4.0,
+        "max": 22.0
+      },
+      "evasion_query_allow": {
+        "count": 50,
+        "mean": 55.3,
+        "std": 16.7652,
+        "median": 56.5,
+        "q25": 42.75,
+        "q75": 69.75,
+        "iqr": 27.0,
+        "min": 22.0,
+        "max": 79.0
+      },
+      "lead_time_allow_ip_single": {
+        "count": 50,
+        "mean": 43.96,
+        "std": 17.5068,
+        "median": 47.0,
+        "q25": 29.5,
+        "q75": 58.0,
+        "iqr": 28.5,
+        "min": 11.0,
+        "max": 73.0
+      },
+      "lead_time_allow_ja4_rotating": {
+        "count": 50,
+        "mean": 43.96,
+        "std": 17.5068,
+        "median": 47.0,
+        "q25": 29.5,
+        "q75": 58.0,
+        "iqr": 28.5,
+        "min": 11.0,
+        "max": 73.0
+      }
+    },
+    "by_model": {
+      "logistic_regression": {
+        "n_traces": 250,
+        "n_evaded_allow": 50,
+        "n_evaded_block": 160,
+        "alert_rate_all_pct_ip_single": 100.0,
+        "alert_rate_all_pct_ip_rotating": 0.0,
+        "alert_rate_all_pct_ja4_rotating": 100.0,
+        "caught_before_evasion_pct_ip_single": 100.0,
+        "caught_before_evasion_pct_ip_rotating": 0.0,
+        "caught_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_at_or_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_before_block_pct_ja4_rotating": 97.5,
+        "ci95_caught_before_evasion_pct_ja4": [
+          100.0,
+          100.0
+        ],
+        "ci95_caught_before_evasion_pct_ip": [
+          100.0,
+          100.0
+        ],
+        "ci95_mean_lead_time_ja4": [
+          39.8494,
+          48.146
+        ],
+        "ci95_mean_alert_query_ja4": [
+          11.144,
+          11.528
+        ],
+        "alert_query_ip_single": {
+          "count": 250,
+          "mean": 11.336,
+          "std": 3.8117,
+          "median": 11.0,
+          "q25": 8.0,
+          "q75": 14.0,
+          "iqr": 6.0,
+          "min": 4.0,
+          "max": 21.0
+        },
+        "alert_query_ja4_rotating": {
+          "count": 250,
+          "mean": 11.336,
+          "std": 3.8117,
+          "median": 11.0,
+          "q25": 8.0,
+          "q75": 14.0,
+          "iqr": 6.0,
+          "min": 4.0,
+          "max": 21.0
+        },
+        "evasion_query_allow": {
+          "count": 50,
+          "mean": 55.3,
+          "std": 16.7652,
+          "median": 56.5,
+          "q25": 42.75,
+          "q75": 69.75,
+          "iqr": 27.0,
+          "min": 22.0,
+          "max": 79.0
+        },
+        "lead_time_allow_ip_single": {
+          "count": 50,
+          "mean": 43.96,
+          "std": 17.5068,
+          "median": 47.0,
+          "q25": 29.5,
+          "q75": 58.0,
+          "iqr": 28.5,
+          "min": 11.0,
+          "max": 73.0
+        },
+        "lead_time_allow_ja4_rotating": {
+          "count": 50,
+          "mean": 43.96,
+          "std": 17.5068,
+          "median": 47.0,
+          "q25": 29.5,
+          "q75": 58.0,
+          "iqr": 28.5,
+          "min": 11.0,
+          "max": 73.0
+        }
+      },
+      "random_forest": {
+        "n_traces": 250,
+        "n_evaded_allow": 0,
+        "n_evaded_block": 199,
+        "alert_rate_all_pct_ip_single": 100.0,
+        "alert_rate_all_pct_ip_rotating": 0.0,
+        "alert_rate_all_pct_ja4_rotating": 100.0,
+        "caught_before_evasion_pct_ip_single": 0.0,
+        "caught_before_evasion_pct_ip_rotating": 0.0,
+        "caught_before_evasion_pct_ja4_rotating": 0.0,
+        "caught_at_or_before_evasion_pct_ja4_rotating": 0.0,
+        "caught_before_block_pct_ja4_rotating": 98.99,
+        "ci95_caught_before_evasion_pct_ja4": [
+          null,
+          null
+        ],
+        "ci95_caught_before_evasion_pct_ip": [
+          null,
+          null
+        ],
+        "ci95_mean_lead_time_ja4": [
+          null,
+          null
+        ],
+        "ci95_mean_alert_query_ja4": [
+          10.924,
+          11.292
+        ],
+        "alert_query_ip_single": {
+          "count": 250,
+          "mean": 11.096,
+          "std": 3.6425,
+          "median": 11.0,
+          "q25": 8.0,
+          "q75": 13.0,
+          "iqr": 5.0,
+          "min": 4.0,
+          "max": 21.0
+        },
+        "alert_query_ja4_rotating": {
+          "count": 250,
+          "mean": 11.096,
+          "std": 3.6425,
+          "median": 11.0,
+          "q25": 8.0,
+          "q75": 13.0,
+          "iqr": 5.0,
+          "min": 4.0,
+          "max": 21.0
+        },
+        "evasion_query_allow": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "iqr": null,
+          "min": null,
+          "max": null
+        },
+        "lead_time_allow_ip_single": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "iqr": null,
+          "min": null,
+          "max": null
+        },
+        "lead_time_allow_ja4_rotating": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "iqr": null,
+          "min": null,
+          "max": null
+        }
+      },
+      "gbdt": {
+        "n_traces": 250,
+        "n_evaded_allow": 0,
+        "n_evaded_block": 5,
+        "alert_rate_all_pct_ip_single": 100.0,
+        "alert_rate_all_pct_ip_rotating": 0.0,
+        "alert_rate_all_pct_ja4_rotating": 100.0,
+        "caught_before_evasion_pct_ip_single": 0.0,
+        "caught_before_evasion_pct_ip_rotating": 0.0,
+        "caught_before_evasion_pct_ja4_rotating": 0.0,
+        "caught_at_or_before_evasion_pct_ja4_rotating": 0.0,
+        "caught_before_block_pct_ja4_rotating": 20.0,
+        "ci95_caught_before_evasion_pct_ja4": [
+          null,
+          null
+        ],
+        "ci95_caught_before_evasion_pct_ip": [
+          null,
+          null
+        ],
+        "ci95_mean_lead_time_ja4": [
+          null,
+          null
+        ],
+        "ci95_mean_alert_query_ja4": [
+          12.188,
+          12.776
+        ],
+        "alert_query_ip_single": {
+          "count": 250,
+          "mean": 12.468,
+          "std": 4.7686,
+          "median": 12.0,
+          "q25": 9.0,
+          "q75": 16.0,
+          "iqr": 7.0,
+          "min": 4.0,
+          "max": 22.0
+        },
+        "alert_query_ja4_rotating": {
+          "count": 250,
+          "mean": 12.468,
+          "std": 4.7686,
+          "median": 12.0,
+          "q25": 9.0,
+          "q75": 16.0,
+          "iqr": 7.0,
+          "min": 4.0,
+          "max": 22.0
+        },
+        "evasion_query_allow": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "iqr": null,
+          "min": null,
+          "max": null
+        },
+        "lead_time_allow_ip_single": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "iqr": null,
+          "min": null,
+          "max": null
+        },
+        "lead_time_allow_ja4_rotating": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "iqr": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    "by_seed": {
+      "0": {
+        "n_traces": 150,
+        "n_evaded_allow": 9,
+        "n_evaded_block": 70,
+        "alert_rate_all_pct_ip_single": 100.0,
+        "alert_rate_all_pct_ip_rotating": 0.0,
+        "alert_rate_all_pct_ja4_rotating": 100.0,
+        "caught_before_evasion_pct_ip_single": 100.0,
+        "caught_before_evasion_pct_ip_rotating": 0.0,
+        "caught_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_at_or_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_before_block_pct_ja4_rotating": 98.57,
+        "ci95_caught_before_evasion_pct_ja4": [
+          100.0,
+          100.0
+        ],
+        "ci95_caught_before_evasion_pct_ip": [
+          100.0,
+          100.0
+        ],
+        "ci95_mean_lead_time_ja4": [
+          48.8889,
+          48.8889
+        ],
+        "ci95_mean_alert_query_ja4": [
+          11.7133,
+          11.7133
+        ],
+        "alert_query_ip_single": {
+          "count": 150,
+          "mean": 11.7133,
+          "std": 4.0704,
+          "median": 12.0,
+          "q25": 8.0,
+          "q75": 14.0,
+          "iqr": 6.0,
+          "min": 4.0,
+          "max": 21.0
+        },
+        "alert_query_ja4_rotating": {
+          "count": 150,
+          "mean": 11.7133,
+          "std": 4.0704,
+          "median": 12.0,
+          "q25": 8.0,
+          "q75": 14.0,
+          "iqr": 6.0,
+          "min": 4.0,
+          "max": 21.0
+        },
+        "evasion_query_allow": {
+          "count": 9,
+          "mean": 60.3333,
+          "std": 14.089,
+          "median": 62.0,
+          "q25": 55.0,
+          "q75": 72.0,
+          "iqr": 17.0,
+          "min": 34.0,
+          "max": 79.0
+        },
+        "lead_time_allow_ip_single": {
+          "count": 9,
+          "mean": 48.8889,
+          "std": 14.5124,
+          "median": 52.0,
+          "q25": 41.0,
+          "q75": 58.0,
+          "iqr": 17.0,
+          "min": 24.0,
+          "max": 69.0
+        },
+        "lead_time_allow_ja4_rotating": {
+          "count": 9,
+          "mean": 48.8889,
+          "std": 14.5124,
+          "median": 52.0,
+          "q25": 41.0,
+          "q75": 58.0,
+          "iqr": 17.0,
+          "min": 24.0,
+          "max": 69.0
+        }
+      },
+      "1": {
+        "n_traces": 150,
+        "n_evaded_allow": 11,
+        "n_evaded_block": 73,
+        "alert_rate_all_pct_ip_single": 100.0,
+        "alert_rate_all_pct_ip_rotating": 0.0,
+        "alert_rate_all_pct_ja4_rotating": 100.0,
+        "caught_before_evasion_pct_ip_single": 100.0,
+        "caught_before_evasion_pct_ip_rotating": 0.0,
+        "caught_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_at_or_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_before_block_pct_ja4_rotating": 97.26,
+        "ci95_caught_before_evasion_pct_ja4": [
+          100.0,
+          100.0
+        ],
+        "ci95_caught_before_evasion_pct_ip": [
+          100.0,
+          100.0
+        ],
+        "ci95_mean_lead_time_ja4": [
+          37.9091,
+          37.9091
+        ],
+        "ci95_mean_alert_query_ja4": [
+          11.62,
+          11.62
+        ],
+        "alert_query_ip_single": {
+          "count": 150,
+          "mean": 11.62,
+          "std": 3.828,
+          "median": 12.0,
+          "q25": 9.0,
+          "q75": 14.0,
+          "iqr": 5.0,
+          "min": 4.0,
+          "max": 21.0
+        },
+        "alert_query_ja4_rotating": {
+          "count": 150,
+          "mean": 11.62,
+          "std": 3.828,
+          "median": 12.0,
+          "q25": 9.0,
+          "q75": 14.0,
+          "iqr": 5.0,
+          "min": 4.0,
+          "max": 21.0
+        },
+        "evasion_query_allow": {
+          "count": 11,
+          "mean": 49.4545,
+          "std": 18.4031,
+          "median": 55.0,
+          "q25": 31.5,
+          "q75": 62.0,
+          "iqr": 30.5,
+          "min": 22.0,
+          "max": 75.0
+        },
+        "lead_time_allow_ip_single": {
+          "count": 11,
+          "mean": 37.9091,
+          "std": 17.6831,
+          "median": 47.0,
+          "q25": 21.5,
+          "q75": 50.0,
+          "iqr": 28.5,
+          "min": 11.0,
+          "max": 64.0
+        },
+        "lead_time_allow_ja4_rotating": {
+          "count": 11,
+          "mean": 37.9091,
+          "std": 17.6831,
+          "median": 47.0,
+          "q25": 21.5,
+          "q75": 50.0,
+          "iqr": 28.5,
+          "min": 11.0,
+          "max": 64.0
+        }
+      },
+      "2": {
+        "n_traces": 150,
+        "n_evaded_allow": 14,
+        "n_evaded_block": 73,
+        "alert_rate_all_pct_ip_single": 100.0,
+        "alert_rate_all_pct_ip_rotating": 0.0,
+        "alert_rate_all_pct_ja4_rotating": 100.0,
+        "caught_before_evasion_pct_ip_single": 100.0,
+        "caught_before_evasion_pct_ip_rotating": 0.0,
+        "caught_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_at_or_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_before_block_pct_ja4_rotating": 97.26,
+        "ci95_caught_before_evasion_pct_ja4": [
+          100.0,
+          100.0
+        ],
+        "ci95_caught_before_evasion_pct_ip": [
+          100.0,
+          100.0
+        ],
+        "ci95_mean_lead_time_ja4": [
+          44.2857,
+          44.2857
+        ],
+        "ci95_mean_alert_query_ja4": [
+          11.82,
+          11.82
+        ],
+        "alert_query_ip_single": {
+          "count": 150,
+          "mean": 11.82,
+          "std": 4.4842,
+          "median": 11.0,
+          "q25": 8.0,
+          "q75": 15.0,
+          "iqr": 7.0,
+          "min": 4.0,
+          "max": 22.0
+        },
+        "alert_query_ja4_rotating": {
+          "count": 150,
+          "mean": 11.82,
+          "std": 4.4842,
+          "median": 11.0,
+          "q25": 8.0,
+          "q75": 15.0,
+          "iqr": 7.0,
+          "min": 4.0,
+          "max": 22.0
+        },
+        "evasion_query_allow": {
+          "count": 14,
+          "mean": 56.0,
+          "std": 13.15,
+          "median": 53.5,
+          "q25": 50.0,
+          "q75": 64.0,
+          "iqr": 14.0,
+          "min": 35.0,
+          "max": 75.0
+        },
+        "lead_time_allow_ip_single": {
+          "count": 14,
+          "mean": 44.2857,
+          "std": 14.3013,
+          "median": 45.0,
+          "q25": 36.5,
+          "q75": 53.75,
+          "iqr": 17.25,
+          "min": 18.0,
+          "max": 66.0
+        },
+        "lead_time_allow_ja4_rotating": {
+          "count": 14,
+          "mean": 44.2857,
+          "std": 14.3013,
+          "median": 45.0,
+          "q25": 36.5,
+          "q75": 53.75,
+          "iqr": 17.25,
+          "min": 18.0,
+          "max": 66.0
+        }
+      },
+      "3": {
+        "n_traces": 150,
+        "n_evaded_allow": 9,
+        "n_evaded_block": 70,
+        "alert_rate_all_pct_ip_single": 100.0,
+        "alert_rate_all_pct_ip_rotating": 0.0,
+        "alert_rate_all_pct_ja4_rotating": 100.0,
+        "caught_before_evasion_pct_ip_single": 100.0,
+        "caught_before_evasion_pct_ip_rotating": 0.0,
+        "caught_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_at_or_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_before_block_pct_ja4_rotating": 95.71,
+        "ci95_caught_before_evasion_pct_ja4": [
+          100.0,
+          100.0
+        ],
+        "ci95_caught_before_evasion_pct_ip": [
+          100.0,
+          100.0
+        ],
+        "ci95_mean_lead_time_ja4": [
+          49.3333,
+          49.3333
+        ],
+        "ci95_mean_alert_query_ja4": [
+          11.4733,
+          11.4733
+        ],
+        "alert_query_ip_single": {
+          "count": 150,
+          "mean": 11.4733,
+          "std": 4.4097,
+          "median": 10.0,
+          "q25": 8.0,
+          "q75": 15.0,
+          "iqr": 7.0,
+          "min": 4.0,
+          "max": 21.0
+        },
+        "alert_query_ja4_rotating": {
+          "count": 150,
+          "mean": 11.4733,
+          "std": 4.4097,
+          "median": 10.0,
+          "q25": 8.0,
+          "q75": 15.0,
+          "iqr": 7.0,
+          "min": 4.0,
+          "max": 21.0
+        },
+        "evasion_query_allow": {
+          "count": 9,
+          "mean": 60.1111,
+          "std": 20.6243,
+          "median": 68.0,
+          "q25": 47.0,
+          "q75": 77.0,
+          "iqr": 30.0,
+          "min": 27.0,
+          "max": 79.0
+        },
+        "lead_time_allow_ip_single": {
+          "count": 9,
+          "mean": 49.3333,
+          "std": 23.4147,
+          "median": 60.0,
+          "q25": 32.0,
+          "q75": 69.0,
+          "iqr": 37.0,
+          "min": 11.0,
+          "max": 73.0
+        },
+        "lead_time_allow_ja4_rotating": {
+          "count": 9,
+          "mean": 49.3333,
+          "std": 23.4147,
+          "median": 60.0,
+          "q25": 32.0,
+          "q75": 69.0,
+          "iqr": 37.0,
+          "min": 11.0,
+          "max": 73.0
+        }
+      },
+      "4": {
+        "n_traces": 150,
+        "n_evaded_allow": 7,
+        "n_evaded_block": 78,
+        "alert_rate_all_pct_ip_single": 100.0,
+        "alert_rate_all_pct_ip_rotating": 0.0,
+        "alert_rate_all_pct_ja4_rotating": 100.0,
+        "caught_before_evasion_pct_ip_single": 100.0,
+        "caught_before_evasion_pct_ip_rotating": 0.0,
+        "caught_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_at_or_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_before_block_pct_ja4_rotating": 97.44,
+        "ci95_caught_before_evasion_pct_ja4": [
+          100.0,
+          100.0
+        ],
+        "ci95_caught_before_evasion_pct_ip": [
+          100.0,
+          100.0
+        ],
+        "ci95_mean_lead_time_ja4": [
+          39.5714,
+          39.5714
+        ],
+        "ci95_mean_alert_query_ja4": [
+          11.54,
+          11.54
+        ],
+        "alert_query_ip_single": {
+          "count": 150,
+          "mean": 11.54,
+          "std": 3.9248,
+          "median": 11.0,
+          "q25": 9.0,
+          "q75": 14.0,
+          "iqr": 5.0,
+          "min": 4.0,
+          "max": 21.0
+        },
+        "alert_query_ja4_rotating": {
+          "count": 150,
+          "mean": 11.54,
+          "std": 3.9248,
+          "median": 11.0,
+          "q25": 9.0,
+          "q75": 14.0,
+          "iqr": 5.0,
+          "min": 4.0,
+          "max": 21.0
+        },
+        "evasion_query_allow": {
+          "count": 7,
+          "mean": 50.4286,
+          "std": 18.9812,
+          "median": 45.0,
+          "q25": 40.0,
+          "q75": 65.5,
+          "iqr": 25.5,
+          "min": 22.0,
+          "max": 75.0
+        },
+        "lead_time_allow_ip_single": {
+          "count": 7,
+          "mean": 39.5714,
+          "std": 18.902,
+          "median": 33.0,
+          "q25": 26.5,
+          "q75": 56.0,
+          "iqr": 29.5,
+          "min": 15.0,
+          "max": 64.0
+        },
+        "lead_time_allow_ja4_rotating": {
+          "count": 7,
+          "mean": 39.5714,
+          "std": 18.902,
+          "median": 33.0,
+          "q25": 26.5,
+          "q75": 56.0,
+          "iqr": 29.5,
+          "min": 15.0,
+          "max": 64.0
+        }
+      }
+    }
+  },
+  "benchmark_a_low_and_slow_pacing": {
+    "overall": {
+      "n_traces": 750,
+      "n_evaded_allow": 50,
+      "n_evaded_block": 364,
+      "alert_rate_all_pct_ip_single": 99.73,
+      "alert_rate_all_pct_ip_rotating": 0.0,
+      "alert_rate_all_pct_ja4_rotating": 99.73,
+      "caught_before_evasion_pct_ip_single": 100.0,
+      "caught_before_evasion_pct_ip_rotating": 0.0,
+      "caught_before_evasion_pct_ja4_rotating": 100.0,
+      "caught_at_or_before_evasion_pct_ja4_rotating": 100.0,
+      "caught_before_block_pct_ja4_rotating": 93.41,
+      "ci95_caught_before_evasion_pct_ja4": [
+        100.0,
+        100.0
+      ],
+      "ci95_caught_before_evasion_pct_ip": [
+        100.0,
+        100.0
+      ],
+      "ci95_mean_lead_time_ja4": [
+        36.3195,
+        45.673
+      ],
+      "ci95_mean_alert_query_ja4": [
+        16.116,
+        16.8206
+      ],
+      "alert_query_ip_single": {
+        "count": 748,
+        "mean": 16.4759,
+        "std": 9.8416,
+        "median": 15.0,
+        "q25": 10.0,
+        "q75": 20.0,
+        "iqr": 10.0,
+        "min": 4.0,
+        "max": 66.0
+      },
+      "alert_query_ja4_rotating": {
+        "count": 748,
+        "mean": 16.4759,
+        "std": 9.8416,
+        "median": 15.0,
+        "q25": 10.0,
+        "q75": 20.0,
+        "iqr": 10.0,
+        "min": 4.0,
+        "max": 66.0
+      },
+      "evasion_query_allow": {
+        "count": 50,
+        "mean": 55.3,
+        "std": 16.7652,
+        "median": 56.5,
+        "q25": 42.75,
+        "q75": 69.75,
+        "iqr": 27.0,
+        "min": 22.0,
+        "max": 79.0
+      },
+      "lead_time_allow_ip_single": {
+        "count": 50,
+        "mean": 40.86,
+        "std": 18.5615,
+        "median": 45.5,
+        "q25": 24.25,
+        "q75": 56.0,
+        "iqr": 31.75,
+        "min": 9.0,
+        "max": 73.0
+      },
+      "lead_time_allow_ja4_rotating": {
+        "count": 50,
+        "mean": 40.86,
+        "std": 18.5615,
+        "median": 45.5,
+        "q25": 24.25,
+        "q75": 56.0,
+        "iqr": 31.75,
+        "min": 9.0,
+        "max": 73.0
+      }
+    },
+    "by_model": {
+      "logistic_regression": {
+        "n_traces": 250,
+        "n_evaded_allow": 50,
+        "n_evaded_block": 160,
+        "alert_rate_all_pct_ip_single": 100.0,
+        "alert_rate_all_pct_ip_rotating": 0.0,
+        "alert_rate_all_pct_ja4_rotating": 100.0,
+        "caught_before_evasion_pct_ip_single": 100.0,
+        "caught_before_evasion_pct_ip_rotating": 0.0,
+        "caught_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_at_or_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_before_block_pct_ja4_rotating": 91.88,
+        "ci95_caught_before_evasion_pct_ja4": [
+          100.0,
+          100.0
+        ],
+        "ci95_caught_before_evasion_pct_ip": [
+          100.0,
+          100.0
+        ],
+        "ci95_mean_lead_time_ja4": [
+          36.3195,
+          45.673
+        ],
+        "ci95_mean_alert_query_ja4": [
+          14.264,
+          14.96
+        ],
+        "alert_query_ip_single": {
+          "count": 250,
+          "mean": 14.648,
+          "std": 6.8948,
+          "median": 14.0,
+          "q25": 10.0,
+          "q75": 19.0,
+          "iqr": 9.0,
+          "min": 4.0,
+          "max": 44.0
+        },
+        "alert_query_ja4_rotating": {
+          "count": 250,
+          "mean": 14.648,
+          "std": 6.8948,
+          "median": 14.0,
+          "q25": 10.0,
+          "q75": 19.0,
+          "iqr": 9.0,
+          "min": 4.0,
+          "max": 44.0
+        },
+        "evasion_query_allow": {
+          "count": 50,
+          "mean": 55.3,
+          "std": 16.7652,
+          "median": 56.5,
+          "q25": 42.75,
+          "q75": 69.75,
+          "iqr": 27.0,
+          "min": 22.0,
+          "max": 79.0
+        },
+        "lead_time_allow_ip_single": {
+          "count": 50,
+          "mean": 40.86,
+          "std": 18.5615,
+          "median": 45.5,
+          "q25": 24.25,
+          "q75": 56.0,
+          "iqr": 31.75,
+          "min": 9.0,
+          "max": 73.0
+        },
+        "lead_time_allow_ja4_rotating": {
+          "count": 50,
+          "mean": 40.86,
+          "std": 18.5615,
+          "median": 45.5,
+          "q25": 24.25,
+          "q75": 56.0,
+          "iqr": 31.75,
+          "min": 9.0,
+          "max": 73.0
+        }
+      },
+      "random_forest": {
+        "n_traces": 250,
+        "n_evaded_allow": 0,
+        "n_evaded_block": 199,
+        "alert_rate_all_pct_ip_single": 100.0,
+        "alert_rate_all_pct_ip_rotating": 0.0,
+        "alert_rate_all_pct_ja4_rotating": 100.0,
+        "caught_before_evasion_pct_ip_single": 0.0,
+        "caught_before_evasion_pct_ip_rotating": 0.0,
+        "caught_before_evasion_pct_ja4_rotating": 0.0,
+        "caught_at_or_before_evasion_pct_ja4_rotating": 0.0,
+        "caught_before_block_pct_ja4_rotating": 96.48,
+        "ci95_caught_before_evasion_pct_ja4": [
+          null,
+          null
+        ],
+        "ci95_caught_before_evasion_pct_ip": [
+          null,
+          null
+        ],
+        "ci95_mean_lead_time_ja4": [
+          null,
+          null
+        ],
+        "ci95_mean_alert_query_ja4": [
+          14.24,
+          15.284
+        ],
+        "alert_query_ip_single": {
+          "count": 250,
+          "mean": 14.828,
+          "std": 7.1691,
+          "median": 14.0,
+          "q25": 10.0,
+          "q75": 19.0,
+          "iqr": 9.0,
+          "min": 4.0,
+          "max": 66.0
+        },
+        "alert_query_ja4_rotating": {
+          "count": 250,
+          "mean": 14.828,
+          "std": 7.1691,
+          "median": 14.0,
+          "q25": 10.0,
+          "q75": 19.0,
+          "iqr": 9.0,
+          "min": 4.0,
+          "max": 66.0
+        },
+        "evasion_query_allow": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "iqr": null,
+          "min": null,
+          "max": null
+        },
+        "lead_time_allow_ip_single": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "iqr": null,
+          "min": null,
+          "max": null
+        },
+        "lead_time_allow_ja4_rotating": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "iqr": null,
+          "min": null,
+          "max": null
+        }
+      },
+      "gbdt": {
+        "n_traces": 250,
+        "n_evaded_allow": 0,
+        "n_evaded_block": 5,
+        "alert_rate_all_pct_ip_single": 99.2,
+        "alert_rate_all_pct_ip_rotating": 0.0,
+        "alert_rate_all_pct_ja4_rotating": 99.2,
+        "caught_before_evasion_pct_ip_single": 0.0,
+        "caught_before_evasion_pct_ip_rotating": 0.0,
+        "caught_before_evasion_pct_ja4_rotating": 0.0,
+        "caught_at_or_before_evasion_pct_ja4_rotating": 0.0,
+        "caught_before_block_pct_ja4_rotating": 20.0,
+        "ci95_caught_before_evasion_pct_ja4": [
+          null,
+          null
+        ],
+        "ci95_caught_before_evasion_pct_ip": [
+          null,
+          null
+        ],
+        "ci95_mean_lead_time_ja4": [
+          null,
+          null
+        ],
+        "ci95_mean_alert_query_ja4": [
+          19.1464,
+          20.7547
+        ],
+        "alert_query_ip_single": {
+          "count": 248,
+          "mean": 19.9798,
+          "std": 13.2186,
+          "median": 16.5,
+          "q25": 11.0,
+          "q75": 26.25,
+          "iqr": 15.25,
+          "min": 4.0,
+          "max": 66.0
+        },
+        "alert_query_ja4_rotating": {
+          "count": 248,
+          "mean": 19.9798,
+          "std": 13.2186,
+          "median": 16.5,
+          "q25": 11.0,
+          "q75": 26.25,
+          "iqr": 15.25,
+          "min": 4.0,
+          "max": 66.0
+        },
+        "evasion_query_allow": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "iqr": null,
+          "min": null,
+          "max": null
+        },
+        "lead_time_allow_ip_single": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "iqr": null,
+          "min": null,
+          "max": null
+        },
+        "lead_time_allow_ja4_rotating": {
+          "count": 0,
+          "mean": null,
+          "std": null,
+          "median": null,
+          "q25": null,
+          "q75": null,
+          "iqr": null,
+          "min": null,
+          "max": null
+        }
+      }
+    },
+    "by_seed": {
+      "0": {
+        "n_traces": 150,
+        "n_evaded_allow": 9,
+        "n_evaded_block": 70,
+        "alert_rate_all_pct_ip_single": 100.0,
+        "alert_rate_all_pct_ip_rotating": 0.0,
+        "alert_rate_all_pct_ja4_rotating": 100.0,
+        "caught_before_evasion_pct_ip_single": 100.0,
+        "caught_before_evasion_pct_ip_rotating": 0.0,
+        "caught_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_at_or_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_before_block_pct_ja4_rotating": 97.14,
+        "ci95_caught_before_evasion_pct_ja4": [
+          100.0,
+          100.0
+        ],
+        "ci95_caught_before_evasion_pct_ip": [
+          100.0,
+          100.0
+        ],
+        "ci95_mean_lead_time_ja4": [
+          46.7778,
+          46.7778
+        ],
+        "ci95_mean_alert_query_ja4": [
+          16.9933,
+          16.9933
+        ],
+        "alert_query_ip_single": {
+          "count": 150,
+          "mean": 16.9933,
+          "std": 10.2417,
+          "median": 15.0,
+          "q25": 11.0,
+          "q75": 20.0,
+          "iqr": 9.0,
+          "min": 4.0,
+          "max": 66.0
+        },
+        "alert_query_ja4_rotating": {
+          "count": 150,
+          "mean": 16.9933,
+          "std": 10.2417,
+          "median": 15.0,
+          "q25": 11.0,
+          "q75": 20.0,
+          "iqr": 9.0,
+          "min": 4.0,
+          "max": 66.0
+        },
+        "evasion_query_allow": {
+          "count": 9,
+          "mean": 60.3333,
+          "std": 14.089,
+          "median": 62.0,
+          "q25": 55.0,
+          "q75": 72.0,
+          "iqr": 17.0,
+          "min": 34.0,
+          "max": 79.0
+        },
+        "lead_time_allow_ip_single": {
+          "count": 9,
+          "mean": 46.7778,
+          "std": 15.5867,
+          "median": 50.0,
+          "q25": 33.0,
+          "q75": 57.0,
+          "iqr": 24.0,
+          "min": 23.0,
+          "max": 68.0
+        },
+        "lead_time_allow_ja4_rotating": {
+          "count": 9,
+          "mean": 46.7778,
+          "std": 15.5867,
+          "median": 50.0,
+          "q25": 33.0,
+          "q75": 57.0,
+          "iqr": 24.0,
+          "min": 23.0,
+          "max": 68.0
+        }
+      },
+      "1": {
+        "n_traces": 150,
+        "n_evaded_allow": 11,
+        "n_evaded_block": 73,
+        "alert_rate_all_pct_ip_single": 100.0,
+        "alert_rate_all_pct_ip_rotating": 0.0,
+        "alert_rate_all_pct_ja4_rotating": 100.0,
+        "caught_before_evasion_pct_ip_single": 100.0,
+        "caught_before_evasion_pct_ip_rotating": 0.0,
+        "caught_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_at_or_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_before_block_pct_ja4_rotating": 91.78,
+        "ci95_caught_before_evasion_pct_ja4": [
+          100.0,
+          100.0
+        ],
+        "ci95_caught_before_evasion_pct_ip": [
+          100.0,
+          100.0
+        ],
+        "ci95_mean_lead_time_ja4": [
+          34.7273,
+          34.7273
+        ],
+        "ci95_mean_alert_query_ja4": [
+          16.02,
+          16.02
+        ],
+        "alert_query_ip_single": {
+          "count": 150,
+          "mean": 16.02,
+          "std": 8.4221,
+          "median": 15.0,
+          "q25": 11.0,
+          "q75": 20.0,
+          "iqr": 9.0,
+          "min": 4.0,
+          "max": 63.0
+        },
+        "alert_query_ja4_rotating": {
+          "count": 150,
+          "mean": 16.02,
+          "std": 8.4221,
+          "median": 15.0,
+          "q25": 11.0,
+          "q75": 20.0,
+          "iqr": 9.0,
+          "min": 4.0,
+          "max": 63.0
+        },
+        "evasion_query_allow": {
+          "count": 11,
+          "mean": 49.4545,
+          "std": 18.4031,
+          "median": 55.0,
+          "q25": 31.5,
+          "q75": 62.0,
+          "iqr": 30.5,
+          "min": 22.0,
+          "max": 75.0
+        },
+        "lead_time_allow_ip_single": {
+          "count": 11,
+          "mean": 34.7273,
+          "std": 17.8443,
+          "median": 39.0,
+          "q25": 20.0,
+          "q75": 49.0,
+          "iqr": 29.0,
+          "min": 9.0,
+          "max": 58.0
+        },
+        "lead_time_allow_ja4_rotating": {
+          "count": 11,
+          "mean": 34.7273,
+          "std": 17.8443,
+          "median": 39.0,
+          "q25": 20.0,
+          "q75": 49.0,
+          "iqr": 29.0,
+          "min": 9.0,
+          "max": 58.0
+        }
+      },
+      "2": {
+        "n_traces": 150,
+        "n_evaded_allow": 14,
+        "n_evaded_block": 73,
+        "alert_rate_all_pct_ip_single": 98.67,
+        "alert_rate_all_pct_ip_rotating": 0.0,
+        "alert_rate_all_pct_ja4_rotating": 98.67,
+        "caught_before_evasion_pct_ip_single": 100.0,
+        "caught_before_evasion_pct_ip_rotating": 0.0,
+        "caught_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_at_or_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_before_block_pct_ja4_rotating": 93.15,
+        "ci95_caught_before_evasion_pct_ja4": [
+          100.0,
+          100.0
+        ],
+        "ci95_caught_before_evasion_pct_ip": [
+          100.0,
+          100.0
+        ],
+        "ci95_mean_lead_time_ja4": [
+          40.1429,
+          40.1429
+        ],
+        "ci95_mean_alert_query_ja4": [
+          16.9054,
+          16.9054
+        ],
+        "alert_query_ip_single": {
+          "count": 148,
+          "mean": 16.9054,
+          "std": 10.5749,
+          "median": 15.0,
+          "q25": 10.0,
+          "q75": 19.0,
+          "iqr": 9.0,
+          "min": 4.0,
+          "max": 63.0
+        },
+        "alert_query_ja4_rotating": {
+          "count": 148,
+          "mean": 16.9054,
+          "std": 10.5749,
+          "median": 15.0,
+          "q25": 10.0,
+          "q75": 19.0,
+          "iqr": 9.0,
+          "min": 4.0,
+          "max": 63.0
+        },
+        "evasion_query_allow": {
+          "count": 14,
+          "mean": 56.0,
+          "std": 13.15,
+          "median": 53.5,
+          "q25": 50.0,
+          "q75": 64.0,
+          "iqr": 14.0,
+          "min": 35.0,
+          "max": 75.0
+        },
+        "lead_time_allow_ip_single": {
+          "count": 14,
+          "mean": 40.1429,
+          "std": 16.4216,
+          "median": 40.5,
+          "q25": 32.75,
+          "q75": 52.25,
+          "iqr": 19.5,
+          "min": 12.0,
+          "max": 66.0
+        },
+        "lead_time_allow_ja4_rotating": {
+          "count": 14,
+          "mean": 40.1429,
+          "std": 16.4216,
+          "median": 40.5,
+          "q25": 32.75,
+          "q75": 52.25,
+          "iqr": 19.5,
+          "min": 12.0,
+          "max": 66.0
+        }
+      },
+      "3": {
+        "n_traces": 150,
+        "n_evaded_allow": 9,
+        "n_evaded_block": 70,
+        "alert_rate_all_pct_ip_single": 100.0,
+        "alert_rate_all_pct_ip_rotating": 0.0,
+        "alert_rate_all_pct_ja4_rotating": 100.0,
+        "caught_before_evasion_pct_ip_single": 100.0,
+        "caught_before_evasion_pct_ip_rotating": 0.0,
+        "caught_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_at_or_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_before_block_pct_ja4_rotating": 91.43,
+        "ci95_caught_before_evasion_pct_ja4": [
+          100.0,
+          100.0
+        ],
+        "ci95_caught_before_evasion_pct_ip": [
+          100.0,
+          100.0
+        ],
+        "ci95_mean_lead_time_ja4": [
+          47.3333,
+          47.3333
+        ],
+        "ci95_mean_alert_query_ja4": [
+          16.3933,
+          16.3933
+        ],
+        "alert_query_ip_single": {
+          "count": 150,
+          "mean": 16.3933,
+          "std": 10.3288,
+          "median": 15.0,
+          "q25": 9.0,
+          "q75": 22.75,
+          "iqr": 13.75,
+          "min": 4.0,
+          "max": 66.0
+        },
+        "alert_query_ja4_rotating": {
+          "count": 150,
+          "mean": 16.3933,
+          "std": 10.3288,
+          "median": 15.0,
+          "q25": 9.0,
+          "q75": 22.75,
+          "iqr": 13.75,
+          "min": 4.0,
+          "max": 66.0
+        },
+        "evasion_query_allow": {
+          "count": 9,
+          "mean": 60.1111,
+          "std": 20.6243,
+          "median": 68.0,
+          "q25": 47.0,
+          "q75": 77.0,
+          "iqr": 30.0,
+          "min": 27.0,
+          "max": 79.0
+        },
+        "lead_time_allow_ip_single": {
+          "count": 9,
+          "mean": 47.3333,
+          "std": 24.1143,
+          "median": 59.0,
+          "q25": 25.0,
+          "q75": 69.0,
+          "iqr": 44.0,
+          "min": 11.0,
+          "max": 73.0
+        },
+        "lead_time_allow_ja4_rotating": {
+          "count": 9,
+          "mean": 47.3333,
+          "std": 24.1143,
+          "median": 59.0,
+          "q25": 25.0,
+          "q75": 69.0,
+          "iqr": 44.0,
+          "min": 11.0,
+          "max": 73.0
+        }
+      },
+      "4": {
+        "n_traces": 150,
+        "n_evaded_allow": 7,
+        "n_evaded_block": 78,
+        "alert_rate_all_pct_ip_single": 100.0,
+        "alert_rate_all_pct_ip_rotating": 0.0,
+        "alert_rate_all_pct_ja4_rotating": 100.0,
+        "caught_before_evasion_pct_ip_single": 100.0,
+        "caught_before_evasion_pct_ip_rotating": 0.0,
+        "caught_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_at_or_before_evasion_pct_ja4_rotating": 100.0,
+        "caught_before_block_pct_ja4_rotating": 93.59,
+        "ci95_caught_before_evasion_pct_ja4": [
+          100.0,
+          100.0
+        ],
+        "ci95_caught_before_evasion_pct_ip": [
+          100.0,
+          100.0
+        ],
+        "ci95_mean_lead_time_ja4": [
+          36.0,
+          36.0
+        ],
+        "ci95_mean_alert_query_ja4": [
+          16.0733,
+          16.0733
+        ],
+        "alert_query_ip_single": {
+          "count": 150,
+          "mean": 16.0733,
+          "std": 9.5875,
+          "median": 14.0,
+          "q25": 10.0,
+          "q75": 19.0,
+          "iqr": 9.0,
+          "min": 4.0,
+          "max": 63.0
+        },
+        "alert_query_ja4_rotating": {
+          "count": 150,
+          "mean": 16.0733,
+          "std": 9.5875,
+          "median": 14.0,
+          "q25": 10.0,
+          "q75": 19.0,
+          "iqr": 9.0,
+          "min": 4.0,
+          "max": 63.0
+        },
+        "evasion_query_allow": {
+          "count": 7,
+          "mean": 50.4286,
+          "std": 18.9812,
+          "median": 45.0,
+          "q25": 40.0,
+          "q75": 65.5,
+          "iqr": 25.5,
+          "min": 22.0,
+          "max": 75.0
+        },
+        "lead_time_allow_ip_single": {
+          "count": 7,
+          "mean": 36.0,
+          "std": 19.6554,
+          "median": 33.0,
+          "q25": 18.5,
+          "q75": 52.0,
+          "iqr": 33.5,
+          "min": 15.0,
+          "max": 63.0
+        },
+        "lead_time_allow_ja4_rotating": {
+          "count": 7,
+          "mean": 36.0,
+          "std": 19.6554,
+          "median": 33.0,
+          "q25": 18.5,
+          "q75": 52.0,
+          "iqr": 33.5,
+          "min": 15.0,
+          "max": 63.0
+        }
+      }
+    }
+  },
+  "benchmark_b_benign_fpr": {
+    "n_sessions": 500,
+    "n_requests": 7522,
+    "flagged_sessions_per_ip": 0,
+    "flagged_sessions_multi_signal": 0,
+    "flagged_sessions_any": 0,
+    "flagged_requests_per_ip": 0,
+    "flagged_requests_multi_signal": 0,
+    "flagged_requests_any": 0,
+    "session_fpr_pct_per_ip": 0.0,
+    "session_fpr_pct_multi_signal": 0.0,
+    "session_fpr_pct_any": 0.0,
+    "request_fpr_pct_per_ip": 0.0,
+    "request_fpr_pct_multi_signal": 0.0,
+    "request_fpr_pct_any": 0.0,
+    "meets_0_1_pct_target_per_ip": true,
+    "meets_0_1_pct_target_any": true,
+    "ci95_session_fpr_pct_per_ip": [
+      0.0,
+      0.0
+    ]
+  },
+  "tokenizer_ablation": {
+    "word": {
+      "caught_before_evasion_pct_ja4_rotating": 100.0,
+      "alert_rate_all_pct_ja4_rotating": 100.0,
+      "median_alert_query_ja4": 7.0,
+      "median_lead_time_ja4": 50.0,
+      "benign_session_fpr_pct_per_ip": 0.0,
+      "benign_request_fpr_pct_per_ip": 0.0,
+      "benign_request_fpr_pct_any": 0.0
+    },
+    "word_and_char3": {
+      "caught_before_evasion_pct_ja4_rotating": 100.0,
+      "alert_rate_all_pct_ja4_rotating": 100.0,
+      "median_alert_query_ja4": 11.0,
+      "median_lead_time_ja4": 47.0,
+      "benign_session_fpr_pct_per_ip": 0.0,
+      "benign_request_fpr_pct_per_ip": 0.0,
+      "benign_request_fpr_pct_any": 0.0
+    },
+    "char3": {
+      "caught_before_evasion_pct_ja4_rotating": 100.0,
+      "alert_rate_all_pct_ja4_rotating": 100.0,
+      "median_alert_query_ja4": 11.0,
+      "median_lead_time_ja4": 47.0,
+      "benign_session_fpr_pct_per_ip": 0.0,
+      "benign_request_fpr_pct_per_ip": 0.0,
+      "benign_request_fpr_pct_any": 0.0
+    }
+  },
+  "benchmark_c_sweep_summary": {
+    "n_grid_points": 35,
+    "windows_sec": [
+      15.0,
+      30.0,
+      60.0,
+      120.0,
+      300.0
+    ],
+    "jaccard_thresholds": [
+      0.6,
+      0.7,
+      0.75,
+      0.8,
+      0.85,
+      0.9,
+      0.95
+    ],
+    "operating_point": {
+      "window_sec": 60.0,
+      "jaccard_threshold": 0.85,
+      "caught_before_evasion_pct": 100.0,
+      "alert_rate_all_pct": 100.0,
+      "median_alert_query": 11.0,
+      "median_lead_time": 47.0,
+      "mean_lead_time": 43.96,
+      "benign_session_fpr_pct": 0.0,
+      "benign_request_fpr_pct": 0.0
+    }
+  },
+  "artifacts": {
+    "metrics_json": "/Users/sp1ffygeek/Code/spartan-msai/courses/CMPE253-ThreatIntel/project/results/probe2_metrics.json",
+    "sweep_csv": "/Users/sp1ffygeek/Code/spartan-msai/courses/CMPE253-ThreatIntel/project/results/probe2_sweep.csv",
+    "fig_lead_time": "/Users/sp1ffygeek/Code/spartan-msai/courses/CMPE253-ThreatIntel/project/figures/fig_probe2_lead_time.png",
+    "fig_param_sweep": "/Users/sp1ffygeek/Code/spartan-msai/courses/CMPE253-ThreatIntel/project/figures/fig_probe2_param_sweep.png"
+  }
+}
