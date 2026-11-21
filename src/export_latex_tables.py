@@ -560,8 +560,71 @@ def export_probe2_ablations_table() -> Path:
     return out_path
 
 
+def export_dataset_profile_table() -> Path:
+    """Generate report/tables/tab_dataset_profile.tex from baseline_metrics.json and seed_initial_scores.json."""
+    base_path = RESULTS_DIR / "baseline_metrics.json"
+    seed_path = RESULTS_DIR / "seed_initial_scores.json"
+    out_path = TABLES_DIR / "tab_dataset_profile.tex"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    if not base_path.exists():
+        out_path.write_text("% Pending baseline_metrics.json\n", encoding="utf-8")
+        return out_path
+
+    base = json.loads(base_path.read_text(encoding="utf-8"))
+    ds = base.get("dataset", {})
+    raw_c = ds.get("raw_counts", {})
+    dedup = ds.get("deduplicated", {})
+    splits = ds.get("splits", {})
+    seed_sum = {}
+    if seed_path.exists():
+        seed_sum = json.loads(seed_path.read_text(encoding="utf-8")).get("summary", {})
+
+    lr_s = seed_sum.get("logistic_regression", {})
+    rf_s = seed_sum.get("random_forest", {})
+    gb_s = seed_sum.get("gbdt", {})
+
+    rows = [
+        f"CSIC 2010 Raw Corpus & {int(ds.get('raw_total', 0)):,} & {int(ds.get('raw_benign', 0)):,} & {int(ds.get('raw_anomalous', 0)):,} & 36,000 train + 36,000 test normal; {int(raw_c.get('anomalous_test', 0)):,} anomalous \\\\",
+        f"Conflicting Payloads Removed & $-${int(ds.get('conflicting_rows_removed', 0)):,} & N/A & N/A & {int(ds.get('conflicting_unique_payloads', 0))} static \\texttt{{caracteristicas.jsp}} URLs (header/cookie anomalies) \\\\",
+        f"Exact Duplicates Removed & $-${int(ds.get('exact_duplicates_removed', 0)):,} & N/A & N/A & Deduplicated on canonical \\texttt{{payload\\_text}} prior to split \\\\",
+        f"Deduplicated Unique Pool & {int(dedup.get('total', 0)):,} & {int(dedup.get('benign', 0)):,} & {int(dedup.get('anomalous', 0)):,} & {100.0 * float(dedup.get('anomalous_rate', 0.0)):.2f}\\% anomalous; zero-leakage verified \\\\",
+        "\\midrule",
+        f"Train Split (70\\%, seed 42) & {int(splits.get('train', {}).get('total', 0)):,} & {int(splits.get('train', {}).get('benign', 0)):,} & {int(splits.get('train', {}).get('anomalous', 0)):,} & TF-IDF (char 2 to 5, 20,000 features) fit strictly here \\\\",
+        f"Validation Split (15\\%) & {int(splits.get('val', {}).get('total', 0)):,} & {int(splits.get('val', {}).get('benign', 0)):,} & {int(splits.get('val', {}).get('anomalous', 0)):,} & Used for LR regularization selection ($C = 10.0$) \\\\",
+        f"Held-Out Test Split (15\\%) & {int(splits.get('test', {}).get('total', 0)):,} & {int(splits.get('test', {}).get('benign', 0)):,} & {int(splits.get('test', {}).get('anomalous', 0)):,} & Benign slice ({int(ds.get('benign_test_count', 0)):,} reqs) also feeds Probe 2 FPR \\\\",
+        "\\midrule",
+        f"Curated SQLi Seeds (6 cat.) & 50 & 0 & 50 & 50/50 BLOCK initially: LR {lr_s.get('mean_attack_score', 0):.2f}, RF {rf_s.get('mean_attack_score', 0):.2f}, GBDT {gb_s.get('mean_attack_score', 0):.2f} \\\\",
+    ]
+
+    body = "\n".join(rows)
+    tex = (
+        "\\begin{table}[htbp]\n"
+        "\\centering\n"
+        "\\singlespacing\n"
+        "\\scriptsize\n"
+        "\\setlength{\\tabcolsep}{3.2pt}\n"
+        "\\renewcommand{\\arraystretch}{1.18}\n"
+        "\\caption{CSIC 2010 Dataset Hygiene, Zero-Leakage Splits, and Curated SQLi Seed Profile}\n"
+        "\\label{tab:dataset_profile}\n"
+        "\\begin{tabularx}{\\textwidth}{@{}L{1.52in}L{0.58in}L{0.58in}L{0.62in}Y@{}}\n"
+        "\\toprule\n"
+        "\\textbf{Dataset Partition} & \\textbf{Total} & \\textbf{Benign} & \\textbf{Anom.} & \\textbf{Preprocessing / Audit Verification Note} \\\\\n"
+        "\\midrule\n"
+        f"{body}\n"
+        "\\bottomrule\n"
+        "\\multicolumn{5}{@{}p{\\textwidth}@{}}{\n"
+        "\\footnotesize \\emph{Note:} Populated directly from \\texttt{results/baseline\\_metrics.json} and \\texttt{results/seed\\_initial\\_scores.json}. SQLi seed scores report mean Cloudflare-aligned Attack Score [1, 99] prior to mutation.}\n"
+        "\\end{tabularx}\n"
+        "\\end{table}\n"
+    )
+    out_path.write_text(tex, encoding="utf-8")
+    return out_path
+
+
 def main() -> int:
     paths = [
+        export_dataset_profile_table(),
         export_baseline_table(),
         export_probe1_table(),
         export_probe1_categories_table(),

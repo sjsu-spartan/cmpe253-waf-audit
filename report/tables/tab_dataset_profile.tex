@@ -1,0 +1,27 @@
+\begin{table}[htbp]
+\centering
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{CSIC 2010 Dataset Hygiene, Zero-Leakage Splits, and Curated SQLi Seed Profile}
+\label{tab:dataset_profile}
+\begin{tabularx}{\textwidth}{@{}L{1.52in}L{0.58in}L{0.58in}L{0.62in}Y@{}}
+\toprule
+\textbf{Dataset Partition} & \textbf{Total} & \textbf{Benign} & \textbf{Anom.} & \textbf{Preprocessing / Audit Verification Note} \\
+\midrule
+CSIC 2010 Raw Corpus & 97,065 & 72,000 & 25,065 & 36,000 train + 36,000 test normal; 25,065 anomalous \\
+Conflicting Payloads Removed & $-$4,014 & N/A & N/A & 4 static \texttt{caracteristicas.jsp} URLs (header/cookie anomalies) \\
+Exact Duplicates Removed & $-$58,466 & N/A & N/A & Deduplicated on canonical \texttt{payload\_text} prior to split \\
+Deduplicated Unique Pool & 34,585 & 18,636 & 15,949 & 46.12\% anomalous; zero-leakage verified \\
+\midrule
+Train Split (70\%, seed 42) & 24,209 & 13,045 & 11,164 & TF-IDF (char 2 to 5, 20,000 features) fit strictly here \\
+Validation Split (15\%) & 5,188 & 2,795 & 2,393 & Used for LR regularization selection ($C = 10.0$) \\
+Held-Out Test Split (15\%) & 5,188 & 2,796 & 2,392 & Benign slice (2,796 reqs) also feeds Probe 2 FPR \\
+\midrule
+Curated SQLi Seeds (6 cat.) & 50 & 0 & 50 & 50/50 BLOCK initially: LR 1.13, RF 3.75, GBDT 3.42 \\
+\bottomrule
+\multicolumn{5}{@{}p{\textwidth}@{}}{
+\footnotesize \emph{Note:} Populated directly from \texttt{results/baseline\_metrics.json} and \texttt{results/seed\_initial\_scores.json}. SQLi seed scores report mean Cloudflare-aligned Attack Score [1, 99] prior to mutation.}
+\end{tabularx}
+\end{table}
