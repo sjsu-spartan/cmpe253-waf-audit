@@ -1,0 +1,608 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+
+% CMPE 253 Track A Final Presentation (14 Slides: 20 Min Talk + 5 Min Live Demo)
+% Author: Pramod Yadav (San Jose State University)
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{ragged2e}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage{microtype}
+
+% ---- Color Palette (Clean Security Engineering Theme) ----
+\definecolor{NavyDark}{HTML}{0F2942}
+\definecolor{NavyMid}{HTML}{1E4976}
+\definecolor{TealDefense}{HTML}{0F766E}
+\definecolor{AmberAccent}{HTML}{D97706}
+\definecolor{CrimsonAlert}{HTML}{B91C1C}
+\definecolor{SlateText}{HTML}{1E293B}
+\definecolor{MutedGray}{HTML}{64748B}
+\definecolor{CardBg}{HTML}{F4F6F9}
+\definecolor{TealBg}{HTML}{ECFDF5}
+\definecolor{AmberBg}{HTML}{FFFBEB}
+\definecolor{RedBg}{HTML}{FEF2F2}
+
+% ---- Beamer Theme Configuration ----
+\usetheme{default}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.55cm, text margin right=0.55cm}
+
+\setbeamercolor{normal text}{fg=SlateText, bg=white}
+\setbeamercolor{structure}{fg=NavyDark}
+\setbeamercolor{frametitle}{fg=white, bg=NavyDark}
+\setbeamercolor{title}{fg=white}
+\setbeamercolor{subtitle}{fg=AmberBg}
+\setbeamercolor{block title}{fg=white, bg=NavyMid}
+\setbeamercolor{block body}{fg=SlateText, bg=CardBg}
+\setbeamercolor{itemize item}{fg=AmberAccent}
+\setbeamercolor{itemize subitem}{fg=NavyMid}
+\setbeamercolor{enumerate item}{fg=NavyDark}
+
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{title}{size=\LARGE, series=\bfseries}
+\setbeamerfont{subtitle}{size=\normalsize}
+\setbeamerfont{block title}{size=\small, series=\bfseries}
+
+% Clean header bar for content frames
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[wd=\paperwidth, ht=0.88cm, dp=0.26cm, leftskip=0.55cm, rightskip=0.55cm]{frametitle}%
+    \usebeamerfont{frametitle}\insertframetitle%
+    \hfill{\scriptsize\color{AmberBg}\insertframesubtitle}%
+  \end{beamercolorbox}%
+  \vspace{0.10cm}%
+}
+
+% Clean footer bar
+\setbeamertemplate{footline}{%
+  \ifnum\theframenumber>1%
+  \begin{beamercolorbox}[wd=\paperwidth, ht=0.45cm, dp=0.15cm, leftskip=0.55cm, rightskip=0.55cm]{normal text}%
+    \color{MutedGray}\scriptsize%
+    Pramod Yadav \textbar{} CMPE 253 Track A: Cloudflare ML WAF Governance Audit \& Stateful Telemetry%
+    \hfill%
+    \textbf{\insertframenumber{} / \inserttotalframenumber}%
+  \end{beamercolorbox}%
+  \fi%
+}
+
+% Compact table helpers
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
+
+% Styled callout box macro: \cardbox{BgColor}{BorderColor}{Title}{Body}
+\newcommand{\cardbox}[4]{%
+  \begin{tikzpicture}
+    \node[
+      fill=#1,
+      draw=#2,
+      line width=0.8pt,
+      rounded corners=3pt,
+      inner sep=6pt,
+      text width=\linewidth-14pt,
+      align=left
+    ] {%
+      {\footnotesize\bfseries\color{#2}#3}\\[2pt]%
+      {\scriptsize\color{SlateText}#4}%
+    };
+  \end{tikzpicture}%
+}
+
+% KPI metric pill macro: \kpibox{BgColor}{AccentColor}{BigNum}{Label}
+\newcommand{\kpibox}[4]{%
+  \begin{tikzpicture}
+    \node[
+      fill=#1,
+      draw=#2,
+      line width=0.8pt,
+      rounded corners=3pt,
+      inner sep=5pt,
+      text width=\linewidth-12pt,
+      align=center
+    ] {%
+      {\large\bfseries\color{#2}#3}\\[1pt]%
+      {\scriptsize\color{SlateText}#4}%
+    };
+  \end{tikzpicture}%
+}
+
+\begin{document}
+
+% ==============================================================================
+% SLIDE 1: TITLE & SCOPE GUARDRAILS
+% ==============================================================================
+\begin{frame}[plain]
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[NavyDark] (current page.south west) rectangle (current page.north east);
+  \fill[AmberAccent] (current page.north west) rectangle ([yshift=-0.18cm]current page.north east);
+  \fill[TealDefense] ([yshift=0.92cm]current page.south west) rectangle ([yshift=0.98cm]current page.south east);
+\end{tikzpicture}
+
+\vspace{0.55cm}
+{\scriptsize\bfseries\color{AmberAccent} CMPE 253 SEC 01 (AI THREAT INTELLIGENCE) \textbullet{} TRACK A FINAL PROJECT}
+
+\vspace{0.25cm}
+{\LARGE\bfseries\color{white} Governance Audit and Stateful Telemetry Threat Mapping of Cloudflare Machine Learning Web Application Firewall}
+
+\vspace{0.45cm}
+{\normalsize\color{white}\textbf{Pramod Yadav}}\\[2pt]
+{\small\color{AmberBg} Department of Computer Engineering, San Jos\'e State University \textbullet{} Fall 2026 \textbullet{} Dr. Vidhyacharan Bhaskar}
+
+\vspace{0.65cm}
+\begin{columns}[T, onlytextwidth]
+  \begin{column}{0.61\textwidth}
+    \begin{tikzpicture}
+      \node[fill=NavyMid, draw=AmberAccent, line width=0.7pt, rounded corners=3pt, inner sep=8pt, text width=\linewidth-18pt, align=left] {%
+        {\footnotesize\bfseries\color{AmberAccent} Core Audit Thesis}\\[3pt]
+        {\footnotesize\color{white} Stateless character n-gram ML WAF scoring is vulnerable to syntax-preserving SQLi mutations, but black-box search requires dozens of probes that stateful sequence telemetry catches before a bypass is reached.}%
+      };
+    \end{tikzpicture}
+  \end{column}
+  \begin{column}{0.36\textwidth}
+    \begin{tikzpicture}
+      \node[fill=TealDefense!40!NavyDark, draw=TealDefense, line width=0.8pt, rounded corners=3pt, inner sep=8pt, text width=\linewidth-18pt, align=left] {%
+        {\footnotesize\bfseries\color{TealBg} Offline Scope Guardrail}\\[3pt]
+        {\scriptsize\color{white} 100\% offline on local compute using CSIC 2010 and TF-IDF surrogates. Zero probing of live Cloudflare endpoints.}%
+      };
+    \end{tikzpicture}
+  \end{column}
+\end{columns}
+
+\vfill
+{\scriptsize\color{AmberBg} Frameworks: MITRE ATLAS \textbullet{} NIST AI RMF 1.0 \textbullet{} PCI-DSS v4.0 \hfill Talk: 20 min + Live Offline Terminal Demo: 5 min}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 2: MOTIVATION & RESEARCH QUESTIONS
+% ==============================================================================
+\begin{frame}{Why Stateless ML WAFs Fail Under SQLi Mutation}{Motivation \& RQs}
+\begin{columns}[T, onlytextwidth]
+  \begin{column}{0.53\textwidth}
+    \textbf{\small From Static Regex to Edge ML Scoring}
+    \begin{itemize}\setlength{\itemsep}{4pt}\footnotesize
+      \item Legacy regex rules (OWASP ModSecurity CRS) miss minor syntax variants and demand heavy manual tuning.
+      \item Cloud providers added supervised edge scoring: Cloudflare WAF Attack Score rates requests from \textbf{1 (malicious)} to \textbf{99 (clean)}.
+      \item \textbf{Grammar-constrained evasion:} Unlike image noise, mutated SQLi must stay valid for the backend database (Appelt 2014; WAF-A-MoLE 2020; AdvSQLi 2024).
+      \item \textbf{Missing defense angle:} Black-box attackers cannot guess a bypass in one shot. Repeated exploratory probes leave a temporal trail (inspired by PRADA, Juuti et al. 2019).
+    \end{itemize}
+  \end{column}
+  \begin{column}{0.44\textwidth}
+    \cardbox{RedBg}{CrimsonAlert}{Stateless Single-Request View (Current Gap)}{%
+      Evaluates each mutated SQLi query in isolation. Cumulative benign comment padding dilutes malicious character n-grams until the request crosses the Allow threshold ($>50$).%
+    }
+    \vspace{0.18cm}
+    \cardbox{TealBg}{TealDefense}{Stateful Sequence Telemetry (Audit Delta)}{%
+      Tracks rolling 60-second windows of request volume, pairwise token-set Jaccard overlap, and cross-IP \texttt{(URI, JA4)} grouping to alert during early probing.%
+    }
+  \end{column}
+\end{columns}
+
+\vspace{0.25cm}
+\begin{columns}[T, onlytextwidth]
+  \begin{column}{0.49\textwidth}
+    \cardbox{CardBg}{NavyMid}{RQ1: Evasion Susceptibility}{%
+      How much do syntax-preserving SQLi mutations weaken Auto-Block ($<20$) and Allow ($>50$) enforcement across surrogate ML WAF classifiers trained on CSIC 2010?%
+    }
+  \end{column}
+  \begin{column}{0.49\textwidth}
+    \cardbox{CardBg}{NavyMid}{RQ2: Pre-Evasion Telemetry Detection}{%
+      Can a sliding-window Jaccard and cross-IP \texttt{(URI, JA4)} detector catch iterative mutation loops before bypass while keeping benign false alarms under 0.1\%?%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 3: SYSTEM ARCHITECTURE & AUDIT SCOPE BOUNDARY
+% ==============================================================================
+\begin{frame}{Audited Edge Pipeline and Proposed Stateful Layer}{Architecture \& Scope}
+\begin{center}
+  \includegraphics[width=0.53\textwidth]{../figures/fig_architecture.png}
+\end{center}
+\vspace{-0.18cm}
+\begin{columns}[T, onlytextwidth]
+  \begin{column}{0.33\textwidth}
+    \cardbox{CardBg}{NavyDark}{4 Protected Assets}{%
+      Backend DB integrity, application availability (false-positive churn), classifier decision integrity, and SIEM telemetry fidelity.%
+    }
+  \end{column}
+  \begin{column}{0.33\textwidth}
+    \cardbox{TealBg}{TealDefense}{In-Scope (Offline)}{%
+      Public Cloudflare docs, CSIC 2010 corpus, local char n-gram surrogates, WAF-A-MoLE mutations, replayed telemetry.%
+    }
+  \end{column}
+  \begin{column}{0.32\textwidth}
+    \cardbox{RedBg}{CrimsonAlert}{Out-of-Scope (Guardrail)}{%
+      Live Cloudflare endpoints, proprietary production weights, internal training logs, and customer rulesets.%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 4: EVIDENCE INVENTORY & PUBLIC DOCUMENTATION GAPS
+% ==============================================================================
+\begin{frame}{Evidence-Based Governance Audit (DOC-01 to DOC-11)}{Evidence \& Gaps}
+\begin{columns}[T, onlytextwidth]
+  \begin{column}{0.61\textwidth}
+    \scriptsize
+    \setlength{\tabcolsep}{3.5pt}
+    \renewcommand{\arraystretch}{1.12}
+    \begin{tabularx}{\linewidth}{@{}L{1.15cm}L{2.85cm}Y@{}}
+      \toprule
+      \textbf{Category} & \textbf{Sources} & \textbf{Verified Role in Audit} \\
+      \midrule
+      Vendor Docs & DOC-01, DOC-02 (Cloudflare Blog 2021, Bot Docs 2024) & Char n-gram scoring (1 to 99), tiers ($<20$, 20 to 50, $>50$), JA3/JA4 TLS fingerprinting. \\
+      \midrule
+      Standards & DOC-03, DOC-10, DOC-11 (PCI-DSS v4.0, OWASP CRS, NIST AI RMF) & Compliance traceability (Req 6.4.1/10.2; Govern, Map, Measure, Manage) and SQLi seed baseline. \\
+      \midrule
+      Attack Art & DOC-04, DOC-05, DOC-09 (Appelt 2014, WAF-A-MoLE 2020, AdvSQLi 2024) & Grammar-preserving SQLi operators and structural ML WAF evasion blind spots. \\
+      \midrule
+      Defense Art & DOC-06, DOC-07, DOC-08 (Kruegel 2003, PRADA 2019, ModSec-AdvLearn 2025) & Web anomaly detection, stateful inter-query probing alerts, and domain-constrained adversarial training. \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+  \begin{column}{0.37\textwidth}
+    \textbf{\footnotesize Three Public Documentation Gaps}
+    \vspace{0.12cm}
+
+    \cardbox{AmberBg}{AmberAccent}{Gap 1: Tokenization Opacity}{%
+      Exact n-gram bounds, dictionary size, and regularization are undisclosed, hiding comment-dilution risk.%
+    }
+    \vspace{0.12cm}
+    \cardbox{AmberBg}{AmberAccent}{Gap 2: Cross-IP Correlation}{%
+      Public docs do not specify whether low-and-slow template probing is correlated across rotating proxy IPs.%
+    }
+    \vspace{0.12cm}
+    \cardbox{AmberBg}{AmberAccent}{Gap 3: Normalization Parity}{%
+      No formal verification of edge Unicode or multipart canonicalization relative to origin DB parsers.%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 5: MITRE ATLAS THREAT MAPPING
+% ==============================================================================
+\begin{frame}{Three End-to-End Attack Paths Mapped to MITRE ATLAS}{Slide 5 \textbullet{} Threat Mapping}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{@{}L{2.25cm}L{2.25cm}L{2.35cm}L{2.55cm}Y@{}}
+  \toprule
+  \textbf{Attack Path} & \textbf{MITRE ATLAS TTPs} & \textbf{Entry Point \& Actor} & \textbf{Observable Telemetry Signal} & \textbf{Primary Layered Controls} \\
+  \midrule
+  \textbf{Path 1: Syntax-Preserving SQLi Evasion (R1)} & \texttt{AML.T0015} (Evade ML); \texttt{AML.T0040}; \texttt{AML.T0043} (Craft Adv. Data) & Query string, login forms, POST body; external fuzzer (WAF-A-MoLE, SQLMap) & Pairwise Jaccard alerts ($J \ge 0.85$); AST vs. ML score discrepancy spikes & \textbf{TC-1} RFC normalization; \textbf{TC-2} stateful Jaccard detector; \textbf{TC-3} dual-engine SQL AST fallback \\
+  \midrule
+  \textbf{Path 2: Black-Box Boundary Extraction (R2, R5)} & \texttt{AML.T0024} (Model Extraction); \texttt{AML.T0042} (Verify Attack) & Public HTTP(S) edge returning 200, 403, or CAPTCHA; rotating residential proxies & Sustained low-rate near-duplicate probes clustered by \texttt{URI + JA4} TLS hash & \textbf{TC-2} multi-signal \texttt{(URI, JA4)} correlation; threshold score jittering; step-up attestation \\
+  \midrule
+  \textbf{Path 3: Parsing Asymmetry \& Complexity DoS (R3)} & \texttt{AML.T0029} (Denial of ML Service); \texttt{AML.T0035} (Artifact Manip.) & Edge HTTP parser handling nested multipart MIME and exotic encodings & Edge tokenizer CPU latency spikes, inspection timeouts, MIME parse errors & \textbf{TC-1} strict RFC pre-tokenization canonicalization; bounded parse depth; fail-closed on timeout \\
+  \bottomrule
+\end{tabularx}
+
+\vspace{0.35cm}
+\cardbox{CardBg}{NavyDark}{Key Threat-Modeling Principle}{%
+  Every attack path ties a concrete MITRE ATLAS technique to a protected asset (DB integrity, model confidentiality, edge availability), a measurable SIEM signal, and a verifiable control.%
+}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 6: RISK REGISTER & 5x5 RISK HEAT MAP
+% ==============================================================================
+\begin{frame}{Anchored Risk Register (R1 to R6): Initial vs. Residual Risk}{Slide 6 \textbullet{} Risk Model}
+\begin{columns}[T, onlytextwidth]
+  \begin{column}{0.54\textwidth}
+    \includegraphics[width=\linewidth]{../figures/fig_risk_heatmap.png}
+    \vspace{-0.15cm}
+    {\tiny\color{MutedGray} Standardized 4-tier $L \times I$ thresholds: Low (1 to 5), Medium (6 to 10), High (11 to 15), Critical (16 to 25).}
+  \end{column}
+  \begin{column}{0.44\textwidth}
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.18}
+    \begin{tabularx}{\linewidth}{@{}L{0.55cm}YL{1.2cm}L{1.15cm}@{}}
+      \toprule
+      \textbf{ID} & \textbf{Audited Risk} & \textbf{Initial} & \textbf{Residual} \\
+      \midrule
+      \textbf{R1} & SQLi mutation evasion (DB integrity) & \textcolor{CrimsonAlert}{\textbf{20 (Crit)}} & \textcolor{AmberAccent}{\textbf{8 (Med)}} \\
+      \textbf{R2} & Distributed boundary extraction & \textcolor{AmberAccent}{\textbf{12 (High)}} & \textcolor{TealDefense}{\textbf{4 (Low)}} \\
+      \textbf{R3} & Edge vs. DB parsing asymmetry & \textcolor{AmberAccent}{\textbf{12 (High)}} & \textcolor{TealDefense}{\textbf{4 (Low)}} \\
+      \textbf{R4} & Benign false-positive churn & \textcolor{AmberAccent}{\textbf{9 (Med)}} & \textcolor{TealDefense}{\textbf{4 (Low)}} \\
+      \textbf{R5} & Headless / JA4 spoofing & \textcolor{AmberAccent}{\textbf{12 (High)}} & \textcolor{AmberAccent}{\textbf{6 (Med)}} \\
+      \textbf{R6} & Traffic concept drift & \textcolor{AmberAccent}{\textbf{12 (High)}} & \textcolor{TealDefense}{\textbf{3 (Low)}} \\
+      \bottomrule
+    \end{tabularx}
+    \vspace{0.2cm}
+    \cardbox{CardBg}{NavyMid}{Anchored Scoring Discipline}{%
+      \textbf{R1} drops Critical (20) to Medium (8) via adversarial CI red-teaming (OC-1) + SQL AST fallback (TC-3). \textbf{R2} drops High (12) to Low (4) via stateful Jaccard + JA4 clustering (TC-2).%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 7: OFFLINE EXPERIMENTAL SETUP & CLEAN BASELINES
+% ==============================================================================
+\begin{frame}{Deduplicated CSIC 2010 Surrogates and Clean Baselines}{Slide 7 \textbullet{} Setup \& Baselines}
+\begin{columns}[T, onlytextwidth]
+  \begin{column}{0.53\textwidth}
+    \includegraphics[width=\linewidth]{../figures/fig_baseline_roc_pr.png}
+    \vspace{-0.15cm}
+    \cardbox{CardBg}{NavyDark}{Zero-Leakage CSIC 2010 Hygiene (\texttt{DATA\_SEED=42})}{%
+      97,065 raw HTTP requests $\rightarrow$ removed \textbf{4,014} conflicting rows (4 static \texttt{caracteristicas.jsp} URLs with header/cookie anomalies) and \textbf{58,466} exact duplicates $\rightarrow$ \textbf{34,585 unique} (70/15/15 split; 0\% overlap verified). TF-IDF (char 2 to 5, 20k features) fit strictly on train.%
+    }
+  \end{column}
+  \begin{column}{0.45\textwidth}
+    \scriptsize
+    \textbf{\footnotesize Held-Out Test Split (5,188 reqs, 95\% Bootstrap CI)}
+    \vspace{0.08cm}
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\linewidth}{@{}Ycccc@{}}
+      \toprule
+      \textbf{Model} & \textbf{Prec} & \textbf{Rec} & \textbf{F1} & \textbf{AUPRC} \\
+      \midrule
+      \textbf{LR (L2)} & 0.985 & \textbf{0.923} & \textbf{0.953} & \textbf{0.9920} \\
+      \textbf{RF (200)} & 0.981 & 0.838 & 0.904 & 0.9847 \\
+      \textbf{GBDT} & \textbf{0.994} & 0.847 & 0.914 & 0.9802 \\
+      \bottomrule
+    \end{tabularx}
+    {\tiny\color{MutedGray} Clean FPR: LR 0.0122, RF 0.0136, GBDT 0.0046.}
+
+    \vspace{0.18cm}
+    \cardbox{TealBg}{TealDefense}{Cloudflare Score Calibration \& SQLi Seeds}{%
+      $\text{AttackScore}(x) = 1 + 98 \times (1 - P(\text{malicious}\mid x)) \in [1, 99]$.\\[2pt]
+      Curated \textbf{50 executable SQLi seeds} across 6 categories, validated with \texttt{sqlparse}. All \textbf{50/50 start in BLOCK ($<20$)} across all 3 surrogates (mean scores: LR 1.13, RF 3.75, GBDT 3.42).%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 8: PROBE 1 EVASION SUSCEPTIBILITY RESULTS
+% ==============================================================================
+\begin{frame}{Probe 1: Clean-Recall vs. Mutation-Resistance Tradeoff}{Slide 8 \textbullet{} RQ1 Empirical Results}
+\begin{columns}[T, onlytextwidth]
+  \begin{column}{0.56\textwidth}
+    \includegraphics[width=\linewidth]{../figures/fig_probe1_evasion_curves.png}
+    \vspace{-0.15cm}
+    {\tiny\color{MutedGray} 3 models $\times$ 50 SQLi seeds $\times$ 5 random seeds (0..4) $\times$ 20 rounds (4 candidates/round = 750 campaigns; 100.0\% \texttt{sqlparse} valid).}
+  \end{column}
+  \begin{column}{0.42\textwidth}
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\linewidth}{@{}Ycc@{}}
+      \toprule
+      \textbf{Surrogate} & \textbf{Block ($\ge 20$)} & \textbf{Allow ($> 50$)} \\
+      \midrule
+      \textbf{LR (L2)} & $64.0 \pm 3.7\%$ & \textcolor{CrimsonAlert}{\textbf{20.0 $\pm$ 5.3\%}} \\
+      \textbf{RF (200)} & \textcolor{AmberAccent}{\textbf{79.6 $\pm$ 8.4\%}} & $0.0 \pm 0.0\%$ \\
+      \textbf{GBDT} & \textcolor{TealDefense}{\textbf{2.0 $\pm$ 0.0\%}} & $0.0 \pm 0.0\%$ \\
+      \bottomrule
+    \end{tabularx}
+
+    \vspace{0.18cm}
+    \cardbox{RedBg}{CrimsonAlert}{Model-Family Tradeoff (RQ1)}{%
+      \textbf{LR} has top clean AUPRC (0.9920) but additive TF-IDF weights yield 50 full Allow bypasses. \textbf{RF} loses 79.6\% Auto-Block (max score 29.5). \textbf{GBDT} resists padding at lower clean recall (0.8466).%
+    }
+    \vspace{0.14cm}
+    \cardbox{CardBg}{NavyMid}{Category Breakdown (LR Allow)}{%
+      Highest: \texttt{union\_select} (\textbf{40.0\%}), \texttt{error\_based} (\textbf{35.0\%}), \texttt{time\_blind} (20.0\%). Hardest: \texttt{boolean\_blind} (\textbf{2.5\%}, nested SQL functions).%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 9: PROBE 1 PERTURBATION COST & QUERY FOOTPRINT
+% ==============================================================================
+\begin{frame}{High Padding Edit Distance \& Large Query Footprint}{Bridge to Probe 2}
+\begin{columns}[T, onlytextwidth]
+  \begin{column}{0.60\textwidth}
+    \includegraphics[width=\linewidth]{../figures/fig_probe1_edit_distance.png}
+  \end{column}
+  \begin{column}{0.38\textwidth}
+    \kpibox{AmberBg}{AmberAccent}{0.854 $\pm$ 0.083}{Mean Normalized Levenshtein Distance on Allow Crossings ($N=50$)}
+    \vspace{0.16cm}
+    \kpibox{NavyDark!8!white}{NavyDark}{56.5 Queries}{Median Black-Box Budget to Allow (IQR 42.8 to 69.8; 14.5 Rounds)}
+    \vspace{0.16cm}
+    \cardbox{TealBg}{TealDefense}{Why This Enables Probe 2}{%
+      Instead of tiny lexical tweaks ($\sim 0.18$), comment padding stretches short SQLi seeds several-fold to outweigh malicious n-grams. Reaching Allow takes dozens of near-duplicate probes, creating a clear temporal signal.%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 10: PROBE 2 DESIGN & DETECTION LEAD-TIME RESULTS
+% ==============================================================================
+\begin{frame}{Probe 2: Stateful Jaccard + JA4 Telemetry}{RQ2 Research Delta}
+\begin{columns}[T, onlytextwidth]
+  \begin{column}{0.55\textwidth}
+    \includegraphics[width=\linewidth]{../figures/fig_probe2_lead_time.png}
+    \vspace{-0.15cm}
+    \cardbox{CardBg}{NavyDark}{Detector Rule ($W=60\text{s}$, Cap 20 reqs, \texttt{word\_and\_char3})}{%
+      $J(P_1, P_2) = |P_1 \cap P_2| / |P_1 \cup P_2|$. Alert when $\ge 5$ distinct request pairs have $J \ge 0.85$, tracked across parallel \textbf{Per-IP} and \textbf{(URI, JA4)} planes.%
+    }
+  \end{column}
+  \begin{column}{0.43\textwidth}
+    \scriptsize
+    \setlength{\tabcolsep}{2.5pt}
+    \renewcommand{\arraystretch}{1.18}
+    \begin{tabularx}{\linewidth}{@{}Yccc@{}}
+      \toprule
+      \textbf{Scenario} & \textbf{Catch} & \textbf{Alert Q} & \textbf{Lead} \\
+      \midrule
+      Single-IP (Std) & \textcolor{TealDefense}{\textbf{100\%}} & 11.0 & \textbf{+47.0} \\
+      Rot. IP (Per-IP) & \textcolor{CrimsonAlert}{\textbf{0.0\%}} & N/A & N/A \\
+      Rot. IP (URI+JA4) & \textcolor{TealDefense}{\textbf{100\%}} & 11.0 & \textbf{+47.0} \\
+      Slow 8 to 12s (JA4) & \textcolor{TealDefense}{\textbf{100\%}} & 15.0 & \textbf{+45.5} \\
+      \bottomrule
+    \end{tabularx}
+    \vspace{0.18cm}
+    \begin{columns}[T, onlytextwidth]
+      \begin{column}{0.48\textwidth}
+        \kpibox{TealBg}{TealDefense}{+47.0 Q}{Median Pre-Evasion Lead (Min +11 Q)}
+      \end{column}
+      \begin{column}{0.48\textwidth}
+        \kpibox{TealBg}{TealDefense}{0.000\%}{Benign FPR (500 sess., 7,522 reqs)}
+      \end{column}
+    \end{columns}
+    \vspace{0.16cm}
+    {\scriptsize\color{SlateText} Even against the stricter Auto-Block threshold ($\ge 20$, 364 campaigns across all 3 models), stateful telemetry still alerts pre-bypass in \textbf{97.25\%} of campaigns.}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 11: PROBE 2 SWEEP, BENIGN STRESS & ADAPTIVE ADVERSARY
+% ==============================================================================
+\begin{frame}{35-Point Sensitivity Sweep \& Adaptive Stress Test}{Ablations \& Limits}
+\begin{columns}[T, onlytextwidth]
+  \begin{column}{0.56\textwidth}
+    \includegraphics[width=\linewidth]{../figures/fig_probe2_param_sweep.png}
+    \vspace{-0.15cm}
+    {\scriptsize\color{SlateText} \textbf{Operating Point ($W=60\text{s}, J=0.85$):} Sits cleanly inside the 0.00\% FPR plateau while keeping 100.0\% pre-evasion catch. Lowering $J=0.60$ spikes FPR to 18.2\% to 25.6\%; tightening $(15\text{s}, 0.95)$ drops catch to 74.0\%.}
+  \end{column}
+  \begin{column}{0.42\textwidth}
+    \scriptsize
+    \setlength{\tabcolsep}{2.5pt}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabularx}{\linewidth}{@{}Ycc@{}}
+      \toprule
+      \textbf{Stress / Ablation Test} & \textbf{Catch} & \textbf{FPR / Note} \\
+      \midrule
+      Tokenizer: \texttt{word} only & 100\% & Alert Q7 (+50) \\
+      Tokenizer: \texttt{word+char3} & 100\% & Alert Q11 (+47) \\
+      Bench E: 200 same-URI bursts (2,849 reqs) & N/A & \textcolor{TealDefense}{\textbf{0.000\% FPR}} \\
+      Bench D: 6-nonce (2.5s) & 100\% & Vol. cap Q21 \\
+      Bench D: 6-nonce (5.0s) & \textcolor{CrimsonAlert}{\textbf{30.0\%}} & Evades cap \\
+      Bench D: 6-nonce (9.0s) & \textcolor{CrimsonAlert}{\textbf{26.0\%}} & Evades cap \\
+      \bottomrule
+    \end{tabularx}
+    \vspace{0.16cm}
+    \cardbox{RedBg}{CrimsonAlert}{Honest Adaptive Takeaway}{%
+      A Kerckhoffs-aware attacker pairing 6 random query nonces with $\ge 5.0\text{s}$ pacing defeats stateless Jaccard alone, directly proving why \textbf{SQL AST fallback (TC-3)} and allowlist normalization (\textbf{TC-1}) are required.%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 12: LAYERED CONTROL STACK & GOVERNANCE MAPPING
+% ==============================================================================
+\begin{frame}{Operationalizing Results: NIST AI RMF \& PCI-DSS v4.0}{Governance}
+\begin{columns}[T, onlytextwidth]
+  \begin{column}{0.46\textwidth}
+    \textbf{\footnotesize Layered 6-Control Defense Stack}
+    \vspace{0.1cm}
+    \cardbox{CardBg}{NavyDark}{Technical Edge Controls (TC-1 to TC-3)}{%
+      \textbf{TC-1:} Strict RFC HTTP canonicalization \& parameter allowlist pre-tokenization.\\[2pt]
+      \textbf{TC-2:} 60s sliding-window Jaccard + \texttt{(URI, JA4)} telemetry (64-bit hashes).\\[2pt]
+      \textbf{TC-3:} Dual-engine SQL AST fallback (e.g., C \texttt{libinjection}) on ambiguous tier $[20, 50]$.%
+    }
+    \vspace{0.14cm}
+    \cardbox{CardBg}{TealDefense}{Organizational Processes (OC-1 to OC-3)}{%
+      \textbf{OC-1:} CI/CD mutation red-teaming \& adversarial training (ModSec-AdvLearn).\\[2pt]
+      \textbf{OC-2:} False-positive triage runbook with 4-hour remediation SLA.\\[2pt]
+      \textbf{OC-3:} Weekly holdout drift checks with canary shadow rollouts \& rollback.%
+    }
+  \end{column}
+  \begin{column}{0.52\textwidth}
+    \textbf{\footnotesize Compliance Traceability Matrix}
+    \vspace{0.1cm}
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.16}
+    \begin{tabularx}{\linewidth}{@{}L{1.85cm}L{1.15cm}Y@{}}
+      \toprule
+      \textbf{Standard Control} & \textbf{Mapped} & \textbf{Verifiable Audit Artifact} \\
+      \midrule
+      NIST Govern 1.2 & OC-1, OC-2, TC-3 & Documented tier thresholds ($<20$, 20 to 50, $>50$), 4h FP SLA, CI gate. \\
+      NIST Map 1.5 & TC-1, Scope & Architecture diagram, ATLAS Table II, DOC-01 to DOC-11 gaps. \\
+      NIST Measure 2.6 & OC-1, TC-3 & Reproducible 5-seed Probe 1 bypass rates \& Levenshtein logs. \\
+      NIST Measure 2.7 & TC-2, OC-3 & Probe 2 lead-time curves, $<0.1\%$ FPR proof, shadow drift logs. \\
+      NIST Manage 2.4 & TC-2, OC-2/3 & Automated IOC trigger logs, throttling, and canary rollbacks. \\
+      PCI-DSS Req 6.4.1 & TC-1/2/3 & Combined ML Attack Score + AST validation + sequence throttling. \\
+      PCI-DSS Req 10.2 & TC-2, OC-2/3 & Structured JSON SIEM logs (JA4, Jaccard pairs, Attack Score). \\
+      \bottomrule
+    \end{tabularx}
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 13: THREATS TO VALIDITY, LIMITATIONS & CONCLUSION
+% ==============================================================================
+\begin{frame}{Threats to Validity, Limitations, and Key Takeaways}{Slide 13 \textbullet{} Limitations \& Conclusion}
+\begin{columns}[T, onlytextwidth]
+  \begin{column}{0.50\textwidth}
+    \textbf{\footnotesize Honest Scope Limits}
+    \vspace{0.1cm}
+    \begin{itemize}\setlength{\itemsep}{5pt}\scriptsize
+      \item \textbf{External (Surrogates):} Local TF-IDF models measure structural behavior of char n-gram classifiers, not live proprietary Cloudflare bypass rates.
+      \item \textbf{External (Schema):} CSIC 2010 reflects legacy URL-encoded e-commerce forms rather than modern nested JSON, GraphQL, or gRPC APIs.
+      \item \textbf{Internal \& Construct:} Dropping 4,014 header-conflict rows prevented leakage while putting header-only attacks out of scope; \texttt{sqlparse} checks SQL structure offline rather than live RDBMS execution.
+      \item \textbf{Adaptive Adversary:} Slow ($\ge 5\text{s}$) 6-nonce stuffing drops Jaccard catch to 26 to 30\%, and per-request TLS randomization can split JA4 clusters, motivating TC-1 + TC-3 defense-in-depth.
+    \end{itemize}
+  \end{column}
+  \begin{column}{0.47\textwidth}
+    \textbf{\footnotesize Executive Conclusion Scorecard}\\[6pt]
+    \cardbox{RedBg}{CrimsonAlert}{RQ1: Stateless Tradeoff}{%
+      LR hits top clean AUPRC (0.9920) yet loses 64.0\% Block and 20.0\% Allow under mutation. RF loses 79.6\% Block; GBDT holds 2.0\% Block at lower recall (0.8466).%
+    }
+    \vspace{0.12cm}
+    \cardbox{TealBg}{TealDefense}{RQ2: Stateful Early Warning}{%
+      60s sliding-window Jaccard + \texttt{(URI, JA4)} catches 100.0\% of non-adaptive evaders at median Q11 vs. bypass Q56.5 (+47 queries lead, 0.000\% FPR).%
+    }
+    \vspace{0.12cm}
+    \cardbox{CardBg}{NavyDark}{Governance Impact}{%
+      Layering RFC normalization, stateful telemetry, and SQL AST fallback turns silent bypasses into auditable NIST AI RMF and PCI-DSS v4.0 controls.%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+% ==============================================================================
+% SLIDE 14: LIVE OFFLINE TERMINAL DEMO
+% ==============================================================================
+\begin{frame}{Live Offline Demo: Stateless Bypass vs. Stateful Catch}{5-Min Demo}
+\begin{columns}[T, onlytextwidth]
+  \begin{column}{0.60\textwidth}
+    \cardbox{CardBg}{NavyDark}{Scenario 1: Single-IP Mutation Loop ($\sim$2 min)}{%
+      \texttt{python demo/run\_demo.py -{}-model logistic\_regression -{}-seed-idx 1 -{}-delay 0.35}\\[2pt]
+      Attack Score climbs from \textbf{$<20$ (BLOCK)} through \textbf{CHALLENGE} to \textbf{50.9 (ALLOW)} at Query \#34, while Stateful Jaccard flags the loop at \textbf{Query \#10} (\textbf{+24 queries lead}).%
+    }
+    \vspace{0.10cm}
+    \cardbox{CardBg}{TealDefense}{Scenario 2: Rotating Proxy + URI/JA4 Recovery ($\sim$2 min)}{%
+      \texttt{python demo/run\_demo.py -{}-model logistic\_regression -{}-seed-idx 1 -{}-proxy-rotation -{}-delay 0.35}\\[2pt]
+      Every query rotates source IP. Naive \textbf{Per-IP} tracking is blind, while \textbf{Multi-Signal (Endpoint, JA4)} still alerts at \textbf{Query \#10} (+24 queries ahead of bypass).%
+    }
+    \vspace{0.10cm}
+    \cardbox{AmberBg}{AmberAccent}{One-Command Launcher (Full Recording or Fast Dry-Run)}{%
+      \texttt{./demo/record\_demo.sh} \quad (or \texttt{./demo/record\_demo.sh -{}-fast} for 15s test)%
+    }
+  \end{column}
+  \begin{column}{0.37\textwidth}
+    \kpibox{TealBg}{TealDefense}{Query \#10}{Stateful Telemetry IOC Alert Fires}
+    \vspace{0.10cm}
+    \kpibox{RedBg}{CrimsonAlert}{Query \#34}{Stateless ML Allow Bypass (Score 50.9)}
+    \vspace{0.10cm}
+    \kpibox{NavyDark!8!white}{NavyDark}{+24 Queries}{Live Lead Time Before Bypass}
+    \vspace{0.10cm}
+    \cardbox{CardBg}{NavyMid}{Reproducibility Artifacts}{%
+      Fixed seeds (\texttt{DATA\_SEED=42}, runs 0..4), pinned \texttt{requirements.txt}, SHA-256 dataset hashes, 14/14 passing unit tests.%
+    }
+  \end{column}
+\end{columns}
+\end{frame}
+
+\end{document}
