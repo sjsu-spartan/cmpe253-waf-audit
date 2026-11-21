@@ -19,6 +19,7 @@
 \usepackage{geometry}
 \usepackage{xcolor}
 \usepackage{float}
+\usepackage{microtype}
 
 \geometry{
   letterpaper,
@@ -45,7 +46,7 @@
 \newcommand{\includefigure}[3]{%
   \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.95\textwidth]{#1}%
+    \includegraphics[width=0.86\textwidth]{#1}%
     \caption{#2}
     \label{#3}
   \end{figure}
@@ -136,13 +137,13 @@ Our audit identifies three critical documentation gaps in Cloudflare's public te
 We map three realistic end-to-end threat narratives to the MITRE ATLAS matrix \cite{mitre2024atlas}, summarized structurally in Table~\ref{tab:atlas_ttp_mapping}:
 
 \noindent \textbf{Attack Path 1: Adversarial Evasion via Syntax-Preserving Mutation (AML.T0015, AML.T0040, AML.T0043).}
-An external attacker selects an executable SQL injection string and applies semantics-preserving mutations (inline SQL comments such as \texttt{/*!50000SELECT*/}, whitespace substitution, tautology replacement, and cumulative benign comment padding). These mutations shift character n-gram distributions, driving the ML Attack Score past the Auto-Block threshold ($20$) and Allow threshold ($> 50$) while preserving valid SQL syntax on the origin database.
+An external attacker selects an executable SQL injection string and applies semantics-preserving mutations, including inline SQL comments (\texttt{/*!50000}\allowbreak\texttt{SELECT*/}), whitespace substitution, tautology replacement, and cumulative benign comment padding. These mutations shift character n-gram distributions, driving the ML Attack Score past the Auto-Block threshold ($20$) and Allow threshold ($> 50$) while preserving valid SQL syntax on the origin database.
 
 \noindent \textbf{Attack Path 2: Black-Box Decision Boundary Extraction (AML.T0024, AML.T0042).}
 An attacker deploys automated, low-rate HTTP probes across distributed residential proxies to evade per-IP volumetric rate limiting. By perturbing tokens and observing discrete HTTP 403, Managed Challenge, or HTTP 200 responses, the attacker maps the classifier's decision boundary without gradient access.
 
 \noindent \textbf{Attack Path 3: Algorithmic Complexity and Parsing Asymmetry (AML.T0029, AML.T0035).}
-An attacker submits deeply nested multipart/form-data payloads with ambiguous parameter boundaries. The edge tokenization engine expends disproportionate CPU cycles parsing the input, inducing latency spikes or inspection timeouts that fail open and forward malicious payloads uninspected to origin servers.
+An attacker submits deeply nested multipart/\allowbreak form-data payloads with ambiguous parameter boundaries. The edge tokenization engine expends disproportionate CPU cycles parsing the input, inducing latency spikes or inspection timeouts that fail open and forward malicious payloads uninspected to origin servers.
 
 \input{tables/tab_atlas_ttp_mapping}
 
@@ -173,7 +174,7 @@ For Probe 1, we curated 50 distinct executable SQL injection payloads spanning 6
 \input{tables/tab_dataset_profile}
 
 \subsection{Surrogate ML WAF Architecture and Score Calibration}
-All three surrogate estimators share a character n-gram TF-IDF vectorizer (\texttt{analyzer="char"}, \texttt{ngram\_range=(2, 5)}, \texttt{min\_df=3}, \texttt{max\_features=20000}, \texttt{sublinear\_tf=True}) fitted strictly on the 24,209-request training split. We train: (1) L2-regularized Logistic Regression ($C = 10.0$ selected on the validation split, validation AUPRC 0.9936); (2) Random Forest (200 trees, \texttt{max\_depth=40}); and (3) Gradient Boosted Decision Trees (GBDT: 150 trees, \texttt{max\_depth=5}, learning rate 0.1, \texttt{subsample=0.8}). Predicted malicious probabilities map onto Cloudflare's 1 to 99 Attack Score scale via:
+All three surrogate estimators share a character n-gram TF-IDF vectorizer (character analyzer, n-gram range 2 to 5, minimum document frequency 3, cap of 20,000 features, sublinear term frequency) fitted strictly on the 24,209-request training split. We train: (1) L2-regularized Logistic Regression ($C = 10.0$ selected on the validation split, validation AUPRC 0.9936); (2) Random Forest (200 trees, maximum depth 40); and (3) Gradient Boosted Decision Trees (GBDT: 150 trees, maximum depth 5, learning rate 0.1, subsample ratio 0.8). Predicted malicious probabilities map onto Cloudflare's 1 to 99 Attack Score scale via:
 \begin{equation}
   \text{AttackScore}(x) = 1.0 + 98.0 \times \bigl(1.0 - P(\text{malicious} \mid x)\bigr) \in [1, 99],
   \label{eq:attack_score}
@@ -212,7 +213,7 @@ Our local mutation engine reproduces the six grammar-preserving SQLi operators f
 % ==============================================================================
 
 \subsection{Sliding-Window Jaccard Similarity and Multi-Signal JA4 Design}
-Drawing on stateful query-probing defense principles \cite{juuti2019prada}, our telemetry detector maintains bounded rolling deques of duration $W = 60$\,s tracking both request volume ($\text{MAX\_REQ} = 20$) and pairwise token-set Jaccard similarity across non-identical requests:
+Drawing on stateful query-probing defense principles \cite{juuti2019prada}, our telemetry detector maintains bounded rolling deques of duration $W = 60$\,s tracking request volume (cap of 20 requests) and pairwise token-set Jaccard similarity across non-identical requests:
 \begin{equation}
   J(P_1, P_2) = \frac{|P_1 \cap P_2|}{|P_1 \cup P_2|}, \qquad \text{Trigger IOC if } \bigl|\{(i,j) : P_i \neq P_j,\; J(P_i, P_j) \ge \tau_J\}\bigr| \ge k_{\text{pairs}},
   \label{eq:jaccard}
@@ -220,14 +221,14 @@ Drawing on stateful query-probing defense principles \cite{juuti2019prada}, our 
 with default operating point $\tau_J = 0.85$, $k_{\text{pairs}} = 5$, and hybrid \texttt{word\_and\_char3} tokenization. To counter distributed proxy rotation, the detector operates on two parallel planes: a standard per-IP plane and a multi-signal \texttt{(URI endpoint, JA4 TLS fingerprint)} plane.
 
 \subsection{Detection Lead Time, Proxy Rotation Resilience, and Benign FPR}
-\authordraft{Write 3 concise paragraphs interpreting Table~\ref{tab:probe2_results} and Fig.~\ref{fig:probe2_lead_time} to answer RQ2: (1) Under standard pacing (1.5 to 4.0\,s), stateful telemetry catches 100.0\% (50/50) of Allow-evading campaigns BEFORE stateless bypass, alerting at median Query 11.0 (95\% CI [11.53, 11.74] mean) versus evasion at median Query 56.5, yielding a median defensive lead-time margin of +47.0 queries (95\% CI on mean lead [39.85, 48.15]; even against the stricter Auto-Block boundary across 364 campaigns, pre-block catch is 97.25\%); (2) Under rotating residential proxies (fresh IP every query), naive per-IP monitoring collapses to 0.00\% catch, whereas multi-signal \texttt{(URI, JA4)} correlation restores 100.00\% pre-evasion catch (+47.0 queries lead at standard pacing; 100.00\% catch and +45.5 queries lead at 8 to 12\,s low-and-slow pacing); (3) Across 500 simulated CSIC 2010 benign browsing sessions (7,522 requests with 15\% refresh/retry bursts), both session FPR and request FPR are 0.000\%, meeting the $< 0.1\%$ operational target.}
+\authordraft{Write 3 concise paragraphs interpreting Table~\ref{tab:probe2_results} and Fig.~\ref{fig:probe2_lead_time} to answer RQ2: (1) Under standard pacing (1.5 to 4.0\,s), stateful telemetry catches 100.0\% (50/50) of Allow-evading campaigns BEFORE stateless bypass, alerting at median Query 11.0 (95\% CI [11.53, 11.74] mean) versus evasion at median Query 56.5, yielding a median defensive lead-time margin of +47.0 queries (95\% CI on mean lead [39.85, 48.15]); explicitly note that all 50 Allow-bypass campaigns originate from Logistic Regression while pre-Block catch across all 364 Block-bypass campaigns spanning LR, RF, and GBDT is 97.25\%; (2) Under rotating residential proxies (fresh IP every query), naive per-IP monitoring collapses to 0.00\% catch, whereas multi-signal (URI, JA4) correlation restores 100.00\% pre-evasion catch (+47.0 queries lead at standard pacing; 100.00\% catch and +45.5 queries lead at 8 to 12\,s low-and-slow pacing); (3) Across 500 simulated CSIC 2010 benign browsing sessions (7,522 requests with 15\% refresh/retry bursts), both session FPR and request FPR are 0.000\%, meeting the $< 0.1\%$ operational target.}
 
 \input{tables/tab_probe2_results}
 
 \includefigure{../figures/fig_probe2_lead_time.png}{Probe 2 Pre-Evasion Detection Lead Time: Stateful Multi-Signal Alert Query Index vs. Stateless Bypass Query Index and Lead-Time Distribution ($N = 50$ Evading Campaigns).}{fig:probe2_lead_time}
 
 \subsection{Parameter Sweep, Same-Endpoint Benign Stress, and Adaptive Adversary}
-\authordraft{Write 2 to 3 concise paragraphs interpreting Fig.~\ref{fig:probe2_param_sweep} and Table~\ref{tab:probe2_ablations}: (1) Across the 35-point 2D sweep ($W \in \{15, 30, 60, 120, 300\}$\,s, $J \in \{0.60, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95\}$), loosening $J = 0.60$ spikes benign session FPR to 18.2\% to 25.6\%, while overly tight settings ($W = 15$\,s, $J = 0.95$) reduce pre-evasion catch to 74.0\%; $(W = 60\,\text{s}, J = 0.85)$ lies squarely in the 100.0\% catch / 0.00\% FPR sweet spot; (2) Tokenizer ablation shows pure \texttt{word} tokenization alerts even earlier (median Q7, +50.0 lead, 0.000\% FPR), while \texttt{word\_and\_char3} and \texttt{char3} both alert at Q11 (+47.0 lead, 0.000\% FPR); (3) Benchmark E stress-tests 200 rapid benign sessions (2,849 requests) restricted exclusively to a single dynamic CSIC endpoint per session (all 5 dynamic JSP endpoints) and still confirms 0.00\% session FPR and 0.000\% request FPR; (4) Benchmark D honestly exposes the Kerckhoffs adaptive limit: appending 6 unique random query nonce parameters per request is still caught 100.0\% by the 20-req/60\,s volume cap at 2.5\,s pacing (alert Q21, +35.5 lead), but degrades catch to 30.0\% at 5.0\,s pacing and 26.0\% at 9.0\,s pacing, proving why stateful telemetry must be paired with dual-engine SQL AST fallback (TC-3).}
+\authordraft{Write 2 to 3 concise paragraphs interpreting Fig.~\ref{fig:probe2_param_sweep} and Table~\ref{tab:probe2_ablations}: (1) Across the 35-point 2D sweep ($W \in \{15, 30, 60, 120, 300\}$\,s and $J \in \{0.60,\allowbreak 0.70,\allowbreak 0.75,\allowbreak 0.80,\allowbreak 0.85,\allowbreak 0.90,\allowbreak 0.95\}$), loosening $J = 0.60$ spikes benign session FPR to 18.2\% to 25.6\%, while overly tight settings ($W = 15$\,s, $J = 0.95$) reduce pre-evasion catch to 74.0\%; $(W = 60\,\text{s}, J = 0.85)$ lies squarely in the 100.0\% catch / 0.00\% FPR sweet spot; (2) Tokenizer ablation shows pure \texttt{word} tokenization alerts even earlier (median Q7, +50.0 lead, 0.000\% FPR), while \texttt{word\_and\_char3} and \texttt{char3} both alert at Q11 (+47.0 lead, 0.000\% FPR); (3) Benchmark E stress-tests 200 rapid benign sessions (2,849 requests) restricted exclusively to a single dynamic CSIC endpoint per session (all 5 dynamic JSP endpoints) and still confirms 0.00\% session FPR and 0.000\% request FPR; (4) Benchmark D honestly exposes the Kerckhoffs adaptive limit: appending 6 unique random query nonce parameters per request is still caught 100.0\% by the 20-req/60\,s volume cap at 2.5\,s pacing (alert Q21, +35.5 lead), but degrades catch to 30.0\% at 5.0\,s pacing and 26.0\% at 9.0\,s pacing, proving why stateful telemetry must be paired with dual-engine SQL AST fallback (TC-3).}
 
 \input{tables/tab_probe2_ablations}
 
