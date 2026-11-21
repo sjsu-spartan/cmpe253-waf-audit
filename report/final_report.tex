@@ -17,6 +17,7 @@
 \usepackage{geometry}
 \usepackage{float}
 \usepackage{microtype}
+\usepackage{enumitem}
 
 \geometry{
   letterpaper,
@@ -27,15 +28,17 @@
 }
 
 \doublespacing
-\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
-\setlength{\floatsep}{8pt plus 2pt minus 2pt}
-\setlength{\intextsep}{10pt plus 2pt minus 2pt}
-\setlength{\abovecaptionskip}{4pt}
+\setlist{itemsep=1pt, parsep=0pt, topsep=3pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
 \setlength{\belowcaptionskip}{2pt}
-\renewcommand{\topfraction}{0.9}
-\renewcommand{\bottomfraction}{0.8}
-\renewcommand{\textfraction}{0.07}
-\renewcommand{\floatpagefraction}{0.75}
+\renewcommand{\arraystretch}{0.90}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.8}
 
 \newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
@@ -43,7 +46,7 @@
 \newcommand{\includefigure}[3]{%
   \begin{figure}[htbp]
     \centering
-    \includegraphics[width=0.78\textwidth]{#1}%
+    \includegraphics[width=0.72\textwidth]{#1}%
     \caption{#2}
     \label{#3}
   \end{figure}
@@ -289,6 +292,10 @@ Stateless character n-gram ML inspection forces a clear tradeoff between clean r
 Our adaptive nonce-stuffing test also shows that single-layer Jaccard telemetry drops to 26.0\% to 30.0\% catch when an attacker pairs random query parameters with sub-cap pacing. Combining RFC normalization (TC-1), stateful sequence telemetry (TC-2), and deterministic SQL AST fallback on ambiguous scores (TC-3), backed by CI/CD red-teaming and drift checks, turns quiet single-request evasion into auditable edge defense aligned with NIST AI RMF 1.0 and PCI-DSS v4.0.
 
 {\singlespacing
+\renewcommand{\IEEEiedlistdecl}{\setlength{\itemsep}{0pt}}
+\def\IEEEbibitemsep{0pt plus 0.2pt}
+\footnotesize
+\linespread{0.92}\selectfont
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 }
