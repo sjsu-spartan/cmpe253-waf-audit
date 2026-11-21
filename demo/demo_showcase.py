@@ -237,6 +237,45 @@ def run_showcase(
     queries: List[Dict[str, Any]] = list(trace["queries"])
 
     # ==========================================================================
+    # INTRO SCREEN: PROJECT TITLE, SCOPE GUARDRAIL & AGENDA (~28s)
+    # ==========================================================================
+    _clear_screen()
+    bar = "═" * 96
+    print(ansi.cyan(bar))
+    print(ansi.yellow("  SAN JOSE STATE UNIVERSITY  |  CMPE 253 SEC 01 (AI THREAT INTELLIGENCE)  |  TRACK A"))
+    print(ansi.white("  Governance Audit and Stateful Telemetry Threat Mapping of Cloudflare ML WAF"))
+    print(ansi.dim("  Author: Pramod Yadav  |  Strictly Offline Local Surrogate Evaluation (Zero Live Probing)"))
+    print(ansi.cyan(bar))
+    print()
+    wait(6.0)
+
+    _box(
+        "RESEARCH QUESTIONS & AUDIT THESIS",
+        [
+            f"{ansi.bold('RQ1 (Stateless Evasion)')} : How much do syntax-preserving SQLi mutations weaken Block/Allow tiers?",
+            f"{ansi.bold('RQ2 (Stateful Defense)')}  : Can 60s sliding-window Jaccard + (URI, JA4) catch probing before bypass?",
+            f"{ansi.bold('Governance Frameworks')}   : MITRE ATLAS  |  NIST AI RMF 1.0  |  PCI-DSS v4.0 (Req 6.4.1 & 10.2)",
+        ],
+        ansi,
+        border_fn=ansi.blue,
+    )
+    print()
+    wait(10.0)
+
+    _box(
+        "LIVE OFFLINE WORKBENCH AGENDA (4 SECTIONS)",
+        [
+            f"  {ansi.cyan('1.')} Surrogate Baseline Calibration   : Clean CSIC checkout vs. raw SQLi across LR, RF, and GBDT",
+            f"  {ansi.cyan('2.')} Single-IP Mutation vs. Jaccard   : Live Attack Score climb, early IOC alert, and payload diff",
+            f"  {ansi.cyan('3.')} Residential Proxy Rotation       : Per-IP blindness vs. Multi-Signal (URI, JA4) recovery",
+            f"  {ansi.cyan('4.')} GBDT Contrast & SQL AST (TC-3)   : Model tradeoff + closing adaptive nonce evasion live",
+        ],
+        ansi,
+        border_fn=ansi.green,
+    )
+    wait(12.0)
+
+    # ==========================================================================
     # ACT 1: GROUND TRUTH & CLEAN BASELINE CALIBRATION
     # ==========================================================================
     _print_act_header(
@@ -565,17 +604,52 @@ def run_showcase(
     print()
     wait(14.0)
 
-    # Final Audit Summary Scorecard
+    # ==========================================================================
+    # CLOSING SUMMARY: EXECUTIVE AUDIT SCORECARD & REPRODUCIBILITY (~32s)
+    # ==========================================================================
+    _clear_screen()
+    bar = "═" * 96
+    print(ansi.cyan(bar))
+    print(
+        ansi.white("  CMPE 253 EDGE ML WAF AUDIT WORKBENCH")
+        + ansi.dim("  |  ")
+        + ansi.green("CLOSING SUMMARY & GOVERNANCE ALIGNMENT")
+    )
+    print(ansi.dim("  Governance Audit and Stateful Telemetry Threat Mapping of Cloudflare ML WAF"))
+    print(ansi.cyan(bar))
+    print()
+
     _box(
-        "EXECUTIVE AUDIT SCORECARD (NIST AI RMF 1.0 & PCI-DSS v4.0)",
+        "KEY EMPIRICAL FINDINGS (750 CAMPAIGNS, 5 RANDOM SEEDS)",
         [
-            f"RQ1 Stateless Tradeoff : LR AUPRC 0.9920 -> 20.0% Allow / 64.0% Block bypass; GBDT 2.0% Block (0.8466 rec)",
-            f"RQ2 Stateful Telemetry : 100.0% catch at median Q11 vs. Q56.5 (+47.0 lead; 0.000% benign FPR)",
-            f"Proxy Rotation Defense : Per-IP 0.0% -> Multi-Signal (URI, JA4) restores 100.0% catch (+45.5 slow)",
-            f"Defense-in-Depth Stack : TC-1 RFC Norm + TC-2 Jaccard/JA4 + TC-3 SQL AST -> NIST RMF & PCI 6.4.1/10.2",
+            f"RQ1 Stateless Tradeoff : LR AUPRC {ansi.bold('0.9920')} -> {ansi.red('20.0% Allow / 64.0% Block bypass')}; "
+            f"GBDT {ansi.green('2.0% Block')} (0.8466 rec)",
+            f"RQ2 Stateful Telemetry : {ansi.green('100.0% pre-evasion catch')} at median Q11 vs. Q56.5 "
+            f"({ansi.bold('+47.0 queries lead')}; {ansi.green('0.000% FPR')})",
+            f"Proxy Rotation Defense : Per-IP {ansi.red('0.0%')} -> Multi-Signal (URI, JA4) restores "
+            f"{ansi.green('100.0%')} (+45.5 lead at 8 to 12s)",
+            f"Adaptive Limit & TC-3  : Slow 6-nonce stuffing drops Jaccard to {ansi.yellow('26-30%')} -> "
+            f"closed by {ansi.cyan('SQL AST fallback (TC-3)')}",
         ],
         ansi,
         border_fn=ansi.blue,
+    )
+    print()
+    wait(16.0)
+
+    _box(
+        "LAYERED GOVERNANCE STACK & REPRODUCIBILITY MANIFEST",
+        [
+            f"Defense-in-Depth Stack : {ansi.cyan('TC-1')} RFC Norm + {ansi.cyan('TC-2')} 60s Jaccard/JA4 + "
+            f"{ansi.cyan('TC-3')} SQL AST [20, 50] + {ansi.cyan('OC-1..3')} CI/SLA/Drift",
+            f"Compliance Alignment   : {ansi.bold('MITRE ATLAS')} (7 TTPs)  |  "
+            f"{ansi.bold('NIST AI RMF 1.0')} (Govern/Map/Measure/Manage)  |  "
+            f"{ansi.bold('PCI-DSS v4.0')} (6.4.1, 10.2)",
+            f"Offline Reproducibility: DATA_SEED=42  |  34,585 unique CSIC reqs  |  "
+            f"SHA-256 hashes  |  14/14 unit tests passing",
+        ],
+        ansi,
+        border_fn=ansi.green,
     )
     wait(18.0)
 
@@ -585,8 +659,8 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         description="CMPE 253 Track A 4-Act Offline ML WAF Audit & Telemetry Workbench"
     )
     parser.add_argument("--seed-idx", type=int, default=1, help="Evading trace index (default: 1)")
-    parser.add_argument("--pace", type=float, default=1.0, help="Pacing multiplier (1.0 = ~4m10s)")
-    parser.add_argument("--fast", action="store_true", help="Fast dry-run pacing (~12s)")
+    parser.add_argument("--pace", type=float, default=1.0, help="Pacing multiplier (1.0 = ~4m55s)")
+    parser.add_argument("--fast", action="store_true", help="Fast dry-run pacing (~14s)")
     parser.add_argument("--no-color", action="store_true", help="Disable ANSI color output")
     return parser.parse_args(argv)
 
