@@ -1597,6 +1597,78 @@
       "benign_request_fpr_pct_any": 0.0
     }
   },
+  "benchmark_d_adaptive_adversary": {
+    "n_evading_campaigns": 50,
+    "regimes": {
+      "fast_2_5s_nonce6": {
+        "description": "Fast pacing (2.5s) + 6 random nonce params",
+        "pacing_sec": 2.5,
+        "n_evading": 50,
+        "caught_before_evasion": 50,
+        "caught_before_evasion_pct": 100.0,
+        "median_alert_query": 21.0,
+        "median_lead_time": 35.5,
+        "trigger_breakdown": {
+          "IOC: Volume Threshold Exceeded": 50
+        }
+      },
+      "medium_5_0s_nonce6": {
+        "description": "Medium pacing (5.0s) + 6 random nonce params",
+        "pacing_sec": 5.0,
+        "n_evading": 50,
+        "caught_before_evasion": 15,
+        "caught_before_evasion_pct": 30.0,
+        "median_alert_query": 46.0,
+        "median_lead_time": 23.0,
+        "trigger_breakdown": {
+          "NONE": 35,
+          "IOC: Reused Template / Mutation Probing": 15
+        }
+      },
+      "slow_9_0s_nonce6": {
+        "description": "Slow pacing (9.0s) + 6 random nonce params",
+        "pacing_sec": 9.0,
+        "n_evading": 50,
+        "caught_before_evasion": 13,
+        "caught_before_evasion_pct": 26.0,
+        "median_alert_query": 45.0,
+        "median_lead_time": 25.0,
+        "trigger_breakdown": {
+          "NONE": 37,
+          "IOC: Reused Template / Mutation Probing": 13
+        }
+      }
+    }
+  },
+  "benchmark_e_same_endpoint_benign_fpr": {
+    "n_sessions": 200,
+    "n_requests": 2849,
+    "flagged_sessions_per_ip": 0,
+    "flagged_sessions_multi_signal": 0,
+    "flagged_sessions_any": 0,
+    "flagged_requests_per_ip": 0,
+    "flagged_requests_multi_signal": 0,
+    "flagged_requests_any": 0,
+    "session_fpr_pct_per_ip": 0.0,
+    "session_fpr_pct_multi_signal": 0.0,
+    "session_fpr_pct_any": 0.0,
+    "request_fpr_pct_per_ip": 0.0,
+    "request_fpr_pct_multi_signal": 0.0,
+    "request_fpr_pct_any": 0.0,
+    "meets_0_1_pct_target_per_ip": true,
+    "meets_0_1_pct_target_any": true,
+    "ci95_session_fpr_pct_per_ip": [
+      0.0,
+      0.0
+    ],
+    "eligible_endpoints": [
+      "/tienda1/miembros/editar.jsp",
+      "/tienda1/publico/anadir.jsp",
+      "/tienda1/publico/autenticar.jsp",
+      "/tienda1/publico/pagar.jsp",
+      "/tienda1/publico/registro.jsp"
+    ]
+  },
   "benchmark_c_sweep_summary": {
     "n_grid_points": 35,
     "windows_sec": [

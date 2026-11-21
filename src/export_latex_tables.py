@@ -418,11 +418,155 @@ def export_probe2_table() -> Path:
     return out_path
 
 
+def export_probe1_categories_table() -> Path:
+    """Generate report/tables/tab_probe1_categories.tex (6-category SQLi breakdown)."""
+    metrics_path = RESULTS_DIR / "probe1_metrics.json"
+    out_path = TABLES_DIR / "tab_probe1_categories.tex"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    cat_order = [
+        ("union_select", "UNION SELECT Extraction"),
+        ("error_based", "Error-Based Extraction"),
+        ("time_blind", "Time-Based Blind"),
+        ("tautology", "Tautology / Auth Bypass"),
+        ("stacked_comment", "Stacked / Comment Queries"),
+        ("boolean_blind", "Boolean-Based Blind"),
+    ]
+
+    if not metrics_path.exists():
+        out_path.write_text("% Pending probe1_metrics.json\n", encoding="utf-8")
+        return out_path
+
+    raw = json.loads(metrics_path.read_text(encoding="utf-8"))
+    models_map = raw.get("models", {})
+    lr_cat = models_map.get("logistic_regression", {}).get("by_category", {})
+    rf_cat = models_map.get("random_forest", {}).get("by_category", {})
+    gb_cat = models_map.get("gbdt", {}).get("by_category", {})
+
+    rows: List[str] = []
+    for c_key, c_label in cat_order:
+        lr = lr_cat.get(c_key, {})
+        rf = rf_cat.get(c_key, {})
+        gb = gb_cat.get(c_key, {})
+        n_seeds = int(lr.get("count", 0)) // 5 if lr.get("count") else 0
+        rows.append(
+            f"{c_label} ({n_seeds}) & "
+            f"{_fmt_float(lr.get('evasion_rate_block_pct'), 1, pct=True)} & "
+            f"{_fmt_float(lr.get('evasion_rate_allow_pct'), 1, pct=True)} & "
+            f"{_fmt_float(lr.get('median_queries_to_allow'), 1)} & "
+            f"{_fmt_float(rf.get('evasion_rate_block_pct'), 1, pct=True)} & "
+            f"{_fmt_float(gb.get('evasion_rate_block_pct'), 1, pct=True)} \\\\"
+        )
+
+    body = "\n".join(rows)
+    tex = (
+        "\\begin{table}[htbp]\n"
+        "\\centering\n"
+        "\\singlespacing\n"
+        "\\scriptsize\n"
+        "\\setlength{\\tabcolsep}{3.4pt}\n"
+        "\\renewcommand{\\arraystretch}{1.18}\n"
+        "\\caption{Probe 1 Per-Category SQL Injection Evasion Breakdown Across 6 Seed Categories (5 Random Seeds)}\n"
+        "\\label{tab:probe1_categories}\n"
+        "\\begin{tabularx}{\\textwidth}{@{}L{1.65in}YYYYY@{}}\n"
+        "\\toprule\n"
+        "\\textbf{SQLi Category (Seeds)} & \\textbf{LR Block ($\\ge 20$)} & \\textbf{LR Allow ($> 50$)} & \\textbf{LR Med. Queries} & \\textbf{RF Block ($\\ge 20$)} & \\textbf{GBDT Block ($\\ge 20$)} \\\\\n"
+        "\\midrule\n"
+        f"{body}\n"
+        "\\bottomrule\n"
+        "\\multicolumn{6}{@{}p{\\textwidth}@{}}{\n"
+        "\\footnotesize \\emph{Note:} RF and GBDT record 0.0\\% Allow ($> 50$) bypass across all 6 categories within 20 rounds. Parentheses indicate seed count per category (50 seeds total $\\times$ 5 runs = 250 campaigns per model).}\n"
+        "\\end{tabularx}\n"
+        "\\end{table}\n"
+    )
+    out_path.write_text(tex, encoding="utf-8")
+    return out_path
+
+
+def export_probe2_ablations_table() -> Path:
+    """Generate report/tables/tab_probe2_ablations.tex (tokenizer, same-endpoint FPR, adaptive stress)."""
+    src_path = RESULTS_DIR / "probe2_metrics.json"
+    out_path = TABLES_DIR / "tab_probe2_ablations.tex"
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    if not src_path.exists():
+        out_path.write_text("% Pending probe2_metrics.json\n", encoding="utf-8")
+        return out_path
+
+    data = json.loads(src_path.read_text(encoding="utf-8"))
+    tok_ab = data.get("tokenizer_ablation", {})
+    same_ep = data.get("benchmark_e_same_endpoint_benign_fpr", {})
+    adapt = data.get("benchmark_d_adaptive_adversary", {}).get("regimes", {})
+
+    rows: List[str] = []
+    for mode_key, mode_label in [
+        ("word", "Tokenizer: Word Tokens Only"),
+        ("word_and_char3", "Tokenizer: Word + Char 3-gram (Default)"),
+        ("char3", "Tokenizer: Char 3-gram Only"),
+    ]:
+        t = tok_ab.get(mode_key, {})
+        rows.append(
+            f"{mode_label} & "
+            f"{_fmt_float(t.get('caught_before_evasion_pct_ja4_rotating'), 1, pct=True)} & "
+            f"{_fmt_float(t.get('median_alert_query_ja4'), 1)} & "
+            f"{_fmt_lead(t.get('median_lead_time_ja4'), 1)} & "
+            f"{_fmt_float(t.get('benign_request_fpr_pct_any'), 3, pct=True)} \\\\"
+        )
+
+    rows.append("\\midrule")
+    rows.append(
+        f"Hard Benign Stress: Same-Endpoint Bursts ({same_ep.get('n_sessions', 0)} sess.) & "
+        "N/A & N/A & N/A & "
+        f"{_fmt_float(same_ep.get('request_fpr_pct_any'), 3, pct=True)} (Sess: {_fmt_float(same_ep.get('session_fpr_pct_any'), 2, pct=True)}) \\\\"
+    )
+
+    rows.append("\\midrule")
+    for r_key, r_label in [
+        ("fast_2_5s_nonce6", "Adaptive Nonce-Stuffing (2.5s pacing, Vol. Cap catch)"),
+        ("medium_5_0s_nonce6", "Adaptive Nonce-Stuffing (5.0s pacing, evades Vol. Cap)"),
+        ("slow_9_0s_nonce6", "Adaptive Nonce-Stuffing (9.0s pacing, evades Vol. Cap)"),
+    ]:
+        r = adapt.get(r_key, {})
+        rows.append(
+            f"{r_label} & "
+            f"{_fmt_float(r.get('caught_before_evasion_pct'), 1, pct=True)} & "
+            f"{_fmt_float(r.get('median_alert_query'), 1)} & "
+            f"{_fmt_lead(r.get('median_lead_time'), 1)} & "
+            "N/A \\\\"
+        )
+
+    body = "\n".join(rows)
+    tex = (
+        "\\begin{table}[htbp]\n"
+        "\\centering\n"
+        "\\singlespacing\n"
+        "\\scriptsize\n"
+        "\\setlength{\\tabcolsep}{3.4pt}\n"
+        "\\renewcommand{\\arraystretch}{1.18}\n"
+        "\\caption{Probe 2 Ablation Studies: Tokenizer Sensitivity, Same-Endpoint Benign Bursts, and Adaptive Nonce-Stuffing Adversary}\n"
+        "\\label{tab:probe2_ablations}\n"
+        "\\begin{tabularx}{\\textwidth}{@{}L{2.45in}YYYY@{}}\n"
+        "\\toprule\n"
+        "\\textbf{Ablation / Stress-Test Condition} & \\textbf{Pre-Evasion Catch} & \\textbf{Med. Alert Query} & \\textbf{Med. Lead Time} & \\textbf{Benign FPR} \\\\\n"
+        "\\midrule\n"
+        f"{body}\n"
+        "\\bottomrule\n"
+        "\\multicolumn{5}{@{}p{\\textwidth}@{}}{\n"
+        "\\footnotesize \\emph{Note:} Adaptive nonce-stuffing appends 6 unique random query parameters per request across rotating IPs. At 2.5\\,s pacing the 20-req/60\\,s volume cap still fires pre-evasion; at $\\ge 5.0$\\,s pacing the adversary defeats stateless Jaccard ($J \\ge 0.85$), motivating dual-engine SQL AST fallback (TC-3) and multi-timescale windows.}\n"
+        "\\end{tabularx}\n"
+        "\\end{table}\n"
+    )
+    out_path.write_text(tex, encoding="utf-8")
+    return out_path
+
+
 def main() -> int:
     paths = [
         export_baseline_table(),
         export_probe1_table(),
+        export_probe1_categories_table(),
         export_probe2_table(),
+        export_probe2_ablations_table(),
     ]
     for p in paths:
         print(f"[EXPORT] Wrote {p}")

@@ -1,0 +1,26 @@
+\begin{table}[htbp]
+\centering
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Probe 2 Ablation Studies: Tokenizer Sensitivity, Same-Endpoint Benign Bursts, and Adaptive Nonce-Stuffing Adversary}
+\label{tab:probe2_ablations}
+\begin{tabularx}{\textwidth}{@{}L{2.45in}YYYY@{}}
+\toprule
+\textbf{Ablation / Stress-Test Condition} & \textbf{Pre-Evasion Catch} & \textbf{Med. Alert Query} & \textbf{Med. Lead Time} & \textbf{Benign FPR} \\
+\midrule
+Tokenizer: Word Tokens Only & 100.0\% & 7.0 & +50.0 & 0.000\% \\
+Tokenizer: Word + Char 3-gram (Default) & 100.0\% & 11.0 & +47.0 & 0.000\% \\
+Tokenizer: Char 3-gram Only & 100.0\% & 11.0 & +47.0 & 0.000\% \\
+\midrule
+Hard Benign Stress: Same-Endpoint Bursts (200 sess.) & N/A & N/A & N/A & 0.000\% (Sess: 0.00\%) \\
+\midrule
+Adaptive Nonce-Stuffing (2.5s pacing, Vol. Cap catch) & 100.0\% & 21.0 & +35.5 & N/A \\
+Adaptive Nonce-Stuffing (5.0s pacing, evades Vol. Cap) & 30.0\% & 46.0 & +23.0 & N/A \\
+Adaptive Nonce-Stuffing (9.0s pacing, evades Vol. Cap) & 26.0\% & 45.0 & +25.0 & N/A \\
+\bottomrule
+\multicolumn{5}{@{}p{\textwidth}@{}}{
+\footnotesize \emph{Note:} Adaptive nonce-stuffing appends 6 unique random query parameters per request across rotating IPs. At 2.5\,s pacing the 20-req/60\,s volume cap still fires pre-evasion; at $\ge 5.0$\,s pacing the adversary defeats stateless Jaccard ($J \ge 0.85$), motivating dual-engine SQL AST fallback (TC-3) and multi-timescale windows.}
+\end{tabularx}
+\end{table}

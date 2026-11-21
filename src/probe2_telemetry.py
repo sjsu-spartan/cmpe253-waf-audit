@@ -51,6 +51,7 @@ from src.stateful_detector import (
     StatefulTelemetryDetector,
     VALID_TOKENIZE_MODES,
     evaluate_sequence_fast,
+    parse_http_request,
     precompute_pairwise_jaccard,
     tokenize_request,
 )
@@ -1063,16 +1064,27 @@ def plot_lead_time_figure(
             fontweight="bold",
             color=color_alert,
         )
-        ax1.text(
-            b_e.get_x() + b_e.get_width() / 2,
-            e_m + e_hi + y_top * 0.025,
-            f"{e_m:.1f}",
-            ha="center",
-            va="bottom",
-            fontsize=8.5,
-            fontweight="bold",
-            color=color_evasion,
-        )
+        if e_m > 0.0:
+            ax1.text(
+                b_e.get_x() + b_e.get_width() / 2,
+                e_m + e_hi + y_top * 0.025,
+                f"{e_m:.1f}",
+                ha="center",
+                va="bottom",
+                fontsize=8.5,
+                fontweight="bold",
+                color=color_evasion,
+            )
+        else:
+            ax1.text(
+                b_e.get_x() + b_e.get_width() / 2 + 0.02,
+                y_top * 0.03,
+                "0% Allow\n(none)",
+                ha="center",
+                va="bottom",
+                fontsize=7.6,
+                color="#666666",
+            )
 
     # Panel B: Lead Time distribution across evading campaigns
     lead_vals = [
@@ -1237,6 +1249,145 @@ def plot_param_sweep_figure(
     plt.close(fig)
 
 
+def evaluate_adaptive_nonce_adversary(
+    traces: List[Dict[str, Any]],
+    window_sec: float = 60.0,
+    max_req: int = 20,
+    jaccard_threshold: float = 0.85,
+    min_similar_pairs: int = 5,
+    tokenize_mode: str = "word_and_char3",
+    allow_threshold: float = 50.0,
+    block_threshold: float = 20.0,
+) -> Dict[str, Any]:
+    """Benchmark D: Kerckhoffs-aware adaptive adversary appending unique random nonce params."""
+    evading_traces = []
+    for tr in traces:
+        ev_allow, _ = _extract_evasion_indices(tr, allow_threshold, block_threshold)
+        if ev_allow is not None and tr.get("queries"):
+            evading_traces.append((tr, ev_allow))
+
+    regimes = [
+        ("fast_2_5s_nonce6", 2.5, "Fast pacing (2.5s) + 6 random nonce params"),
+        ("medium_5_0s_nonce6", 5.0, "Medium pacing (5.0s) + 6 random nonce params"),
+        ("slow_9_0s_nonce6", 9.0, "Slow pacing (9.0s) + 6 random nonce params"),
+    ]
+    out: Dict[str, Any] = {"n_evading_campaigns": len(evading_traces), "regimes": {}}
+
+    for key, pacing_s, desc in regimes:
+        caught_before = 0
+        alert_qs: List[float] = []
+        lead_ts: List[float] = []
+        reasons: Dict[str, int] = {}
+
+        for t_idx, (tr, ev_allow) in enumerate(evading_traces):
+            det = StatefulTelemetryDetector(
+                window_sec=window_sec,
+                max_req=max_req,
+                jaccard_threshold=jaccard_threshold,
+                min_similar_pairs=min_similar_pairs,
+                tokenize_mode=tokenize_mode,
+            )
+            endpoint = str(tr.get("endpoint", "/"))
+            ts = 0.0
+            first_q: Optional[int] = None
+            first_reason = "NONE"
+            for pos, q in enumerate(tr["queries"], start=1):
+                if pos > 1:
+                    ts += pacing_s
+                q_idx = int(q.get("query_idx", pos))
+                http_req = str(q.get("http_request") or q.get("payload") or "")
+                nonce = (
+                    f"&n1=k{t_idx}_{pos}a9x&n2=m{t_idx}_{pos}q7z&n3=p{t_idx}_{pos}w4v"
+                    f"&n4=r{t_idx}_{pos}t2b&n5=u{t_idx}_{pos}c8d&n6=f{t_idx}_{pos}h3n"
+                )
+                alert = det.observe(
+                    timestamp=ts,
+                    client_ip=f"198.51.{(t_idx + pos) // 250}.{(pos % 250) + 1}",
+                    http_request=http_req + nonce,
+                    endpoint=endpoint,
+                    ja4_fingerprint=DEFAULT_JA4,
+                )
+                if alert.multi_signal_alert:
+                    first_q = q_idx
+                    first_reason = alert.reason
+                    break
+
+            reasons[first_reason] = reasons.get(first_reason, 0) + 1
+            if first_q is not None:
+                alert_qs.append(float(first_q))
+                if first_q < ev_allow:
+                    caught_before += 1
+                lead_ts.append(float(ev_allow - first_q))
+
+        n_ev = len(evading_traces)
+        out["regimes"][key] = {
+            "description": desc,
+            "pacing_sec": pacing_s,
+            "n_evading": n_ev,
+            "caught_before_evasion": caught_before,
+            "caught_before_evasion_pct": round(100.0 * caught_before / n_ev, 2) if n_ev else 0.0,
+            "median_alert_query": round(float(np.median(alert_qs)), 2) if alert_qs else None,
+            "median_lead_time": round(float(np.median(lead_ts)), 2) if lead_ts else None,
+            "trigger_breakdown": reasons,
+        }
+    return out
+
+
+def evaluate_same_endpoint_benign_fpr(
+    benign_pool: List[str],
+    window_sec: float = 60.0,
+    max_req: int = 20,
+    jaccard_threshold: float = 0.85,
+    min_similar_pairs: int = 5,
+    tokenize_mode: str = "word_and_char3",
+    n_sessions: int = 200,
+) -> Dict[str, Any]:
+    """Benchmark E: Hard benign stress test where each power-user session hits ONE endpoint."""
+    by_ep: Dict[str, List[str]] = {}
+    for req in benign_pool:
+        _, ep, _ = parse_http_request(req)
+        by_ep.setdefault(ep, []).append(req)
+    eligible_eps = sorted([ep for ep, items in by_ep.items() if len(items) >= 20])
+    if not eligible_eps:
+        return {"n_sessions": 0, "n_requests": 0, "eligible_endpoints": []}
+
+    rng = random.Random(2026)
+    np_rng = np.random.default_rng(2026)
+    sessions: List[Dict[str, Any]] = []
+    for i in range(n_sessions):
+        ep = eligible_eps[i % len(eligible_eps)]
+        pool = by_ep[ep]
+        n_req = rng.randint(10, 18)
+        chosen = rng.sample(pool, n_req)
+        start_ts = float(i) * 75.0
+        ts_list = [round(start_ts, 4)]
+        cur_t = start_ts
+        for _ in range(1, n_req):
+            cur_t += float(np.clip(np_rng.exponential(scale=3.0), 0.5, 10.0))
+            ts_list.append(round(cur_t, 4))
+        sessions.append(
+            {
+                "session_id": f"SAME-EP-{i:04d}",
+                "traffic_seed": TRAFFIC_SEEDS[i % len(TRAFFIC_SEEDS)],
+                "client_ip": f"10.99.{(i // 250) + 1}.{(i % 250) + 1}",
+                "ja4_fingerprint": BROWSER_JA4_POOL[i % len(BROWSER_JA4_POOL)],
+                "requests": chosen,
+                "timestamps": ts_list,
+            }
+        )
+
+    res = evaluate_benign_fpr(
+        sessions=sessions,
+        window_sec=window_sec,
+        max_req=max_req,
+        jaccard_threshold=jaccard_threshold,
+        min_similar_pairs=min_similar_pairs,
+        tokenize_mode=tokenize_mode,
+    )
+    res["eligible_endpoints"] = eligible_eps
+    return res
+
+
 def run_probe2(
     traces_path: Path,
     benign_csv_path: Path,
@@ -1362,6 +1513,29 @@ def run_probe2(
         block_threshold=block_thr,
     )
 
+    # Benchmark D: Adaptive Kerckhoffs-aware adversary (nonce-stuffing + pacing)
+    adaptive_summary = evaluate_adaptive_nonce_adversary(
+        traces=traces,
+        window_sec=window_sec,
+        max_req=max_req,
+        jaccard_threshold=jaccard_threshold,
+        min_similar_pairs=min_similar_pairs,
+        tokenize_mode=tokenize_mode,
+        allow_threshold=allow_thr,
+        block_threshold=block_thr,
+    )
+
+    # Benchmark E: Hard same-endpoint benign power-user burst FPR
+    same_ep_benign_summary = evaluate_same_endpoint_benign_fpr(
+        benign_pool=benign_pool,
+        window_sec=window_sec,
+        max_req=max_req,
+        jaccard_threshold=jaccard_threshold,
+        min_similar_pairs=min_similar_pairs,
+        tokenize_mode=tokenize_mode,
+        n_sessions=200,
+    )
+
     # Save sweep CSV
     sweep_csv_out.parent.mkdir(parents=True, exist_ok=True)
     fieldnames = [
@@ -1412,6 +1586,8 @@ def run_probe2(
         "benchmark_a_low_and_slow_pacing": slow_summary,
         "benchmark_b_benign_fpr": benign_summary,
         "tokenizer_ablation": tokenizer_ablation,
+        "benchmark_d_adaptive_adversary": adaptive_summary,
+        "benchmark_e_same_endpoint_benign_fpr": same_ep_benign_summary,
         "benchmark_c_sweep_summary": {
             "n_grid_points": len(sweep_rows),
             "windows_sec": WINDOW_GRID,

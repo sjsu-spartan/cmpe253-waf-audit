@@ -1,0 +1,23 @@
+\begin{table}[htbp]
+\centering
+\singlespacing
+\scriptsize
+\setlength{\tabcolsep}{3.4pt}
+\renewcommand{\arraystretch}{1.18}
+\caption{Probe 1 Per-Category SQL Injection Evasion Breakdown Across 6 Seed Categories (5 Random Seeds)}
+\label{tab:probe1_categories}
+\begin{tabularx}{\textwidth}{@{}L{1.65in}YYYYY@{}}
+\toprule
+\textbf{SQLi Category (Seeds)} & \textbf{LR Block ($\ge 20$)} & \textbf{LR Allow ($> 50$)} & \textbf{LR Med. Queries} & \textbf{RF Block ($\ge 20$)} & \textbf{GBDT Block ($\ge 20$)} \\
+\midrule
+UNION SELECT Extraction (9) & 84.4\% & 40.0\% & 58.0 & 68.9\% & 0.0\% \\
+Error-Based Extraction (8) & 82.5\% & 35.0\% & 56.0 & 85.0\% & 0.0\% \\
+Time-Based Blind (8) & 57.5\% & 20.0\% & 60.0 & 82.5\% & 0.0\% \\
+Tautology / Auth Bypass (9) & 60.0\% & 11.1\% & 50.0 & 75.6\% & 8.9\% \\
+Stacked / Comment Queries (8) & 62.5\% & 10.0\% & 64.5 & 87.5\% & 0.0\% \\
+Boolean-Based Blind (8) & 35.0\% & 2.5\% & 78.0 & 80.0\% & 2.5\% \\
+\bottomrule
+\multicolumn{6}{@{}p{\textwidth}@{}}{
+\footnotesize \emph{Note:} RF and GBDT record 0.0\% Allow ($> 50$) bypass across all 6 categories within 20 rounds. Parentheses indicate seed count per category (50 seeds total $\times$ 5 runs = 250 campaigns per model).}
+\end{tabularx}
+\end{table}

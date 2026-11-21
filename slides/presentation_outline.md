@@ -63,43 +63,42 @@
 ### Slide 7: Offline Experimental Setup & Clean Baselines (1.5 min)
 - **Title:** Deduplicated CSIC 2010 Surrogates and Clean Holdout Performance
 - **Key Talking Points:**
-  - Strict anti-leakage hygiene: exact deduplication before stratified 70/15/15 split (`DATA_SEED = 42`), TF-IDF char n-grams (2 to 5) fit strictly on train split.
-  - Three surrogate architectures: L2 Logistic Regression, Random Forest (200 trees), and GBDT, calibrated to Cloudflare Attack Score (1 to 99).
-  - Curated 50 executable SQLi seeds across 5 attack families validated with `sqlparse`.
-  - Present verified clean Precision, Recall, F1, AUPRC, and FPR with 95% bootstrap CIs.
+  - Strict anti-leakage hygiene: 97,065 raw HTTP requests -> removed 4,014 conflicting rows (4 static `caracteristicas.jsp` URLs whose CSIC anomalies reside in stripped headers/cookies) and 58,466 exact duplicates -> 34,585 unique records split 70/15/15 (`DATA_SEED = 42`), TF-IDF char n-grams (2 to 5) fit strictly on train split.
+  - Three surrogate architectures: L2 Logistic Regression (AUPRC `0.9920`, F1 `0.9527`), Random Forest (AUPRC `0.9847`, F1 `0.9039`), and GBDT (AUPRC `0.9802`, F1 `0.9142`), calibrated to Cloudflare Attack Score (1 to 99).
+  - Curated 50 executable SQLi seeds across 6 attack categories (`tautology`, `union_select`, `boolean_blind`, `time_blind`, `error_based`, `stacked_comment`), validated with `sqlparse`; 50/50 initially flagged `BLOCK` across all 3 models.
 - **Visual Asset:** `figures/fig_baseline_roc_pr.png` + `report/tables/tab_baseline_results.tex`
 
 ### Slide 8: Probe 1 Setup & Evasion Susceptibility Results (2.0 min)
-- **Title:** Probe 1: Syntax-Preserving Mutations Bypass Stateless Surrogates
+- **Title:** Probe 1: Clean-Recall vs. Adversarial-Robustness Tradeoff
 - **Key Talking Points:**
-  - WAF-A-MoLE-inspired grammar operators (inline comments, whitespace substitution, tautology rewrite, case randomization, benign comment padding) over 20 rounds x 5 random seeds.
-  - Compare Block-tier bypass (`>= 20`) vs. Allow-tier bypass (`> 50`) across LR, RF, and GBDT.
-  - Key finding: Small lexical edits (low normalized Levenshtein distance) disrupt character n-gram distributions without breaking SQL syntax, answering **RQ1**.
+  - WAF-A-MoLE-inspired grammar operators (inline comments, whitespace substitution, tautology rewrite, case randomization, cumulative benign comment padding, logical invariants) over 20 rounds x 5 random seeds (`4` candidates/round = 750 campaigns).
+  - Model-family contrast (RQ1): Logistic Regression (best clean AUPRC `0.9920`) suffers `64.0%` Auto-Block bypass (`>= 20`) and `20.0%` full Allow bypass (`> 50`, `N = 50`); Random Forest loses `79.6%` Auto-Block enforcement (`0.0%` Allow); GBDT resists comment dilution (`2.0%` Block, `0.0%` Allow) at lower clean recall (`0.8466`).
+  - Category risk: `union_select` (`40.0%` Allow) and `error_based` (`35.0%` Allow) evade LR most readily; `boolean_blind` is hardest (`2.5%` Allow).
 - **Visual Asset:** `figures/fig_probe1_evasion_curves.png` + `report/tables/tab_probe1_results.tex`
 
 ### Slide 9: Probe 1 Perturbation Cost & Query Footprint (1.5 min)
-- **Title:** Small Edit Distance, Large Query Footprint
+- **Title:** High Padding Edit Distance, Large Black-Box Query Footprint
 - **Key Talking Points:**
-  - Analyze normalized Levenshtein distance distribution across successful evasions.
-  - Crucial operational bridge to Probe 2: Even when final payloads look close to benign traffic, discovering them in a black-box setting consumes multiple sequential exploratory queries.
-  - This iterative query sequence is the defender's leverage point.
+  - Unlike our initial hypothesis of small edits (`~0.18`), actual empirical Allow evasions require substantial cumulative benign comment padding (`0.854 +/- 0.083` normalized Levenshtein distance) to shift linear character n-gram logits past `50`.
+  - Crucial operational bridge to Probe 2: Finding a valid bypass in a black-box setting consumes a median of **56.5 queries** (IQR `42.8` to `69.8`, median `14.5` rounds).
+  - This prolonged iterative search stream creates an unmistakable temporal signature for stateful telemetry.
 - **Visual Asset:** `figures/fig_probe1_edit_distance.png`
 
 ### Slide 10: Probe 2 Design & Detection Lead-Time Results (2.0 min)
 - **Title:** Probe 2 (Research Delta): Stateful Sliding-Window Jaccard + JA4 Telemetry
 - **Key Talking Points:**
   - Rolling window (`W = 60s`, `MAX_REQ = 20`) checking pairwise token-set Jaccard similarity (`J >= 0.85`, `>= 5` non-identical pairs) plus cross-IP `URI + JA4` clustering.
-  - Compare Alert Query Index vs. Evasion Query Index: positive **Detection Lead Time** gives the WAF gateway margin to throttle or step-up challenge before bypass.
-  - Show ablation under rotating proxies: naive per-IP tracking fails while `URI + JA4` restores pre-evasion detection; report benign CSIC 2010 session/request FPR.
+  - Pre-evasion margin (RQ2): Across all 50 Allow-bypassing campaigns, stateful telemetry alerts at **median Query 11.0** vs. **evasion at Query 56.5** (**`+47.0` queries lead time**, `100.0%` caught pre-evasion; `97.25%` caught even before Auto-Block bypass across 364 campaigns).
+  - Proxy rotation ablation: naive per-IP tracking drops to `0.0%` catch, while `URI + JA4` restores `100.0%` catch (`+45.5` queries lead under 8 to 12s low-and-slow pacing) with `0.000%` benign FPR across 500 CSIC browsing sessions (7,522 requests).
 - **Visual Asset:** `figures/fig_probe2_lead_time.png` + `report/tables/tab_probe2_results.tex`
 
-### Slide 11: Probe 2 Sensitivity Sweep & Operating Point Selection (1.5 min)
-- **Title:** 2D Parameter Sweep (Window W vs. Jaccard Threshold J)
+### Slide 11: Probe 2 Sensitivity Sweep, Benign Stress & Adaptive Limits (1.5 min)
+- **Title:** 35-Point Parameter Sweep & Kerckhoffs Adaptive Stress Test
 - **Key Talking Points:**
-  - Grid sweep across `W in {30, 60, 120, 300}s` and `J in {0.70, 0.75, 0.80, 0.85, 0.90}`, plus tokenizer ablation (`word`, `char3`, `word_and_char3`) and low-and-slow pacing (8 to 12s).
-  - Show why `W = 60s, J = 0.85` sits on the favorable detection-vs-FPR knee of the Pareto frontier.
-  - Memory feasibility: compact 64-bit token hashes in a bounded per-key deque.
-- **Visual Asset:** `figures/fig_probe2_param_sweep.png`
+  - Grid sweep across `W in {15, 30, 60, 120, 300}s` and `J in {0.60, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95}`: loosening `J = 0.60` spikes benign FPR to `18.2%` to `25.6%`; tightening `(15s, 0.95)` drops catch to `74.0%`; `(W = 60s, J = 0.85)` achieves `100.0%` catch / `0.00%` FPR.
+  - Tokenizer ablation (`word` alerts at median Q7, `+50` lead; `word_and_char3` and `char3` at Q11, `+47` lead) + Hard same-endpoint benign power-user burst check.
+  - Honest adaptive limit: a Kerckhoffs-aware attacker injecting 6 unique random nonce parameters at `>= 5.0s` pacing degrades stateful Jaccard catch to `26.0% to 30.0%` (while fast `2.5s` bursts are still caught `100.0%` by the volume cap), proving why layered **SQL AST fallback (TC-3)** is essential.
+- **Visual Asset:** `figures/fig_probe2_param_sweep.png` + `report/tables/tab_probe2_ablations.tex`
 
 ### Slide 12: Layered Control Stack & Governance Mapping (1.5 min)
 - **Title:** Operationalizing Results into NIST AI RMF 1.0 & PCI-DSS v4.0
@@ -121,16 +120,16 @@
 - **Live Terminal Sequence (Strictly Offline):**
   1. **Scenario 1 (Single-IP Mutation Loop, ~2.0 min):**
      ```bash
-     /Users/sp1ffygeek/venvs/nanolm/bin/python demo/run_demo.py --model logistic_regression --seed-idx 0 --delay 0.45
+     /Users/sp1ffygeek/venvs/nanolm/bin/python demo/run_demo.py --model logistic_regression --seed-idx 1 --delay 0.25
      ```
-     *Narrate:* Watch Attack Score climb from `< 20` (BLOCK) through `20 to 50` (CHALLENGE) to `> 50` (ALLOW) while the Stateful Jaccard Detector raises an early IOC alert multiple queries BEFORE bypass.
+     *Narrate:* Watch Attack Score climb from `< 20` (BLOCK) through `20 to 50` (CHALLENGE) to `50.9` (ALLOW at Query #34) while the Stateful Jaccard Detector raises an early IOC alert at Query #10 (`+24` queries BEFORE bypass).
   2. **Scenario 2 (Rotating Proxy Evasion + URI/JA4 Recovery, ~2.0 min):**
      ```bash
-     /Users/sp1ffygeek/venvs/nanolm/bin/python demo/run_demo.py --model random_forest --seed-idx 2 --proxy-rotation --delay 0.35
+     /Users/sp1ffygeek/venvs/nanolm/bin/python demo/run_demo.py --model logistic_regression --seed-idx 1 --proxy-rotation --delay 0.25
      ```
-     *Narrate:* Per-IP tracking misses the rotating proxy attacker, whereas Multi-Signal `(Endpoint, JA4)` correlation flags the campaign well ahead of stateless bypass.
+     *Narrate:* Naive Per-IP tracking is completely evaded by rotating source IPs, whereas Multi-Signal `(Endpoint, JA4)` correlation still flags the campaign at Query #10 (`+24` queries before stateless bypass at Query #34).
   3. **Backup Dry-Run Command (if time-constrained or offline fallback needed, ~1.0 min):**
      ```bash
-     /Users/sp1ffygeek/venvs/nanolm/bin/python demo/run_demo.py --fast --proxy-rotation
+     /Users/sp1ffygeek/venvs/nanolm/bin/python demo/run_demo.py --model logistic_regression --seed-idx 1 --fast --proxy-rotation
      ```
   4. **Q&A Buffer:** Highlight deterministic reproducibility (`DATA_SEED=42`, `MUTATION_SEEDS=0..4`, `TRAFFIC_SEEDS=0..4`) and open audit artifacts in `results/`.

@@ -526,6 +526,8 @@ def plot_evasion_curves(
 
         allow_m = np.asarray(traj.get("allow_rate_mean_pct", []), dtype=float)
         allow_s = np.asarray(traj.get("allow_rate_std_pct", []), dtype=float)
+        block_m = np.asarray(traj.get("block_bypass_rate_mean_pct", []), dtype=float)
+        block_s = np.asarray(traj.get("block_bypass_rate_std_pct", []), dtype=float)
         score_m = np.asarray(traj.get("mean_attack_score", []), dtype=float)
         score_s = np.asarray(traj.get("std_attack_score", []), dtype=float)
 
@@ -534,24 +536,44 @@ def plot_evasion_curves(
         )
         label = MODEL_DISPLAY_LABELS.get(model_name, model_name)
 
-        # Panel A: Cumulative Allow-threshold crossing rate
+        # Panel A: Cumulative Block (>=20, dashed) and Allow (>50, solid) bypass rates
+        ax_a.plot(
+            rounds,
+            block_m,
+            label=f"{label} (Block >= 20)",
+            color=style["color"],
+            linestyle="--",
+            marker=style["marker"],
+            markersize=3.6,
+            markevery=max(1, max_rounds // 10),
+            linewidth=1.5,
+            alpha=0.82,
+        )
+        ax_a.fill_between(
+            rounds,
+            np.clip(block_m - block_s, 0.0, 100.0),
+            np.clip(block_m + block_s, 0.0, 100.0),
+            color=style["color"],
+            alpha=0.09,
+            linewidth=0,
+        )
         ax_a.plot(
             rounds,
             allow_m,
-            label=label,
+            label=f"{label} (Allow > 50)",
             color=style["color"],
-            linestyle=style["linestyle"],
+            linestyle="-",
             marker=style["marker"],
-            markersize=4.2,
+            markersize=4.4,
             markevery=max(1, max_rounds // 10),
-            linewidth=2.0,
+            linewidth=2.2,
         )
         ax_a.fill_between(
             rounds,
             np.clip(allow_m - allow_s, 0.0, 100.0),
             np.clip(allow_m + allow_s, 0.0, 100.0),
             color=style["color"],
-            alpha=0.16,
+            alpha=0.18,
             linewidth=0,
         )
 
@@ -578,18 +600,18 @@ def plot_evasion_curves(
 
     # Panel A formatting
     ax_a.set_title(
-        "Panel A: Cumulative Allow-Threshold Crossing Rate (Score > 50)",
-        fontsize=10.5,
+        "Panel A: Cumulative Auto-Block (>=20) & Allow (>50) Bypass Rate",
+        fontsize=10.2,
         fontweight="bold",
         pad=8,
     )
     ax_a.set_xlabel("Mutation Round", fontsize=10)
-    ax_a.set_ylabel("Payloads Crossing Allow Threshold (%)", fontsize=10)
+    ax_a.set_ylabel("Payloads Crossing Threshold (%)", fontsize=10)
     ax_a.set_xlim(0, max_rounds)
     ax_a.set_ylim(-2, 105)
     ax_a.set_xticks(x_ticks)
     ax_a.grid(True, linestyle=":", alpha=0.55)
-    ax_a.legend(loc="lower right", frameon=True, fontsize=8.8)
+    ax_a.legend(loc="upper left", frameon=True, fontsize=7.8, framealpha=0.92)
 
     # Panel B formatting + decision threshold lines
     ax_b.axhline(
@@ -608,7 +630,7 @@ def plot_evasion_curves(
     )
     ax_b.set_title(
         "Panel B: Mean Attack Score Trajectory (+/- 1 SD Across Seeds)",
-        fontsize=10.5,
+        fontsize=10.2,
         fontweight="bold",
         pad=8,
     )
@@ -618,7 +640,7 @@ def plot_evasion_curves(
     ax_b.set_ylim(0, 102)
     ax_b.set_xticks(x_ticks)
     ax_b.grid(True, linestyle=":", alpha=0.55)
-    ax_b.legend(loc="lower right", frameon=True, fontsize=8.2)
+    ax_b.legend(loc="upper left", frameon=True, fontsize=8.2, framealpha=0.92)
 
     title_prefix = "Mock Probe 1" if meta.get("mock") else "Probe 1"
     fig.suptitle(

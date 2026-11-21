@@ -133,7 +133,7 @@ This audit investigates two falsifiable research questions:
 % ==============================================================================
 
 \subsection{CSIC 2010 Dataset Preparation and Curated SQLi Seed Corpus}
-\authorprose{Target 0.75 page. Document exact offline preprocessing of CSIC 2010 \cite{torrano2010csic}: HTTP request normalization, exact-string deduplication prior to splitting to eliminate train/test leakage, stratified 70/15/15 split with fixed \texttt{DATA\_SEED = 42}, and curation of the 50 executable SQL injection seeds spanning tautology, UNION-based, stacked, error-based, and boolean/time-blind categories grounded in OWASP CRS test vectors \cite{owasp2022crs} and validated with \texttt{sqlparse}.}
+\authorprose{Target 0.75 page. Document exact offline preprocessing of CSIC 2010 \cite{torrano2010csic}: HTTP request normalization across 97,065 raw records (36,000 normal train, 36,000 normal test, 25,065 anomalous test), removal of 4,014 conflicting rows arising from 4 static \texttt{caracteristicas.jsp?id=1/2} payloads whose anomalies in CSIC 2010 reside solely in stripped HTTP headers/cookies, exact-string deduplication (58,466 duplicates removed) yielding 34,585 unique requests prior to stratified 70/15/15 splitting (\texttt{DATA\_SEED = 42}, zero leakage), and curation of 50 executable SQL injection seeds spanning 6 categories (tautology, UNION SELECT, boolean-blind, time-blind, error-based, stacked/comment) grounded in OWASP CRS test vectors \cite{owasp2022crs} and validated with \texttt{sqlparse}.}
 
 \subsection{Surrogate ML WAF Architecture and Score Calibration}
 \authorprose{Target 0.75 page. Describe character n-gram TF-IDF vectorization (range 2 to 5, \texttt{min\_df=3}, \texttt{max\_features=20000}, sublinear TF, fit strictly on training split) coupled with three surrogate estimators: L2-regularized Logistic Regression (with $C$ tuned on validation split), Random Forest (200 trees), and Gradient Boosted Decision Trees (GBDT). State the Cloudflare-aligned Attack Score calibration formula:}
@@ -159,9 +159,11 @@ with enforcement thresholds $<20$ (Auto-Block), $20$ to $50$ (Managed Challenge)
 \authorprose{Target 0.75 page. Explain the offline WAF-A-MoLE-inspired mutation operators \cite{valenza2020wafamole,appelt2014sqli} (inline SQL comments, whitespace substitution, tautology replacement, case randomization, comment padding, logical operator rewriting), \texttt{sqlparse} syntax validity gating, 20-round black-box guided search protocol across 5 independent random seeds (\texttt{MUTATION\_SEEDS = [0, 1, 2, 3, 4]}), and full chronological query logging for Probe 2 compatibility.}
 
 \subsection{Empirical Evasion Rates, Query Cost, and Edit Distance}
-\authorprose{Target 1.25 pages. Report and interpret exact numbers from Table~\ref{tab:probe1_results}, Fig.~\ref{fig:probe1_evasion_curves}, and Fig.~\ref{fig:probe1_edit_distance}. Compare Block-tier bypass ($\ge 20$) versus Allow-tier bypass ($>50$) across LR, RF, and GBDT; discuss why linear TF-IDF models versus tree ensembles exhibit different evasion trajectories; analyze median rounds/queries to evasion and normalized Levenshtein edit distance relative to Hypothesis 1.}
+\authorprose{Target 1.25 pages. Report and interpret exact numbers from Table~\ref{tab:probe1_results}, Table~\ref{tab:probe1_categories}, Fig.~\ref{fig:probe1_evasion_curves}, and Fig.~\ref{fig:probe1_edit_distance}. Compare Block-tier bypass ($\ge 20$) versus Allow-tier bypass ($>50$) across LR, RF, and GBDT, highlighting the clean-recall versus adversarial-robustness tradeoff (LR achieves the highest clean AUPRC of 0.9920 yet suffers 64.0\% Auto-Block bypass and 20.0\% full Allow bypass; RF loses 79.6\% Auto-Block enforcement while staying below 50; GBDT holds 2.0\% Block bypass at lower clean recall of 0.8466). Discuss why cumulative benign comment padding drives high normalized Levenshtein distance ($0.854 \pm 0.083$) and examine per-category vulnerability (\texttt{union\_select} 40.0\% and \texttt{error\_based} 35.0\% Allow bypass on LR versus \texttt{boolean\_blind} 2.5\%) relative to Hypothesis 1.}
 
 \input{tables/tab_probe1_results}
+
+\input{tables/tab_probe1_categories}
 
 \includefigureorplaceholder{../figures/fig_probe1_evasion_curves.png}{Probe 1 Cumulative Adversarial Evasion Rate Across 20 Mutation Rounds (Mean $\pm$ SD Across 5 Random Seeds).}{fig:probe1_evasion_curves}{Run \texttt{src/probe1\_evasion.py} to render Probe 1 evasion curves.}
 
@@ -187,8 +189,10 @@ with enforcement thresholds $<20$ (Auto-Block), $20$ to $50$ (Managed Challenge)
 
 \includefigureorplaceholder{../figures/fig_probe2_lead_time.png}{Probe 2 Detection Lead Time Distribution: Stateful Telemetry Alert Query Index vs. Adversarial Evasion Query Index.}{fig:probe2_lead_time}{Run \texttt{src/probe2\_telemetry.py} to render Probe 2 lead-time plots.}
 
-\subsection{Sensitivity Analysis: 2D Parameter Sweep and Tokenizer Ablation}
-\authorprose{Target 0.75 page. Interpret the 2D grid sweep over window size $W \in \{30, 60, 120, 300\}$\,s and Jaccard threshold $\tau_J \in \{0.70, 0.75, 0.80, 0.85, 0.90\}$ shown in Fig.~\ref{fig:probe2_param_sweep}, plus tokenizer ablation across \texttt{word}, \texttt{char3}, and \texttt{word\_and\_char3}. Justify the selected operating point ($W = 60$\,s, $\tau_J = 0.85$) based on the detection-rate versus benign-FPR Pareto frontier.}
+\subsection{Sensitivity Analysis: 2D Parameter Sweep, Benign Stress Test, and Adaptive Adversary}
+\authorprose{Target 1.0 page. Interpret the 35-point 2D grid sweep over window size $W \in \{15, 30, 60, 120, 300\}$\,s and Jaccard threshold $\tau_J \in \{0.60, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95\}$ shown in Fig.~\ref{fig:probe2_param_sweep}, justifying the operating point ($W = 60$\,s, $\tau_J = 0.85$) where pre-evasion catch is 100.0\% and benign FPR is 0.00\%. Then walk through Table~\ref{tab:probe2_ablations}: (1) tokenizer ablation (\texttt{word}, \texttt{word\_and\_char3}, \texttt{char3}); (2) hard same-endpoint benign power-user burst FPR; and (3) Kerckhoffs-aware adaptive nonce-stuffing adversary across 2.5\,s, 5.0\,s, and 9.0\,s pacing, showing honestly where stateful Jaccard degrades once an adversary combines random query nonces with sub-cap pacing and explaining why dual-engine SQL AST fallback (TC-3) is required.}
+
+\input{tables/tab_probe2_ablations}
 
 \includefigureorplaceholder{../figures/fig_probe2_param_sweep.png}{Probe 2 Two-Dimensional Sensitivity Sweep Across Window Duration ($W$) and Jaccard Similarity Threshold ($\tau_J$).}{fig:probe2_param_sweep}{Run \texttt{src/probe2\_telemetry.py} to render Probe 2 sensitivity heatmaps.}
 
