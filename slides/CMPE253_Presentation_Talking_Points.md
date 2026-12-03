@@ -1,6 +1,6 @@
 # CMPE 253 Presentation: Speaker Notes
 
-Deck: `slides/Governance Audit and Stateful Telemetry of ML WAF.pdf` (18 slides). Presenter: Pramod Yadav. Target length: 12 to 15 minutes. The estimate below is 15:30.
+Deck: `slides/Governance Audit and Stateful Telemetry of ML WAF.pdf` (18 slides). Presenter: Pramod Yadav. Target length: 12 to 15 minutes. The estimate below is 15:55.
 
 Each slide has three parts. **Say** is a script written the way you would speak it, so read it aloud as written. **ELI5** is the same idea in everyday terms. **Show it this way** is an easier way to get the point across, such as a gesture, a whiteboard sketch, or one sentence to say before you move on. These notes follow the text on the slides and the files in `results/`. They do not describe the charts.
 
@@ -33,15 +33,15 @@ A website has a robot guard that gives every visitor a score. I built my own sta
 | 7 | Surrogates and probe design | 1:10 | 5:35 |
 | 8 | MITRE ATLAS threat mapping | 0:40 | 6:15 |
 | 9 | Clean baselines | 0:40 | 6:55 |
-| 10 | Probe 1 mutation results | 0:50 | 7:45 |
-| 11 | Probe 1 edit distance and query cost | 0:45 | 8:30 |
-| 12 | Probe 2 stateful telemetry | 1:05 | 9:35 |
-| 13 | Sensitivity sweep and adaptive limit | 1:00 | 10:35 |
-| 14 | Risk map | 0:45 | 11:20 |
-| 15 | Control stack | 0:45 | 12:05 |
-| 16 | Validity and conclusions | 0:50 | 12:55 |
-| 17 | Live demo (two runs at `--delay 1.0`, about 72 s of runtime) | 2:05 | 15:00 |
-| 18 | Closing | 0:30 | 15:30 |
+| 10 | Probe 1 mutation results | 1:15 | 8:10 |
+| 11 | Probe 1 edit distance and query cost | 0:45 | 8:55 |
+| 12 | Probe 2 stateful telemetry | 1:05 | 10:00 |
+| 13 | Sensitivity sweep and adaptive limit | 1:00 | 11:00 |
+| 14 | Risk map | 0:45 | 11:45 |
+| 15 | Control stack | 0:45 | 12:30 |
+| 16 | Validity and conclusions | 0:50 | 13:20 |
+| 17 | Live demo (two runs at `--delay 1.0`, about 72 s of runtime) | 2:05 | 15:25 |
+| 18 | Closing | 0:30 | 15:55 |
 
 To reach 12 minutes, give slides 4, 6, 8, 14 and 15 one or two sentences each and run only the first demo scenario. If you are running long, the same cuts work. Protect slides 10, 12 and 13, because they hold the results.
 
@@ -366,40 +366,52 @@ Accuracy on clean data and resistance to padding are different properties. Logis
 
 ---
 
-## Slide 10: Probe 1 mutation results (0:50)
+## Slide 10: Probe 1 mutation results (1:15)
 
 **Say**
 
-Now the attack results. First, the zones again. Under 20 is blocked. Over 50 is let in. In between, the visitor gets a challenge. Against logistic regression, 64 out of every 100 attack runs escaped the blocked zone. One in five went all the way to let in. Against the random forest, about 80 escaped blocking, but none were let in. They stopped at the challenge. Against gradient boosted trees, only 2 in 100 escaped. So padding works on two of the three models. The one that did best on normal traffic was the easiest to fool. The one that held up best caught a bit fewer real attacks. Two cautions. Every full bypass came from logistic regression. And these are my stand-in models, not Cloudflare.
+Let me walk you through this picture. Both charts share the bottom axis. It's the attack round, from 0 to 20. Each round, the attacker rewrites the attack once more. The left chart counts how many attacks have escaped so far. Dashed lines mean escaped the blocked zone. Solid lines mean fully let in. The blue dashed line is logistic regression. It climbs to 64. That's the big number on the left. Its solid line climbs to 20. That's one in five. The orange dashed line is the random forest. It climbs to almost 80, but its solid line never leaves zero. Green is gradient boosted trees. It barely moves. Now the right chart. It shows the average score. Above the dotted line at 50, the attack is let in. Below the pink line at 20, it's blocked. Orange hugs the pink line. It loses blocks, but never gets let in. Blue drifts up to about 30. Green stays under 10. The average stays under 50, but a fifth of the logistic regression runs still got through. One caution. These are my stand-in models, not Cloudflare.
 
 **ELI5**
 
-Picture an attacker trying to sneak a dangerous note past three different guards. Two of the guards can be fooled by wrapping the note in friendly chatter. The third mostly can't. The guard that was best at everyday checks was the easiest one to fool.
+Imagine three guards and a line of attackers. Each round, every attacker adds one more disguise. The left chart counts how many have slipped past each guard so far. The right chart shows how friendly the average disguise looks. A friendlier disguise means a higher score. Two guards can be fooled. One of them can only be pushed into asking a puzzle, never fully fooled. The third mostly holds.
 
 **Show it this way**
 
-Draw one long bar with three colored zones: red from 0 to 20 for blocked, yellow from 20 to 50 for challenge, green from 50 to 100 for let in. Put a dot at the far left for the attacker's start. Then say where the attacks ended up for each model: the highest scores reached the green for logistic regression, never went past yellow for the random forest, and for gradient boosted trees only 2 in 100 even reached yellow.
+Use the slide itself, and keep one finger on it. Point at the bottom axis and say "round by round". On the left chart, trace the three dashed lines and say "got out of blocked", then trace the solid blue line and say "got all the way in". Tap the end of the blue dashed line for 64 and the end of the orange dashed line for almost 80. These are the two big numbers at the top of the slide. Then move to the right chart, point at the pink line and the dotted line, and call them "the two cutoffs". Keep your finger on the cutoffs while you say where each colored line ends.
 
 
 **Likely questions**
 
-**Q1. What exactly counts as escaping the blocked zone, or as let in?**
+**Q1. Why do the lines on the left only go up?**
+
+The left chart is cumulative. A campaign counts as escaped from the first round it crosses the line, and it stays counted. So each line can only rise or stay flat.
+
+**Q2. If the average score never reaches 50, how can a fifth of the runs be let in?**
+
+The right chart is an average across all 250 runs per model, and most runs score low. Logistic regression's average ends near 30, but the 50 runs that got through scored above 50, and the highest reached 63.3. The average hides those individual runs.
+
+**Q3. The random forest has the bigger number, 79.6. Is it worse than logistic regression?**
+
+It loses more blocks, but its scores stay close to the cutoff. Its highest score was 29.5, so none were ever let in. Logistic regression lost fewer blocks, but 50 runs went all the way to let in. Which is worse depends on whether a challenge page counts as enough protection.
+
+**Q4. What exactly counts as escaping the blocked zone, or as let in?**
 
 A campaign counts as escaping the blocked zone when any of its rewritten attacks scores 20 or higher. It counts as let in when any scores above 50. Each model had 250 campaigns, which is 50 attacks run 5 times. The highest scores reached were 63.3 for logistic regression, 29.5 for random forest and 36.4 for gradient boosted trees.
 
-**Q2. Why did only logistic regression reach allow?**
+**Q5. Why did only logistic regression reach allow?**
 
 Its score adds up evidence linearly, so enough harmless padding can push it past 50. Random forest scores topped out at 29.5 and boosted trees at 36.4 across all campaigns. I did not run an ablation, so the linear-versus-tree explanation is my reading.
 
-**Q3. Random forest never reached allow. Why does losing 79.6 percent of blocks matter?**
+**Q6. Random forest never reached allow. Why does losing 79.6 percent of blocks matter?**
 
 A request that leaves the block tier is challenged instead of blocked, and a challenge is weaker enforcement than a block. It is a real loss of protection even though the request is not allowed outright.
 
-**Q4. Is five runs enough?**
+**Q7. Is five runs enough?**
 
 It gives a spread, 3.7 points for logistic regression block bypass and 5.3 for allow, but it is not a formal test. The 750 campaigns come from only 50 seeds.
 
-**Q5. Would a real attacker do better?**
+**Q8. Would a real attacker do better?**
 
 Possibly. I used six mutation operators in the style of WAF-A-MoLE, not SQLMap or an adaptive learner, so these numbers are for that attacker.
 
