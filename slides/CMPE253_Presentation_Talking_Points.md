@@ -1,8 +1,8 @@
 # CMPE 253 Presentation: Speaker Notes
 
-Deck: `slides/Governance Audit and Stateful Telemetry of ML WAF.pdf` (18 slides). Presenter: Pramod Yadav. Target length: 12 to 15 minutes. The estimate below is 14:00.
+Deck: `slides/Governance Audit and Stateful Telemetry of ML WAF.pdf` (18 slides). Presenter: Pramod Yadav. Target length: 12 to 15 minutes. The estimate below is 15:00.
 
-Each slide has three parts. **Say** is a short script you can read aloud as written. **ELI5** is the same idea in everyday terms. **Show it this way** is an easier way to get the point across, such as a gesture, a whiteboard sketch, or one sentence to say before you move on. These notes follow the text on the slides and the files in `results/`. They do not describe the charts.
+Each slide has three parts. **Say** is a script written the way you would speak it, so read it aloud as written. **ELI5** is the same idea in everyday terms. **Show it this way** is an easier way to get the point across, such as a gesture, a whiteboard sketch, or one sentence to say before you move on. These notes follow the text on the slides and the files in `results/`. They do not describe the charts.
 
 ## Elevator pitch
 
@@ -24,34 +24,34 @@ A website has a robot guard that gives every visitor a score. I made a copy of t
 
 | Slide | Topic | Time | Running total |
 | :--- | :--- | :--- | :--- |
-| 1 | Title | 0:45 | 0:45 |
-| 2 | Agenda | 0:20 | 1:05 |
-| 3 | Problem and background | 1:15 | 2:20 |
-| 4 | System architecture | 0:45 | 3:05 |
-| 5 | Scope and research questions | 0:45 | 3:50 |
-| 6 | Dataset hygiene | 0:40 | 4:30 |
-| 7 | Surrogates and probe design | 0:45 | 5:15 |
+| 1 | Title | 0:40 | 0:40 |
+| 2 | Agenda | 0:15 | 0:55 |
+| 3 | Problem and background | 1:05 | 2:00 |
+| 4 | System architecture | 0:50 | 2:50 |
+| 5 | Scope and research questions | 0:50 | 3:40 |
+| 6 | Dataset hygiene | 0:45 | 4:25 |
+| 7 | Surrogates and probe design | 0:50 | 5:15 |
 | 8 | MITRE ATLAS threat mapping | 0:40 | 5:55 |
-| 9 | Clean baselines | 0:35 | 6:30 |
-| 10 | Probe 1 mutation results | 0:40 | 7:10 |
-| 11 | Probe 1 edit distance and query cost | 0:35 | 7:45 |
-| 12 | Probe 2 stateful telemetry | 1:00 | 8:45 |
-| 13 | Sensitivity sweep and adaptive limit | 1:00 | 9:45 |
-| 14 | Risk map | 0:35 | 10:20 |
-| 15 | Control stack | 0:35 | 10:55 |
-| 16 | Validity and conclusions | 0:45 | 11:40 |
-| 17 | Live demo (two runs at `--delay 1.0`, about 72 s of runtime) | 1:55 | 13:35 |
-| 18 | Closing | 0:25 | 14:00 |
+| 9 | Clean baselines | 0:40 | 6:35 |
+| 10 | Probe 1 mutation results | 0:45 | 7:20 |
+| 11 | Probe 1 edit distance and query cost | 0:45 | 8:05 |
+| 12 | Probe 2 stateful telemetry | 1:05 | 9:10 |
+| 13 | Sensitivity sweep and adaptive limit | 1:00 | 10:10 |
+| 14 | Risk map | 0:45 | 10:55 |
+| 15 | Control stack | 0:45 | 11:40 |
+| 16 | Validity and conclusions | 0:45 | 12:25 |
+| 17 | Live demo (two runs at `--delay 1.0`, about 72 s of runtime) | 2:05 | 14:30 |
+| 18 | Closing | 0:30 | 15:00 |
 
-To reach 12 minutes, give slides 3, 4, 6, 8, 14 and 15 one sentence each and run only the first demo scenario. To reach 15 minutes, add 45 seconds to slide 12. Protect slides 10, 12 and 13, because they hold the results.
+To reach 12 minutes, give slides 4, 6, 8, 14 and 15 one or two sentences each and run only the first demo scenario. If you are running long, the same cuts work. Protect slides 10, 12 and 13, because they hold the results.
 
 ---
 
-## Slide 1: Title (0:45)
+## Slide 1: Title (0:40)
 
 **Say**
 
-Good morning. I'm Pramod Yadav. I work at Palo Alto Networks, where I lead Cortex, a cybersecurity platform. Working on a security platform made me curious about a question that checking one request at a time can miss: can defenders see an attack in the pattern across requests? This CMPE 253 Track A project is my answer for one case. It is a governance audit of a machine learning web application firewall, Cloudflare's, together with a defense that watches for patterns across requests. It is independent coursework. Everything you will see was run offline, on public data and local models, and it uses no Palo Alto Networks data or product.
+Good morning, everyone. I'm Pramod Yadav. In my day job, I lead Cortex, a cybersecurity platform at Palo Alto Networks. That work got me asking a question. Can defenders spot an attack by looking at the pattern across requests, instead of judging each request on its own? This project is my answer for one case. I looked at a machine learning firewall, the kind Cloudflare uses, and I tested it offline. One note first. This is my own coursework, with public data and models I trained myself. It uses no Palo Alto Networks data or products.
 
 **ELI5**
 
@@ -78,11 +78,11 @@ Besides the experiments, the project maps threats to MITRE ATLAS, scores risks, 
 
 ---
 
-## Slide 2: Agenda (0:20)
+## Slide 2: Agenda (0:15)
 
 **Say**
 
-The talk has two parts. First I will cover how the edge inspection pipeline works, what is in scope, and how I built the experiments. Then I will show the results, the risk map, and the controls I recommend. The live demo comes at the end.
+Here's the plan. First, the problem and how I set up the experiments. Then the results, the risks, and my recommendations. I'll finish with a short live demo.
 
 **ELI5**
 
@@ -105,11 +105,11 @@ Measured: the clean baselines, Probe 1, Probe 2 and the sensitivity sweep. Propo
 
 ---
 
-## Slide 3: Problem and background (1:15)
+## Slide 3: Problem and background (1:05)
 
 **Say**
 
-Here is the problem. A web application firewall sits in front of a website and decides which requests get through. One attack it must stop is SQL injection, where an attacker types database commands into a form so the site's database runs them. Older firewalls match fixed rules, and those miss small changes in how the attack is written. Machine learning firewalls like Cloudflare's score each request from 1 to 99 instead, and a score above 50 is allowed. That fixes one weakness and creates another. An attacker can pad the injection with harmless comment text until the score passes 50, and the database still runs the attack. WAF-A-MoLE in 2020 and AdvSQLi in 2024 show this works. So I ask two things. How badly does padding weaken this kind of model? And since finding the right padding takes many tries, can a defender see the tries before one succeeds? I cannot just look the answers up, because Cloudflare's documents leave three questions open, shown on the right: how the model splits text, whether it links probing across IP addresses, and whether the edge reads text the way the database does.
+Let me start with the problem. A web firewall sits in front of a website and decides which requests get in. One attack it has to stop is SQL injection. That's when someone types database commands into a form, and the site's database runs them. Older firewalls use fixed rules, and attackers dodge those by rewriting the attack. So newer firewalls, like Cloudflare's, use machine learning. They give each request a score from 1 to 99, and anything above 50 gets through. That creates a new weakness. An attacker can pad the attack with harmless comment text. The score creeps past 50, and the database still runs the attack. Earlier research showed it works. So I asked two questions. How badly does padding fool this kind of model? And since finding the right padding takes many tries, can a defender spot the tries before one works? I can't just look up the answers. Cloudflare's documents leave three things unclear, listed on the right.
 
 **ELI5**
 
@@ -148,11 +148,11 @@ Yes. Other attack classes, such as cross-site scripting, are out of scope and un
 
 ---
 
-## Slide 4: System architecture (0:45)
+## Slide 4: System architecture (0:50)
 
 **Say**
 
-This is the pipeline I audit. A request enters, is normalized, is cut into character pieces of two to five characters, and is scored by the model. The gateway then acts on the score. Under 20 is blocked, 20 to 50 gets a managed challenge, and over 50 is allowed. The bottom row is what I propose to add. Layers 5A to 5C keep a rolling 60 second window, compare requests by Jaccard similarity, and group them by page and TLS fingerprint across IP addresses. Layer 5D sends scores in the uncertain 20 to 50 band to a SQL parser check. I built and measured 5A to 5C. Layer 5D is a proposal.
+Now, where does all of this sit? This diagram is the firewall pipeline I looked at. A request comes in. It gets cleaned up, then chopped into short runs of characters. The model scores it. Then a gate acts on the score. Below 20, it's blocked. From 20 to 50, the visitor gets a challenge. Above 50, it's allowed. The bottom row is what I added. Three layers keep a rolling 60 second window of requests and compare them to each other. They also link requests across different IP addresses. A fourth layer sends the uncertain scores, from 20 to 50, to a second check that reads the SQL itself. I built and measured the first three layers. The fourth one is only a proposal.
 
 **ELI5**
 
@@ -183,7 +183,7 @@ Next to the decision gateway, reading the same request stream. I did not measure
 
 **Say**
 
-Scope first. Everything is offline. I used Cloudflare's public documents, the CSIC 2010 dataset, local models that use the same character-pattern idea, mutations in the style of WAF-A-MoLE, and replayed request logs. I never touched a live Cloudflare endpoint, its production weights, or customer rules. There are two research questions. RQ1 asks how much SQL injection mutations that stay valid weaken blocking below 20 and allowing above 50. RQ2 asks whether a 60 second Jaccard check, combined with grouping by URI and JA4, can catch the probing before a bypass while flagging fewer than 0.1 percent of normal traffic. Both questions come with numbers attached, so both could have failed.
+So what did I set out to do? First, the ground rules. Everything is offline. I used Cloudflare's public documents, a public dataset called CSIC 2010, and models I trained myself. I never sent a single request to Cloudflare. Then, two research questions. Question one. When an attacker rewrites a SQL attack so it still works, how often does it slip out of the block zone, which is a score under 20? And how often does it get all the way into the allow zone, over 50? Question two. Can a watcher that compares recent requests catch the probing before the attack gets through, while flagging fewer than one in a thousand normal requests? Both have numbers attached, so both could have failed.
 
 **ELI5**
 
@@ -214,7 +214,7 @@ Probing a live production firewall without authorization is not acceptable, and 
 
 **Say**
 
-CSIC 2010 starts with 97,065 requests. I removed 4,014 rows from four static pages that appear under both labels, because the difference sits in headers and cookies that my models do not read. I then removed 58,466 exact duplicates. Together that is 62,480 records. What is left is 34,585 unique requests, split 70, 15 and 15 with seed 42, which gives 24,209 for training and 5,188 each for validation and test, with zero overlap between the splits. I also wrote 50 SQL injection seeds in six categories, and all 50 start blocked on all three models.
+Before I ran any attacks, I had to clean the data. The dataset starts with about 97,000 requests. First, I removed about 4,000 that were confusing. They come from four pages that show up as both normal and attack, because the difference is hidden in headers my models can't see. Then I removed about 58,500 exact duplicates. That's roughly 62,500 records gone. What's left is 34,585 unique requests. I split them 70, 15, and 15 percent, with a fixed random seed of 42, and I checked that nothing overlaps between the splits. I also wrote 50 SQL injection examples. All 50 start out blocked by all three models.
 
 **ELI5**
 
@@ -241,11 +241,11 @@ They were curated for this project across six attack categories and checked with
 
 ---
 
-## Slide 7: Surrogates and probe design (0:45)
+## Slide 7: Surrogates and probe design (0:50)
 
 **Say**
 
-The method has three stages. In stage one, a character n-gram TF-IDF vectorizer feeds three models: logistic regression, a 200-tree random forest, and gradient boosted trees. I map each model's probability onto the 1 to 99 Attack Score. In stage two, Probe 1 runs six SQL mutation operators for up to 20 rounds with 4 candidates per round, across 50 seeds and 5 random runs. That is 750 campaigns, and every query passed the SQL parser's validity check. In stage three, Probe 2 keeps a rolling 60 second window of up to 20 requests and fires when at least 5 pairs have Jaccard similarity of 0.85 or higher, tracked by IP and by URI plus JA4.
+Now, how did the experiments work? There are three steps. Step one. I built three practice firewalls. They're logistic regression, a random forest, and gradient boosted trees. Each gives a score from 1 to 99. Step two is the attack. A script rewrites each SQL injection for up to 20 rounds. Each round it tries four versions and keeps the one with the best score. I ran 750 of these campaigns, and every rewritten query still counted as valid SQL. Step three is the defender. It keeps the last 60 seconds of requests, up to 20. It sounds the alarm when at least five pairs of requests overlap by 85 percent or more. It tracks by IP address, and by page plus a TLS fingerprint called JA4.
 
 **ELI5**
 
@@ -276,7 +276,7 @@ Yes. In a run I did with 2 candidates per round, logistic regression's block byp
 
 **Say**
 
-I used MITRE ATLAS, a catalog of attack techniques against AI systems, so each threat has a standard name. Path 1 is syntax-preserving SQL injection evasion, which threatens database and model decision integrity. Its signals are high Jaccard similarity and disagreement between the SQL parser and the ML score. Path 2 is boundary extraction, where an attacker probes from rotating IP addresses to learn where the model draws its line, and its signal is near-duplicate probes sharing a URI and a JA4 fingerprint. Path 3 is parsing asymmetry and denial of service. I test paths 1 and 2 here. Path 3 is mapped from documentation only.
+Next, a quick map of the threats. I used MITRE ATLAS, a public catalog of ways attackers target AI systems. It gives each threat a standard name. I found three attack paths. Path one is the one we've been talking about. Rewrite a SQL attack to get a better score. It threatens the database and the model's decisions. Path two is probing from many IP addresses to learn where the model draws its line. Path three is sending oddly packed requests to slow the firewall down. I tested paths one and two. Path three comes from documentation only. I didn't test it.
 
 **ELI5**
 
@@ -307,11 +307,11 @@ Because an attacker who wants to learn where the model draws its line needs many
 
 ---
 
-## Slide 9: Clean baselines (0:45)
+## Slide 9: Clean baselines (0:40)
 
 **Say**
 
-Before attacking anything, I checked that the models work on a clean test set of 5,188 requests. All three land between 0.980 and 0.992 AUPRC, and all three block every one of the 50 unperturbed seeds. Logistic regression has the best AUPRC, 0.9920, and the best recall, 0.9227, at a false positive rate of 0.0122. Gradient boosted trees have the highest precision, 0.9936, and the lowest false positive rate, 0.0046, but recall is lower at 0.8466. Keep that recall figure in mind, because it matters on the next slide.
+Before attacking anything, I needed to know the models work on normal traffic. So I tested them on 5,188 requests they'd never seen. All three do very well. They score between 0.98 and 0.99 on a measure where 1.0 is perfect. All three also block every one of my 50 unmodified attacks. Logistic regression is the best overall. It catches about 92 percent of attacks, and wrongly flags about 1 percent of normal requests. Gradient boosted trees flag fewer normal requests, about half a percent, but they catch fewer attacks, about 85 percent. Remember that tradeoff. It matters next.
 
 **ELI5**
 
@@ -338,11 +338,11 @@ Accuracy on clean data and resistance to padding are different properties. Logis
 
 ---
 
-## Slide 10: Probe 1 mutation results (1:00)
+## Slide 10: Probe 1 mutation results (0:45)
 
 **Say**
 
-Now the attack. Syntax-preserving mutations get past the block tier on 64.0 percent of logistic regression campaigns, plus or minus 3.7, and 20.0 percent, plus or minus 5.3, reach a full allow. Random forest loses 79.6 percent of its blocks, but never reaches allow. Gradient boosted trees lose only 2.0 percent. That answers RQ1 with a tradeoff. The model with the best clean scores was the easiest to push past 50, and the model that resisted best gave up some recall. All 50 allow-level bypasses come from logistic regression. These are results against my local models. They are not a Cloudflare bypass rate.
+Now the attack results. This answers my first question. Against logistic regression, about 64 percent of campaigns got out of the block zone. And one in five, 20 percent, got all the way to allow. Random forest lost an even bigger share of its blocks, almost 80 percent. But it never reached allow. Gradient boosted trees held up best. Only 2 percent got out of the block zone. Here's the tradeoff. The model that did best on normal traffic was the easiest to fool. The model that resisted best caught fewer real attacks. Two cautions. All 50 full bypasses came from logistic regression. And these are results for my practice models, not a Cloudflare bypass rate.
 
 **ELI5**
 
@@ -377,7 +377,7 @@ Possibly. I used six mutation operators in the style of WAF-A-MoLE, not SQLMap o
 
 **Say**
 
-My proposal predicted small edits, a normalized edit distance near 0.18. The data disagreed. Allow-level evasions average 0.854, with a standard deviation of 0.083 across 50 cases, so the attacker has to bury the payload in padding. The search also takes time. It needs a median of 56.5 queries, with an interquartile range of 42.8 to 69.8, over a median of 14.5 rounds. Fifty-six near-identical requests from one source is loud, and that is exactly what Probe 2 listens for. Both numbers describe logistic regression only, because only that model reached allow.
+So how hard was it to fool the model? I expected small changes to be enough. I predicted the attacker would change about 18 percent of the text. I was wrong. On average, about 85 percent of the final text was different from the original. The attacker had to bury the attack in padding. It also took time. It took a median of about 56 queries to find a version that got through. That's around 14 rounds. And remember, those were 56 near-identical requests. That's loud, and a defender can see it. The next slide uses exactly that. These numbers are for logistic regression, because it was the only model that reached allow.
 
 **ELI5**
 
@@ -404,11 +404,11 @@ I cannot say. My simulated attacker faces no rate limit and sees the numeric sco
 
 ---
 
-## Slide 12: Probe 2 stateful telemetry (1:15)
+## Slide 12: Probe 2 stateful telemetry (1:05)
 
 **Say**
 
-The detector fires at a median of query 11. The attacker's bypass comes at query 56.5, so the warning arrives 47.0 queries early, and it catches all 50 allow-level evaders before they get through. If the attacker changes IP address on every request, a per-IP watcher sees nothing, 0 percent, because each address sends one request. Grouping by URI and JA4 brings detection back to 100 percent. At slow pacing, 8 to 12 seconds between queries, the lead is still 45.5. Against the earlier bar of leaving the block tier at score 20, 97.25 percent of 364 campaigns are caught first. On normal traffic it raised no alarms across 500 simulated sessions with 7,522 requests, and none across 200 bursts to a single URI. Two caveats. All 50 of those evaders are logistic regression, and the benign sessions are simulated from CSIC rather than real users.
+So, can a defender see this coming? The detector remembers the last minute of requests and compares them in pairs. When five or more pairs are very similar, it sounds an alarm. Against the attacks that got through, it sounded the alarm around query 11. The attack only got through around query 56. So the defender got about 47 queries of warning, and it caught all 50 of them first. What if the attacker switches IP address on every request? A detector that watches each address alone catches nothing. But group requests by page and TLS fingerprint, and detection goes back to 100 percent. Even if the attacker slows to one request every 8 to 12 seconds, the warning is still about 45 queries early. On 500 simulated normal sessions, it raised no false alarms. Two caveats. All 50 of those attacks came from one model, logistic regression. And the normal traffic was simulated, not from real users.
 
 **ELI5**
 
@@ -443,11 +443,11 @@ The benign sessions are simulated from CSIC requests, 10 to 20 requests each wit
 
 ---
 
-## Slide 13: Sensitivity sweep and adaptive limit (1:10)
+## Slide 13: Sensitivity sweep and adaptive limit (1:00)
 
 **Say**
 
-I tried 35 settings, five window lengths from 15 to 300 seconds and seven thresholds from 0.60 to 0.95. My chosen setting, 60 seconds and 0.85, catches 100 percent with 0.00 percent false alarms, and it sits inside a wide flat area. Loosening the threshold to 0.60 makes ordinary shoppers trigger the alarm, in 18.2 percent of sessions at 60 seconds and 25.6 percent at 120 seconds or longer. Tightening to 15 seconds and 0.95 drops catch to 74.0 percent. Here is the limit. An attacker who knows the rule adds 6 random parameters to every request and paces at 5 seconds or slower. Jaccard then catches only 26 to 30 percent. At 2.5 second pacing, a volume cap of 20 requests still catches everything. I chose the setting using the same benign data I report on, so treat the 0.00 percent as optimistic.
+Now let me show you where this breaks. The detector has two dials. One is how long it remembers. The other is how similar two requests must be to count as copies. I tried 35 combinations. My setting, 60 seconds and 85 percent, caught everything with no false alarms. So did many settings around it. If I loosen the similarity dial a lot, normal shoppers start setting off the alarm, up to about a quarter of sessions. If I tighten it too much, I miss attackers. Now the limit. Suppose the attacker knows how my detector works. They add six random junk parameters to every request and wait five seconds or more between tries. The requests no longer look alike, and my detector catches only 26 to 30 percent. One more caveat. I picked these settings using the same normal traffic I report on. So treat the zero false alarms as optimistic.
 
 **ELI5**
 
@@ -478,11 +478,11 @@ At that pacing the 20-request volume cap fires before the bypass, so the detecto
 
 ---
 
-## Slide 14: Risk map (0:35)
+## Slide 14: Risk map (0:45)
 
 **Say**
 
-The risk map scores six risks as likelihood times impact on 1 to 5 scales. R1, SQL injection evasion, falls from 20, Critical, to 8, Medium, using CI red-teaming OC-1 plus the proposed TC-1 and TC-3. R2, boundary extraction, and R3, parsing, both fall from 12, High, to 4, Low. The scores after controls are my judgment on anchored scales. I did not measure them. The only measured control is the stateful detector, and it supports the R2 score. The R1 reduction rests on controls that are proposed.
+Now let's step back and look at the risks. I scored six of them. Each score is likelihood times impact, with each on a scale of 1 to 5. The biggest is the SQL attack getting past the model. It starts at 20, which is critical. With the controls I recommend, it drops to 8, which is medium. Two others start at 12, which is high, and drop to 4, which is low. A warning about these numbers. The scores after controls are my judgment. I didn't measure them. And only one control, the detector, is something I actually tested. The drop from 20 to 8 depends on controls I'm only proposing.
 
 **ELI5**
 
@@ -509,11 +509,11 @@ R2, boundary extraction, because the stateful detector is the control I measured
 
 ---
 
-## Slide 15: Control stack (0:35)
+## Slide 15: Control stack (0:45)
 
 **Say**
 
-There are six controls. TC-2, the 60 second Jaccard and JA4 telemetry, is the one I measured. TC-1 is strict RFC normalization with an allowlist and fail-closed caps, and TC-3 is a SQL parser fallback on the 20 to 50 band. Both are proposals. OC-1 is a CI mutation red-team gate, OC-2 is a four hour false-positive response target, and OC-3 is weekly drift audits with canary rollbacks. Each control maps to lines in NIST AI RMF 1.0 and PCI-DSS v4.0, so an auditor can see which control answers which requirement.
+So what would I actually recommend? Six controls. Three are technical. TC-2 is the detector I just showed you, and it's the only one I measured. TC-1 cleans up every request the way the database will read it, before scoring. TC-3 sends the uncertain scores to a second check that reads the SQL. Those last two are proposals. Three controls are for people. OC-1 is red-teaming the model automatically before each release. OC-2 is fixing false alarms within four hours. OC-3 is a weekly check that the model hasn't gone stale. The table ties each control to lines in NIST and PCI-DSS, so an auditor can see what covers what.
 
 **ELI5**
 
@@ -544,7 +544,7 @@ Each row names the NIST AI RMF 1.0 functions and PCI-DSS v4.0 requirements it su
 
 **Say**
 
-There are four limits. My models are local TF-IDF copies, so they do not reproduce Cloudflare's weights or give its bypass rate. CSIC 2010 is older URL-encoded shop traffic, not JSON or GraphQL. Dropping 4,014 rows keeps leakage out, but it puts header-only attacks out of scope. Slow, nonce-stuffed probing cuts Jaccard catch to 26 to 30 percent, and TLS randomization could split the JA4 groups. The conclusion is that neither the ML score nor Jaccard telemetry is enough alone. The slide says the proposed TC-1 and TC-3 close the adaptive gaps. I would say they are the proposed answer, because I measured the detector and not those two.
+I want to be upfront about the limits of this work. First, my models are copies. They show how this kind of model behaves. They don't give Cloudflare's real numbers. Second, my dataset is old. It's shop-style web traffic, not modern formats like JSON or GraphQL. Third, I removed about 4,000 confusing rows, so attacks hidden only in headers aren't covered. Fourth, a patient attacker who adds junk and slows down gets past my detector. So the main conclusion is that neither the model score nor the detector is enough alone. The slide says the two proposed controls close the remaining gaps. I'd put it more carefully. They're my proposed answer. I measured the detector, not those two.
 
 **ELI5**
 
@@ -575,11 +575,11 @@ No. I measured the detector and its limit. TC-1 and TC-3 are the proposed answer
 
 ---
 
-## Slide 17: Live demo (1:40)
+## Slide 17: Live demo (2:05)
 
 **Say**
 
-I will run two short replays. In the first, one IP address mutates a union select injection. The attack score stays low for a long time, then climbs, and at query 34 it reaches 50.9, which the firewall would allow. The Jaccard detector alerted at query 10, while the score was still 1.5, so that is 24 queries of warning. In the second run, every query comes from a new IP address. The per-IP view is blind, but grouping by URI and JA4 still alerts at query 10. This is one campaign. Across all 50, the median lead is 47 queries.
+Now let me show you this in action. I'll run two short replays. In the first, one IP address keeps rewriting an attack. Watch two things. The firewall's score, and the detector's status. The score stays low for a long time. Then it climbs. At query 34, it passes 50, and the firewall would let the attack in. But look at the detector. It raised its alarm at query 10, while the score was still way down. That's 24 queries of warning. In the second run, every request comes from a different IP address. The per-address view is blind. But grouping by page and TLS fingerprint still raises the alarm at query 10. This is one example. Across all 50 attacks, the typical warning was 47 queries.
 
 Run from the `project/` directory:
 
@@ -621,7 +621,7 @@ The rotating run replays the same queries with a new IP each time, so the conten
 
 **Say**
 
-To close, I recommend pairing the ML attack score with a 60 second URI and JA4 Jaccard watcher and a SQL parser fallback. I measured the first two layers and propose the third. The audit is reproducible, with seed 42, five mutation runs, SHA-256 hashes, and 14 passing unit tests. Thank you. I am happy to take questions.
+Let me wrap up. My recommendation is to use three layers together. The model's score. A detector that watches the pattern over the last minute. And a second check that reads the SQL. I measured the first two. The third is a proposal. Everything here is reproducible. It uses a fixed seed of 42, five attack runs, file hashes, and 14 passing tests. Thank you. I'm happy to take questions.
 
 **ELI5**
 
