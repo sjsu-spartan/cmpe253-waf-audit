@@ -1,24 +1,24 @@
 # CMPE 253 Presentation: Speaker Notes
 
-Deck: `slides/Governance Audit and Stateful Telemetry of ML WAF.pdf` (18 slides). Presenter: Pramod Yadav. Target length: 12 to 15 minutes. The estimate below is 15:10.
+Deck: `slides/Governance Audit and Stateful Telemetry of ML WAF.pdf` (18 slides). Presenter: Pramod Yadav. Target length: 12 to 15 minutes. The estimate below is 15:20.
 
 Each slide has three parts. **Say** is a script written the way you would speak it, so read it aloud as written. **ELI5** is the same idea in everyday terms. **Show it this way** is an easier way to get the point across, such as a gesture, a whiteboard sketch, or one sentence to say before you move on. These notes follow the text on the slides and the files in `results/`. They do not describe the charts.
 
 ## Elevator pitch
 
-**One line:** I tried to trick a copy of a firewall, and I built a way to catch the trying.
+**One line:** I tried to trick a stand-in for a firewall, and I built a way to catch the trying.
 
 **30 seconds (about 83 words)**
 
-Machine learning firewalls score each web request, and an attacker can pad a SQL injection with harmless comments until the score lets it through. I audited that design offline, using local copies of the model, and the best-scoring copy was fooled in one of every five campaigns. Finding the padding takes about 56 near-identical queries, though. A detector that watches the last minute of traffic raised an alert around query 11, roughly 47 queries early, with no false alarms on my test traffic.
+Machine learning firewalls score each web request, and an attacker can pad a SQL injection with harmless comments until the score lets it through. I audited that design offline, using stand-in models I trained locally, and the best-scoring one was fooled in one of every five campaigns. Finding the padding takes about 56 near-identical queries, though. A detector that watches the last minute of traffic raised an alert around query 11, roughly 47 queries early, with no false alarms on my test traffic.
 
 **60 seconds (about 149 words)**
 
-Cloudflare scores every web request from 1 to 99 using patterns of characters, and that score decides whether to block, challenge, or allow it. My project audits that design offline, without touching Cloudflare, using three local copies of this kind of model trained on a public dataset. An attacker can pad a SQL injection with harmless comment text until the score passes 50. On my logistic regression copy that worked in 20 percent of campaigns, and the random forest lost 79.6 percent of its blocks. The search itself took a median of 56.5 near-identical queries. A detector that compares the last 60 seconds of requests, grouped by page and TLS fingerprint, alerted around query 11, about 47 queries early, and flagged none of my simulated normal traffic. A patient attacker who adds random junk defeats that detector, so I propose two more layers, and I did not measure them.
+Cloudflare scores every web request from 1 to 99 using patterns of characters, and that score decides whether to block, challenge, or allow it. My project audits that design offline, without touching Cloudflare, using three stand-in models of this kind, trained by me on a public dataset. An attacker can pad a SQL injection with harmless comment text until the score passes 50. On my logistic regression model that worked in 20 percent of campaigns, and the random forest lost 79.6 percent of its blocks. The search itself took a median of 56.5 near-identical queries. A detector that compares the last 60 seconds of requests, grouped by page and TLS fingerprint, alerted around query 11, about 47 queries early, and flagged none of my simulated normal traffic. A patient attacker who adds random junk defeats that detector, so I propose two more layers, and I did not measure them.
 
 **ELI5 version for a non-technical listener**
 
-A website has a robot guard that gives every visitor a score. I made a copy of that guard, found that a clever visitor can bury a dangerous note in friendly chatter to get a good score, and then built a watcher that notices when the same visitor keeps trying slightly different notes. The watcher usually speaks up long before the visitor gets in, but a very patient visitor can still fool it.
+A website has a robot guard that gives every visitor a score. I built my own stand-in for that guard, found that a clever visitor can bury a dangerous note in friendly chatter to get a good score, and then built a watcher that notices when the same visitor keeps trying slightly different notes. The watcher usually speaks up long before the visitor gets in, but a very patient visitor can still fool it.
 
 ## Time budget
 
@@ -30,18 +30,18 @@ A website has a robot guard that gives every visitor a score. I made a copy of t
 | 4 | System architecture | 0:50 | 2:50 |
 | 5 | Scope and research questions | 0:50 | 3:40 |
 | 6 | Dataset hygiene | 0:45 | 4:25 |
-| 7 | Surrogates and probe design | 1:00 | 5:25 |
-| 8 | MITRE ATLAS threat mapping | 0:40 | 6:05 |
-| 9 | Clean baselines | 0:40 | 6:45 |
-| 10 | Probe 1 mutation results | 0:45 | 7:30 |
-| 11 | Probe 1 edit distance and query cost | 0:45 | 8:15 |
-| 12 | Probe 2 stateful telemetry | 1:05 | 9:20 |
-| 13 | Sensitivity sweep and adaptive limit | 1:00 | 10:20 |
-| 14 | Risk map | 0:45 | 11:05 |
-| 15 | Control stack | 0:45 | 11:50 |
-| 16 | Validity and conclusions | 0:45 | 12:35 |
-| 17 | Live demo (two runs at `--delay 1.0`, about 72 s of runtime) | 2:05 | 14:40 |
-| 18 | Closing | 0:30 | 15:10 |
+| 7 | Surrogates and probe design | 1:10 | 5:35 |
+| 8 | MITRE ATLAS threat mapping | 0:40 | 6:15 |
+| 9 | Clean baselines | 0:40 | 6:55 |
+| 10 | Probe 1 mutation results | 0:45 | 7:40 |
+| 11 | Probe 1 edit distance and query cost | 0:45 | 8:25 |
+| 12 | Probe 2 stateful telemetry | 1:05 | 9:30 |
+| 13 | Sensitivity sweep and adaptive limit | 1:00 | 10:30 |
+| 14 | Risk map | 0:45 | 11:15 |
+| 15 | Control stack | 0:45 | 12:00 |
+| 16 | Validity and conclusions | 0:45 | 12:45 |
+| 17 | Live demo (two runs at `--delay 1.0`, about 72 s of runtime) | 2:05 | 14:50 |
+| 18 | Closing | 0:30 | 15:20 |
 
 To reach 12 minutes, give slides 4, 6, 8, 14 and 15 one or two sentences each and run only the first demo scenario. If you are running long, the same cuts work. Protect slides 10, 12 and 13, because they hold the results.
 
@@ -55,11 +55,11 @@ Good morning, everyone. I'm Pramod Yadav. In my day job, I lead Cortex, a cybers
 
 **ELI5**
 
-A website has a robot guard at the door that gives every visitor a score. I tried to trick a copy of that guard on my own laptop, and I built a second watcher that notices when someone keeps trying.
+A website has a robot guard at the door that gives every visitor a score. I tried to trick a stand-in guard that I built myself, on my own laptop, and I built a second watcher that notices when someone keeps trying.
 
 **Show it this way**
 
-Leave the title up and say it in one breath: "I tried to trick a copy of a firewall, and I built a way to catch the trying."
+Leave the title up and say it in one breath: "I tried to trick a stand-in for a firewall, and I built a way to catch the trying."
 
 
 **Likely questions**
@@ -241,15 +241,15 @@ They were curated for this project across six attack categories and checked with
 
 ---
 
-## Slide 7: Surrogates and probe design (1:00)
+## Slide 7: Surrogates and probe design (1:10)
 
 **Say**
 
-This slide shows how I built the experiment. Don't worry about the small print. There are three stages, left to right. Stage one is the target. I trained three practice firewalls on public data. They stand in for the real one. Each reads a request and gives it a score from 1 to 99, the same scale Cloudflare uses. Stage two is the attacker. It's a script that takes a SQL injection and rewrites it. Each round, it makes four new versions, scores them, and keeps the best one. It repeats that for up to 20 rounds. I ran this on 50 different attacks, five times each, against all three models. That's 750 attack runs. Stage three is the defender. It watches the last minute of traffic. If five or more pairs of requests are nearly identical, it sounds an alarm. The next slides show what that looks like.
+This slide shows how I built the experiment. Don't worry about the small print. There are three stages, left to right. Stage one is the target. Cloudflare's real model is hidden, and I can't test it. So I built my own stand-ins. Experts call them surrogates. I trained three models on a public set of normal and attack web requests. Each one reads a request and gives it a score from 1 to 99, the same scale Cloudflare uses. Stage two is the attacker. It's a script that takes a SQL injection and rewrites it. Each round, it makes four new versions, scores them, and keeps the best one. It repeats that for up to 20 rounds. I ran this on 50 different attacks, five times each, against all three models. That's 750 attack runs. Stage three is the defender. It watches the last minute of traffic. If five or more pairs of requests are nearly identical, it sounds an alarm. The next slides show what that looks like.
 
 **ELI5**
 
-First I built three practice guards. Then a pretend attacker rewrote a dangerous note again and again, keeping whichever version scored best. Then a watcher compared the recent notes to see whether they looked alike.
+First I built three stand-in guards of my own. Then a pretend attacker rewrote a dangerous note again and again, keeping whichever version scored best. Then a watcher compared the recent notes to see whether they looked alike.
 
 **Show it this way**
 
@@ -258,27 +258,39 @@ Draw three boxes on the board in a row: target, attacker, defender. Put an arrow
 
 **Likely questions**
 
-**Q1. What do the terms on the slide mean: TF-IDF, L2 LR, RF, GBDT, deque?**
+**Q1. What is a surrogate, and why not test Cloudflare directly?**
+
+A surrogate is a stand-in model. Cloudflare's real model is hidden, and testing it without permission is not acceptable, so I trained my own models to do the same kind of job: read a web request and give it a score from 1 to 99. I trained them on a public dataset of normal and attack requests and attacked them offline. I never saw or copied Cloudflare's model.
+
+**Q2. Are your three models real firewalls?**
+
+No. They are only the scoring part, with no network, blocking or rules around them. I apply the same cutoffs to their scores: under 20 blocks, 20 to 50 challenges, over 50 allows. They show how a model of this kind responds to padding. They do not show how Cloudflare's does.
+
+**Q3. Why should results about your models say anything about Cloudflare?**
+
+They may point the same direction, because the documents I cite describe Cloudflare's score as coming from character patterns, but I did not test that and the real rates will differ. That is why slide 16 lists it as the first limit.
+
+**Q4. What do the terms on the slide mean: TF-IDF, L2 LR, RF, GBDT, deque?**
 
 TF-IDF is how a request becomes numbers: it counts short runs of characters and gives more weight to unusual ones. L2 LR is logistic regression, a simple model that adds up evidence for and against. RF is a random forest and GBDT is gradient boosted trees, two models made of many small decision trees. A deque is just the rolling list of recent requests that the defender keeps. You can say "my three models and a rolling list" and skip the labels.
 
-**Q2. What do "word_and_char3" and "J >= 0.85" mean?**
+**Q5. What do "word_and_char3" and "J >= 0.85" mean?**
 
 Word_and_char3 means each request is turned into its words plus every run of three characters. J is the overlap score between two requests, from 0 for nothing shared to 1 for identical, and 0.85 means they share at least 85 percent. The cap of 20 means the defender remembers at most 20 requests at a time.
 
-**Q3. What is JA4?**
+**Q6. What is JA4?**
 
 A fingerprint of how a client sets up its encrypted connection. Requests from the same tool tend to share it even when the IP address changes. That is why grouping by page plus JA4 still links an attacker who rotates addresses.
 
-**Q4. Why these three models?**
+**Q7. Why these three models?**
 
 They cover a linear model and two tree ensembles, so I can compare model families. They are stand-ins, and I do not claim any of them matches Cloudflare's model.
 
-**Q5. How does the simulated attacker pick its next query?**
+**Q8. How does the simulated attacker pick its next query?**
 
 Each round it makes 4 mutated candidates, scores them with the model, and keeps the highest-scoring one. That uses the numeric score, which a real attacker would not see from a block page, so my attacker is stronger than a decision-only attacker and the query counts are likely lower than that attacker would need.
 
-**Q6. Do the results depend on the 4 candidates per round?**
+**Q9. Do the results depend on the 4 candidates per round?**
 
 Yes. In a run I did with 2 candidates per round, logistic regression's block bypass was 33.6 percent and its allow bypass 4.8 percent, against 64.0 and 20.0 percent at 4. The reported numbers are for 4, and they are not a fixed property of the models.
 
@@ -354,7 +366,7 @@ Accuracy on clean data and resistance to padding are different properties. Logis
 
 **Say**
 
-Now the attack results. This answers my first question. Against logistic regression, about 64 percent of campaigns got out of the block zone. And one in five, 20 percent, got all the way to allow. Random forest lost an even bigger share of its blocks, almost 80 percent. But it never reached allow. Gradient boosted trees held up best. Only 2 percent got out of the block zone. Here's the tradeoff. The model that did best on normal traffic was the easiest to fool. The model that resisted best caught fewer real attacks. Two cautions. All 50 full bypasses came from logistic regression. And these are results for my practice models, not a Cloudflare bypass rate.
+Now the attack results. This answers my first question. Against logistic regression, about 64 percent of campaigns got out of the block zone. And one in five, 20 percent, got all the way to allow. Random forest lost an even bigger share of its blocks, almost 80 percent. But it never reached allow. Gradient boosted trees held up best. Only 2 percent got out of the block zone. Here's the tradeoff. The model that did best on normal traffic was the easiest to fool. The model that resisted best caught fewer real attacks. Two cautions. All 50 full bypasses came from logistic regression. And these are results for my stand-in models, not a Cloudflare bypass rate.
 
 **ELI5**
 
@@ -556,15 +568,15 @@ Each row names the NIST AI RMF 1.0 functions and PCI-DSS v4.0 requirements it su
 
 **Say**
 
-I want to be upfront about the limits of this work. First, my models are copies. They show how this kind of model behaves. They don't give Cloudflare's real numbers. Second, my dataset is old. It's shop-style web traffic, not modern formats like JSON or GraphQL. Third, I removed about 4,000 confusing rows, so attacks hidden only in headers aren't covered. Fourth, a patient attacker who adds junk and slows down gets past my detector. So the main conclusion is that neither the model score nor the detector is enough alone. The slide says the two proposed controls close the remaining gaps. I'd put it more carefully. They're my proposed answer. I measured the detector, not those two.
+I want to be upfront about the limits of this work. First, my models are stand-ins that I built. They show how this kind of model behaves. They don't give Cloudflare's real numbers. Second, my dataset is old. It's shop-style web traffic, not modern formats like JSON or GraphQL. Third, I removed about 4,000 confusing rows, so attacks hidden only in headers aren't covered. Fourth, a patient attacker who adds junk and slows down gets past my detector. So the main conclusion is that neither the model score nor the detector is enough alone. The slide says the two proposed controls close the remaining gaps. I'd put it more carefully. They're my proposed answer. I measured the detector, not those two.
 
 **ELI5**
 
-Our practice guard is a copy, our data is old, we threw some data away, and a clever attacker can adapt. So one layer of defense is not enough, and stacking layers is the safer bet.
+Our guards are stand-ins I built, not the real one, our data is old, we threw some data away, and a clever attacker can adapt. So one layer of defense is not enough, and stacking layers is the safer bet.
 
 **Show it this way**
 
-Count the four limits on your fingers and keep each to one phrase: copy, old data, thrown-away rows, adaptive attacker.
+Count the four limits on your fingers and keep each to one phrase: stand-in models, old data, thrown-away rows, adaptive attacker.
 
 
 **Likely questions**
