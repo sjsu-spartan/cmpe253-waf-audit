@@ -1,6 +1,6 @@
 # CMPE 253 Presentation: Speaker Notes
 
-Deck: `slides/Governance Audit and Stateful Telemetry of ML WAF.pdf` (18 slides). Presenter: Pramod Yadav. Target length: 12 to 15 minutes. The estimate below is 15:20.
+Deck: `slides/Governance Audit and Stateful Telemetry of ML WAF.pdf` (18 slides). Presenter: Pramod Yadav. Target length: 12 to 15 minutes. The estimate below is 15:30.
 
 Each slide has three parts. **Say** is a script written the way you would speak it, so read it aloud as written. **ELI5** is the same idea in everyday terms. **Show it this way** is an easier way to get the point across, such as a gesture, a whiteboard sketch, or one sentence to say before you move on. These notes follow the text on the slides and the files in `results/`. They do not describe the charts.
 
@@ -33,15 +33,15 @@ A website has a robot guard that gives every visitor a score. I built my own sta
 | 7 | Surrogates and probe design | 1:10 | 5:35 |
 | 8 | MITRE ATLAS threat mapping | 0:40 | 6:15 |
 | 9 | Clean baselines | 0:40 | 6:55 |
-| 10 | Probe 1 mutation results | 0:45 | 7:40 |
-| 11 | Probe 1 edit distance and query cost | 0:45 | 8:25 |
-| 12 | Probe 2 stateful telemetry | 1:05 | 9:30 |
-| 13 | Sensitivity sweep and adaptive limit | 1:00 | 10:30 |
-| 14 | Risk map | 0:45 | 11:15 |
-| 15 | Control stack | 0:45 | 12:00 |
-| 16 | Validity and conclusions | 0:45 | 12:45 |
-| 17 | Live demo (two runs at `--delay 1.0`, about 72 s of runtime) | 2:05 | 14:50 |
-| 18 | Closing | 0:30 | 15:20 |
+| 10 | Probe 1 mutation results | 0:50 | 7:45 |
+| 11 | Probe 1 edit distance and query cost | 0:45 | 8:30 |
+| 12 | Probe 2 stateful telemetry | 1:05 | 9:35 |
+| 13 | Sensitivity sweep and adaptive limit | 1:00 | 10:35 |
+| 14 | Risk map | 0:45 | 11:20 |
+| 15 | Control stack | 0:45 | 12:05 |
+| 16 | Validity and conclusions | 0:50 | 12:55 |
+| 17 | Live demo (two runs at `--delay 1.0`, about 72 s of runtime) | 2:05 | 15:00 |
+| 18 | Closing | 0:30 | 15:30 |
 
 To reach 12 minutes, give slides 4, 6, 8, 14 and 15 one or two sentences each and run only the first demo scenario. If you are running long, the same cuts work. Protect slides 10, 12 and 13, because they hold the results.
 
@@ -335,63 +335,71 @@ Because an attacker who wants to learn where the model draws its line needs many
 
 **Say**
 
-Before attacking anything, I needed to know the models work on normal traffic. So I tested them on 5,188 requests they'd never seen. All three do very well. They score between 0.98 and 0.99 on a measure where 1.0 is perfect. All three also block every one of my 50 unmodified attacks. Logistic regression is the best overall. It catches about 92 percent of attacks, and wrongly flags about 1 percent of normal requests. Gradient boosted trees flag fewer normal requests, about half a percent, but they catch fewer attacks, about 85 percent. Remember that tradeoff. It matters next.
+Before I attack anything, a sanity check. Do my stand-in models work on normal traffic? I tested them on 5,188 requests they had never seen. They do. Out of every 100 real attacks, they catch between 84 and 92. And they wrongly flag only about 1 in 100 normal requests. The slide calls this 0.98 to 0.99 out of 1.0. Just read that as very good. I also tried my 50 attack examples, unchanged. All three models blocked all 50. So every attack starts out blocked. Now let's see how far padding gets it.
 
 **ELI5**
 
-This is a quiz before the attack. All three guards pass it. One catches the most bad requests, and another wrongly flags the fewest good ones.
+Before testing whether a guard can be tricked, check that it does its normal job. Out of 100 bad visitors, it stops about 90. And it bothers only about 1 in 100 good visitors.
 
 **Show it this way**
 
-Skip the charts. Say only two numbers for each of the first two models, recall and false positive rate, and tell the room you will come back to them.
+Skip the charts. Put two plain numbers on the board: "out of 100 attacks, about 90 get caught" and "out of 100 normal requests, about 1 gets wrongly flagged". Say the first model catches the most attacks, the third bothers the fewest normal requests, and you will come back to that.
 
 
 **Likely questions**
 
-**Q1. Why report AUPRC and not accuracy?**
+**Q1. What do recall, false positive rate, and AUPRC mean?**
+
+Recall is the share of real attacks caught. False positive rate is the share of normal requests wrongly flagged. AUPRC is one score out of 1.0 that summarizes catching attacks without flagging normal traffic, across every cutoff, and higher is better. Exact test numbers, in the order recall, false positive rate, AUPRC: logistic regression 0.9227, 0.0122, 0.9920. Random forest 0.8378, 0.0136, 0.9847. Gradient boosted trees 0.8466, 0.0046, 0.9802.
+
+**Q2. Why report AUPRC and not accuracy?**
 
 About 46 percent of test requests are attacks, and AUPRC summarizes the precision and recall tradeoff across thresholds. I also give recall and false positive rate, which are what the firewall tiers act on.
 
-**Q2. Are 0.98 to 0.99 scores suspiciously high?**
+**Q3. Are 0.98 to 0.99 scores suspiciously high?**
 
 They are high. I removed duplicates and conflicts and kept the splits disjoint, so this is not leakage. I expect it reflects how regular CSIC 2010 traffic is, and it will not carry over to modern traffic.
 
-**Q3. Why does the best clean model lose the most under attack?**
+**Q4. Why does the best clean model lose the most under attack?**
 
 Accuracy on clean data and resistance to padding are different properties. Logistic regression's additive scoring separates clean traffic well, and it is also the easiest to outvote with padding.
 
 ---
 
-## Slide 10: Probe 1 mutation results (0:45)
+## Slide 10: Probe 1 mutation results (0:50)
 
 **Say**
 
-Now the attack results. This answers my first question. Against logistic regression, about 64 percent of campaigns got out of the block zone. And one in five, 20 percent, got all the way to allow. Random forest lost an even bigger share of its blocks, almost 80 percent. But it never reached allow. Gradient boosted trees held up best. Only 2 percent got out of the block zone. Here's the tradeoff. The model that did best on normal traffic was the easiest to fool. The model that resisted best caught fewer real attacks. Two cautions. All 50 full bypasses came from logistic regression. And these are results for my stand-in models, not a Cloudflare bypass rate.
+Now the attack results. First, the zones again. Under 20 is blocked. Over 50 is let in. In between, the visitor gets a challenge. Against logistic regression, 64 out of every 100 attack runs escaped the blocked zone. One in five went all the way to let in. Against the random forest, about 80 escaped blocking, but none were let in. They stopped at the challenge. Against gradient boosted trees, only 2 in 100 escaped. So padding works on two of the three models. The one that did best on normal traffic was the easiest to fool. The one that held up best caught a bit fewer real attacks. Two cautions. Every full bypass came from logistic regression. And these are my stand-in models, not Cloudflare.
 
 **ELI5**
 
-Logistic regression works like a points tally. Suspicious chunks of text add points against the visitor and harmless words add points in favor, so enough harmless words win. Boosted trees ask a series of yes or no questions instead, so friendly chatter does not outvote the danger as easily.
+Picture an attacker trying to sneak a dangerous note past three different guards. Two of the guards can be fooled by wrapping the note in friendly chatter. The third mostly can't. The guard that was best at everyday checks was the easiest one to fool.
 
 **Show it this way**
 
-Use a jar of coins. Each suspicious chunk drops in a red coin, each harmless word drops in a green coin, and the tally model counts the coins. Say that the tree explanation is my reading and I did not test it.
+Draw one long bar with three colored zones: red from 0 to 20 for blocked, yellow from 20 to 50 for challenge, green from 50 to 100 for let in. Put a dot at the far left for the attacker's start. Then say where the attacks ended up for each model: the highest scores reached the green for logistic regression, never went past yellow for the random forest, and for gradient boosted trees only 2 in 100 even reached yellow.
 
 
 **Likely questions**
 
-**Q1. Why did only logistic regression reach allow?**
+**Q1. What exactly counts as escaping the blocked zone, or as let in?**
+
+A campaign counts as escaping the blocked zone when any of its rewritten attacks scores 20 or higher. It counts as let in when any scores above 50. Each model had 250 campaigns, which is 50 attacks run 5 times. The highest scores reached were 63.3 for logistic regression, 29.5 for random forest and 36.4 for gradient boosted trees.
+
+**Q2. Why did only logistic regression reach allow?**
 
 Its score adds up evidence linearly, so enough harmless padding can push it past 50. Random forest scores topped out at 29.5 and boosted trees at 36.4 across all campaigns. I did not run an ablation, so the linear-versus-tree explanation is my reading.
 
-**Q2. Random forest never reached allow. Why does losing 79.6 percent of blocks matter?**
+**Q3. Random forest never reached allow. Why does losing 79.6 percent of blocks matter?**
 
 A request that leaves the block tier is challenged instead of blocked, and a challenge is weaker enforcement than a block. It is a real loss of protection even though the request is not allowed outright.
 
-**Q3. Is five runs enough?**
+**Q4. Is five runs enough?**
 
 It gives a spread, 3.7 points for logistic regression block bypass and 5.3 for allow, but it is not a formal test. The 750 campaigns come from only 50 seeds.
 
-**Q4. Would a real attacker do better?**
+**Q5. Would a real attacker do better?**
 
 Possibly. I used six mutation operators in the style of WAF-A-MoLE, not SQLMap or an adaptive learner, so these numbers are for that attacker.
 
@@ -564,7 +572,7 @@ Each row names the NIST AI RMF 1.0 functions and PCI-DSS v4.0 requirements it su
 
 ---
 
-## Slide 16: Validity and conclusions (0:45)
+## Slide 16: Validity and conclusions (0:50)
 
 **Say**
 
