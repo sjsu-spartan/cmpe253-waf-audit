@@ -8,7 +8,9 @@
 set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-PYTHON_BIN="/Users/sp1ffygeek/venvs/nanolm/bin/python"
+VENV_DIR="${VENV_DIR:-$PROJECT_DIR/.venv}"
+VENV_PYTHON_SPEC="${VENV_PYTHON_SPEC:->=3.12}"  # requirements.txt pins numpy 2.5.x (Python 3.12+)
+PYTHON_BIN="$VENV_DIR/bin/python"
 DELAY="0.35"
 PAUSE_BETWEEN=4
 
@@ -24,6 +26,16 @@ safe_clear() {
 }
 
 cd "$PROJECT_DIR"
+
+if [[ ! -x "$PYTHON_BIN" ]]; then
+  if ! command -v uv >/dev/null 2>&1; then
+    echo "error: uv is required to create $VENV_DIR (https://docs.astral.sh/uv/)" >&2
+    exit 1
+  fi
+  echo "Creating virtual environment at $VENV_DIR" >&2
+  uv venv "$VENV_DIR" --python "$VENV_PYTHON_SPEC"
+  uv pip install --python "$PYTHON_BIN" -r requirements.txt
+fi
 
 safe_clear
 "$PYTHON_BIN" demo/run_demo.py --model logistic_regression --seed-idx 1 --delay "$DELAY"

@@ -56,7 +56,10 @@ project/
 │   ├── test_mutator.py              # Unit tests for SQLi syntax preservation & determinism
 │   └── test_detector.py             # Unit tests for sliding window, Jaccard, and JA4 correlation
 ├── demo/
-│   └── run_demo.py                  # 5-minute interactive terminal demo for Zoom presentation
+│   ├── run_demo.py                  # Terminal demo, about 14 s at --delay 0.35 per scenario
+│   ├── demo_showcase.py             # 4-act workbench (about 4 min 45 sec of pauses, 15 s with --fast)
+│   ├── run_waf_audit.sh             # Launcher for the workbench, creates .venv if missing
+│   └── record_demo.sh               # Two-scenario replay launcher, creates .venv if missing
 ├── slides/
 │   └── presentation_outline.md      # 14-slide presentation plan (20m talk + 5m live demo)
 └── report/
@@ -105,12 +108,12 @@ $PYTHON src/export_latex_tables.py
 # 8. Execute unit tests
 $PYTHON -m pytest tests/ -v
 
-# 9. Run the 5-minute live terminal demo (single-IP and rotating proxy modes)
+# 9. Run the live terminal demo (single-IP and rotating proxy modes; about 14 s each at the default --delay 0.35, about 36 s at --delay 1.0)
 $PYTHON demo/run_demo.py --model logistic_regression --seed-idx 0
 $PYTHON demo/run_demo.py --model random_forest --seed-idx 2 --proxy-rotation
 
 # 9b. Run the 4-act WAF audit workbench (needs data/, models/, results/probe1_traces.json)
-./demo/run_waf_audit.sh --fast   # ~18 sec dry run; omit --fast for full pacing (~3.5 min)
+./demo/run_waf_audit.sh --fast   # about 15 sec dry run; omit --fast for full pacing (about 4 min 45 sec of pauses)
 
 # 10. Compile the Final Report LaTeX scaffold (verify zero errors; do not track PDFs in git)
 cd report && /opt/homebrew/bin/tectonic final_report_scaffold.tex

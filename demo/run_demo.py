@@ -1,4 +1,4 @@
-"""Live 5-minute Zoom Demo: Stateless ML WAF Evasion vs. Stateful Telemetry Detection.
+"""Live terminal demo: Stateless ML WAF Evasion vs. Stateful Telemetry Detection.
 
 Replays a real SQLi seed undergoing WAF-A-MoLE syntax-preserving mutations query by
 query against a trained surrogate Cloudflare-style ML WAF, side-by-side with the

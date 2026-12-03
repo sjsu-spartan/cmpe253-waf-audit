@@ -156,7 +156,7 @@
 \end{columns}
 
 \vfill
-{\scriptsize\color{AmberBg} Frameworks: MITRE ATLAS \textbullet{} NIST AI RMF 1.0 \textbullet{} PCI-DSS v4.0 \hfill Talk: 20 min + Live Offline Terminal Demo: 5 min}
+{\scriptsize\color{AmberBg} Frameworks: MITRE ATLAS \textbullet{} NIST AI RMF 1.0 \textbullet{} PCI-DSS v4.0 \hfill Talk: about 14 min including a short live offline demo}
 \end{frame}
 
 % ==============================================================================
@@ -490,7 +490,7 @@
     \end{tabularx}
     \vspace{0.16cm}
     \cardbox{RedBg}{CrimsonAlert}{Honest Adaptive Takeaway}{%
-      A Kerckhoffs-aware attacker pairing 6 random query nonces with $\ge 5.0\text{s}$ pacing defeats stateless Jaccard alone, directly proving why \textbf{SQL AST fallback (TC-3)} and allowlist normalization (\textbf{TC-1}) are required.%
+      A Kerckhoffs-aware attacker pairing 6 random query nonces with $\ge 5.0\text{s}$ pacing defeats stateless Jaccard alone. This motivates \textbf{SQL AST fallback (TC-3)} and allowlist normalization (\textbf{TC-1}), both proposed here and not yet measured.%
     }
   \end{column}
 \end{columns}
@@ -565,7 +565,7 @@
     }
     \vspace{0.12cm}
     \cardbox{CardBg}{NavyDark}{Governance Impact}{%
-      Layering RFC normalization, stateful telemetry, and SQL AST fallback turns silent bypasses into auditable NIST AI RMF and PCI-DSS v4.0 controls.%
+      Stateful telemetry (TC-2) is measured here. RFC normalization (TC-1) and SQL AST fallback (TC-3) are proposed layers that map to NIST AI RMF and PCI-DSS v4.0 controls.%
     }
   \end{column}
 \end{columns}
@@ -574,21 +574,21 @@
 % ==============================================================================
 % SLIDE 14: LIVE OFFLINE TERMINAL DEMO
 % ==============================================================================
-\begin{frame}{Live Offline Demo: Stateless Bypass vs. Stateful Catch}{5-Min Demo}
+\begin{frame}{Live Offline Demo: Stateless Bypass vs. Stateful Catch}{Live Demo}
 \begin{columns}[T, onlytextwidth]
   \begin{column}{0.60\textwidth}
-    \cardbox{CardBg}{NavyDark}{Scenario 1: Single-IP Mutation Loop ($\sim$2 min)}{%
-      \texttt{python demo/run\_demo.py -{}-model logistic\_regression -{}-seed-idx 1 -{}-delay 0.35}\\[2pt]
+    \cardbox{CardBg}{NavyDark}{Scenario 1: Single-IP Mutation Loop ($\sim$40 s)}{%
+      \texttt{python demo/run\_demo.py -{}-model logistic\_regression -{}-seed-idx 1 -{}-delay 1.0}\\[2pt]
       Attack Score climbs from \textbf{$<20$ (BLOCK)} through \textbf{CHALLENGE} to \textbf{50.9 (ALLOW)} at Query \#34, while Stateful Jaccard flags the loop at \textbf{Query \#10} (\textbf{+24 queries lead}).%
     }
     \vspace{0.10cm}
-    \cardbox{CardBg}{TealDefense}{Scenario 2: Rotating Proxy + URI/JA4 Recovery ($\sim$2 min)}{%
-      \texttt{python demo/run\_demo.py -{}-model logistic\_regression -{}-seed-idx 1 -{}-proxy-rotation -{}-delay 0.35}\\[2pt]
+    \cardbox{CardBg}{TealDefense}{Scenario 2: Rotating Proxy + URI/JA4 Recovery ($\sim$40 s)}{%
+      \texttt{python demo/run\_demo.py -{}-model logistic\_regression -{}-seed-idx 1 -{}-proxy-rotation -{}-delay 1.0}\\[2pt]
       Every query rotates source IP. Naive \textbf{Per-IP} tracking is blind, while \textbf{Multi-Signal (Endpoint, JA4)} still alerts at \textbf{Query \#10} (+24 queries ahead of bypass).%
     }
     \vspace{0.10cm}
-    \cardbox{AmberBg}{AmberAccent}{4-Act Offline Audit Workbench ($\sim$3.5 min)}{%
-      \texttt{./demo/run\_waf\_audit.sh} \quad (or \texttt{./demo/run\_waf\_audit.sh -{}-fast} for 18s preview)%
+    \cardbox{AmberBg}{AmberAccent}{4-Act Offline Audit Workbench ($\sim$5 min, Q\&A only)}{%
+      \texttt{./demo/run\_waf\_audit.sh} \quad (or \texttt{./demo/run\_waf\_audit.sh -{}-fast} for 15s preview)%
     }
   \end{column}
   \begin{column}{0.37\textwidth}

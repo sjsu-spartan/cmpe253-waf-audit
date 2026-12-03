@@ -120,16 +120,16 @@
 - **Live Terminal Sequence (Strictly Offline):**
   1. **Scenario 1 (Single-IP Mutation Loop, ~2.0 min):**
      ```bash
-     /Users/sp1ffygeek/venvs/nanolm/bin/python demo/run_demo.py --model logistic_regression --seed-idx 1 --delay 0.25
+     .venv/bin/python demo/run_demo.py --model logistic_regression --seed-idx 1 --delay 0.25
      ```
      *Narrate:* Watch Attack Score climb from `< 20` (BLOCK) through `20 to 50` (CHALLENGE) to `50.9` (ALLOW at Query #34) while the Stateful Jaccard Detector raises an early IOC alert at Query #10 (`+24` queries BEFORE bypass).
   2. **Scenario 2 (Rotating Proxy Evasion + URI/JA4 Recovery, ~2.0 min):**
      ```bash
-     /Users/sp1ffygeek/venvs/nanolm/bin/python demo/run_demo.py --model logistic_regression --seed-idx 1 --proxy-rotation --delay 0.25
+     .venv/bin/python demo/run_demo.py --model logistic_regression --seed-idx 1 --proxy-rotation --delay 0.25
      ```
      *Narrate:* Naive Per-IP tracking is completely evaded by rotating source IPs, whereas Multi-Signal `(Endpoint, JA4)` correlation still flags the campaign at Query #10 (`+24` queries before stateless bypass at Query #34).
   3. **Backup Dry-Run Command (if time-constrained or offline fallback needed, ~1.0 min):**
      ```bash
-     /Users/sp1ffygeek/venvs/nanolm/bin/python demo/run_demo.py --model logistic_regression --seed-idx 1 --fast --proxy-rotation
+     .venv/bin/python demo/run_demo.py --model logistic_regression --seed-idx 1 --fast --proxy-rotation
      ```
   4. **Q&A Buffer:** Highlight deterministic reproducibility (`DATA_SEED=42`, `MUTATION_SEEDS=0..4`, `TRAFFIC_SEEDS=0..4`) and open audit artifacts in `results/`.

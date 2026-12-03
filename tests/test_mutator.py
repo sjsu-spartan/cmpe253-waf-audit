@@ -1,7 +1,7 @@
 """Unit and integration tests for SQLiMutator and Probe 1 offline evasion benchmark.
 
 Run directly with:
-    /Users/sp1ffygeek/venvs/nanolm/bin/python tests/test_mutator.py
+    .venv/bin/python tests/test_mutator.py
 """
 
 from __future__ import annotations

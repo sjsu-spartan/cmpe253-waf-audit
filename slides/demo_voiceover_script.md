@@ -1,6 +1,6 @@
 # CMPE 253 4-Act Visual Workbench Voiceover Script (~5 Minutes)
 
-Tailored for **Option B** (record the silent terminal screen first in OBS/QuickTime, then read this voiceover in iMovie while watching playback). Every screen transition and milestone pause is built right into `./demo/run_waf_audit.sh` (default `--pace 1.0` = ~4m 55s; tune anytime with `--pace 0.9` or `--pace 1.05`).
+Tailored for **Option B** (record the silent terminal screen first in OBS/QuickTime, then read this voiceover in iMovie while watching playback). Every screen transition and milestone pause is built right into `./demo/run_waf_audit.sh` (default `--pace 1.0` = about 4m 45s of scripted pauses plus run time; tune anytime with `--pace 0.9` or `--pace 1.05`).
 
 ---
 
@@ -11,11 +11,11 @@ Tailored for **Option B** (record the silent terminal screen first in OBS/QuickT
 3. Run one clean command:
 
 ```bash
-cd /Users/sp1ffygeek/Code/spartan-msai/courses/CMPE253-ThreatIntel/project
+cd courses/CMPE253-ThreatIntel/project   # from the repo root
 ./demo/run_waf_audit.sh
 ```
 
-*(For a ~14-second dry-run preview before recording, run `./demo/run_waf_audit.sh --fast`.)*
+*(For a dry-run preview of about 15 seconds before recording, run `./demo/run_waf_audit.sh --fast`. The first run creates `.venv` with `uv` if it does not exist.)*
 
 ---
 
@@ -64,18 +64,18 @@ cd /Users/sp1ffygeek/Code/spartan-msai/courses/CMPE253-ThreatIntel/project
 
 ---
 
-## Section 4 of 4: GBDT Tradeoff & Dual-Engine SQL AST Fallback `TC-3` (3:31 to 4:20)
+## Section 4 of 4: GBDT Tradeoff & SQL AST Stripping Prototype `TC-3` (3:31 to 4:20)
 
 - **On Part 4A, GBDT live comparison (~3:31 to 3:53):**
   > "To show the model-family tradeoff live, we score those exact same 34 mutated queries through our Gradient Boosted Decision Tree surrogate. While Logistic Regression climbs past 50 into Allow, GBDT stays pinned inside Auto-Block on every single query with a maximum score of 5.7, holding 0% Allow bypass at the cost of lower clean recall."
 
-- **On Part 4B, Adaptive Nonce Limit + Live SQL AST Fallback `TC-3` (~3:53 to 4:20):**
-  > "Finally, we test our honest adaptive limit from Benchmark D. If a Kerckhoffs-aware attacker appends six random query nonces at slow 5-second pacing, stateful Jaccard alone drops to 26% to 30% catch. Passing that exact Query 34 bypass payload into our `TC-3` SQL AST fallback strips away the benign comments and immediately exposes the intact `UNION SELECT` tokens, blocking the request deterministically."
+- **On Part 4B, Adaptive Nonce Limit + SQL AST Stripping Prototype `TC-3` (~3:53 to 4:20):**
+  > "Finally, we test our honest adaptive limit from Benchmark D. If a Kerckhoffs-aware attacker appends six random query nonces at slow 5-second pacing, stateful Jaccard alone drops to 26% to 30% catch. Passing that Query 34 bypass payload, without the nonce parameters, through our `TC-3` SQL AST prototype strips away the benign comments and exposes the intact `UNION SELECT` tokens. This step only shows what an AST check would see. We have not built or measured a block rule on top of it, and a rule that flags any SQL keyword would also hit normal requests, so that is the next piece of work."
 
 ---
 
 ## Closing Summary: Governance Alignment & Reproducibility (4:20 to 4:55)
 
-> "To wrap up, this audit shows three clear takeaways. First, stateless character n-gram ML scoring creates an inherent clean-recall versus mutation-resistance tradeoff. Second, adding 60-second sliding-window Jaccard and cross-IP URI plus JA4 telemetry converts silent single-query bypasses into early alerts with +47 queries median lead time and zero benign false alarms. Third, layering RFC normalization, stateful telemetry, and deterministic SQL AST fallback closes adaptive nonce evasion and maps directly to MITRE ATLAS, NIST AI RMF 1.0, and PCI-DSS v4.0 Requirements 6.4.1 and 10.2.
+> "To wrap up, this audit shows three clear takeaways. First, stateless character n-gram ML scoring creates an inherent clean-recall versus mutation-resistance tradeoff. Second, adding 60-second sliding-window Jaccard and cross-IP URI plus JA4 telemetry converts silent single-query bypasses into early alerts with +47 queries median lead time and zero benign false alarms. Third, layering RFC normalization, stateful telemetry, and a SQL AST fallback is our proposed answer to adaptive nonce evasion. Only the stateful telemetry is measured here. The layers map to MITRE ATLAS, NIST AI RMF 1.0, and PCI-DSS v4.0 Requirements 6.4.1 and 10.2.
 >
 > All scripts, fixed seeds, SHA-256 hashes, and 14 unit tests are reproducible offline. Thank you for watching, and I am happy to take any questions."

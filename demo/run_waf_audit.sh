@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # 4-Act Offline Edge ML WAF Audit & Stateful Telemetry Workbench Launcher.
+# Creates a repo-local .venv with uv on first run if one does not exist.
 #
 # Usage:
-#   ./demo/run_waf_audit.sh          # Full presentation pacing (~3 min 35 sec)
-#   ./demo/run_waf_audit.sh --fast   # Fast dry-run verification (~18 sec)
+#   ./demo/run_waf_audit.sh          # Full presentation pacing (about 4 min 45 sec of pauses)
+#   ./demo/run_waf_audit.sh --fast   # Fast dry-run verification (about 15 sec)
 
 set -euo pipefail
 

@@ -2,7 +2,8 @@
 
 Four-act live visual evaluation using locally trained CSIC 2010 TF-IDF surrogates,
 real Probe 1 mutation traces, the StatefulTelemetryDetector (sliding-window Jaccard
-+ cross-IP URI/JA4 clustering), and live sqlparse AST comment stripping (TC-3).
++ cross-IP URI/JA4 clustering), and a live sqlparse comment-stripping prototype (TC-3).
+The TC-3 step only displays the stripped SQL and keywords. It makes no block decision.
 
 Strictly offline. Never probes live Cloudflare or external production endpoints.
 """
@@ -268,7 +269,7 @@ def run_showcase(
             f"  {ansi.cyan('1.')} Surrogate Baseline Calibration   : Clean CSIC checkout vs. raw SQLi across LR, RF, and GBDT",
             f"  {ansi.cyan('2.')} Single-IP Mutation vs. Jaccard   : Live Attack Score climb, early IOC alert, and payload diff",
             f"  {ansi.cyan('3.')} Residential Proxy Rotation       : Per-IP blindness vs. Multi-Signal (URI, JA4) recovery",
-            f"  {ansi.cyan('4.')} GBDT Contrast & SQL AST (TC-3)   : Model tradeoff + closing adaptive nonce evasion live",
+            f"  {ansi.cyan('4.')} GBDT Contrast & SQL AST (TC-3)   : Model tradeoff + SQL AST stripping prototype (TC-3)",
         ],
         ansi,
         border_fn=ansi.green,
@@ -553,8 +554,8 @@ def run_showcase(
     # ==========================================================================
     _print_act_header(
         4,
-        "MODEL-FAMILY TRADEOFF (GBDT) & DUAL-ENGINE SQL AST FALLBACK (TC-3)",
-        "Evaluating the identical 34 mutated queries on GBDT, then closing adaptive nonce evasion with SQL AST",
+        "MODEL-FAMILY TRADEOFF (GBDT) & SQL AST STRIPPING PROTOTYPE (TC-3)",
+        "Evaluating the identical 34 mutated queries on GBDT, then showing what a SQL AST step sees on the adaptive payload",
         ansi,
     )
 
@@ -592,15 +593,15 @@ def run_showcase(
     print()
     wait(12.0)
 
-    print(ansi.bold("  4B. Adaptive Nonce-Stuffing Limit (Benchmark D) -> Dual-Engine SQL AST Fallback (TC-3):"))
+    print(ansi.bold("  4B. Adaptive Nonce-Stuffing Limit (Benchmark D) -> SQL AST Stripping Prototype (TC-3):"))
     adaptive_req = f"{bypass_payload}&n1=x9a2&n2=k4p8&n3=m7q1&n4=r2w5&n5=v8c3&n6=z6t0"
     cleaned_sql, keywords = _strip_sql_comments_ast(bypass_payload)
     print(ansi.dim(f"      Adaptive Padded Input : {_truncate(adaptive_req, 70)}"))
     wait(3.5)
     print(f"      Stateless LR Score    : {ansi.red(f'{bypass_score:.1f} ALLOW (BYPASSED)')}  |  Slow 6-Nonce Jaccard Catch: {ansi.yellow('26.0% to 30.0%')}")
     wait(3.5)
-    print(f"      TC-3 AST Stripped SQL : {ansi.cyan(cleaned_sql)}")
-    print(f"      TC-3 SQL Keywords     : {ansi.red(', '.join(keywords) if keywords else 'UNION, SELECT')}  ->  {ansi.red('AST DISCREPANCY BLOCK')}")
+    print(f"      TC-3 AST Stripped SQL : {ansi.cyan(cleaned_sql)}  {ansi.dim('(payload only, nonce parameters excluded)')}")
+    print(f"      TC-3 SQL Keywords     : {ansi.red(', '.join(keywords) if keywords else 'none found')}  ->  {ansi.yellow('keywords visible after stripping (no block rule evaluated)')}")
     print()
     wait(14.0)
 
@@ -629,7 +630,7 @@ def run_showcase(
             f"Proxy Rotation Defense : Per-IP {ansi.red('0.0%')} -> Multi-Signal (URI, JA4) restores "
             f"{ansi.green('100.0%')} (+45.5 lead at 8 to 12s)",
             f"Adaptive Limit & TC-3  : Slow 6-nonce stuffing drops Jaccard to {ansi.yellow('26-30%')} -> "
-            f"closed by {ansi.cyan('SQL AST fallback (TC-3)')}",
+            f"motivates {ansi.cyan('SQL AST fallback (TC-3)')} (proposed, not yet measured)",
         ],
         ansi,
         border_fn=ansi.blue,
@@ -659,8 +660,8 @@ def parse_args(argv: Optional[List[str]] = None) -> argparse.Namespace:
         description="CMPE 253 Track A 4-Act Offline ML WAF Audit & Telemetry Workbench"
     )
     parser.add_argument("--seed-idx", type=int, default=1, help="Evading trace index (default: 1)")
-    parser.add_argument("--pace", type=float, default=1.0, help="Pacing multiplier (1.0 = ~4m55s)")
-    parser.add_argument("--fast", action="store_true", help="Fast dry-run pacing (~14s)")
+    parser.add_argument("--pace", type=float, default=1.0, help="Pacing multiplier (1.0 = about 4m45s of scripted pauses plus run time)")
+    parser.add_argument("--fast", action="store_true", help="Fast dry-run pacing (about 15s)")
     parser.add_argument("--no-color", action="store_true", help="Disable ANSI color output")
     return parser.parse_args(argv)
 
