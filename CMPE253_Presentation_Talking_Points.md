@@ -1,45 +1,57 @@
 # CMPE 253 Presentation: Speaker Notes
 
-Deck: `slides/Governance Audit and Stateful Telemetry of ML WAF.pdf` (18 slides). Presenter: Pramod Yadav. Target length: 12 to 15 minutes. The estimate below is 13:10.
+Deck: `slides/Governance Audit and Stateful Telemetry of ML WAF.pdf` (18 slides). Presenter: Pramod Yadav. Target length: 12 to 15 minutes. The estimate below is 13:35.
 
 Each slide has three parts. **Say** is a short script you can read aloud as written. **ELI5** is the same idea in everyday terms. **Show it this way** is an easier way to get the point across, such as a gesture, a whiteboard sketch, or one sentence to say before you move on. These notes follow the text on the slides and the files in `results/`. They do not describe the charts.
 
-## The whole talk in 30 seconds
+## Elevator pitch
 
-Cloudflare's firewall scores each web request from 1 to 99 using patterns of characters. I audited that design offline, with a public dataset and local copies of the model, and never touched a live endpoint. Attackers can pad a SQL injection with harmless comment text until the score passes 50, and my copies of the model were fooled this way. Finding that padding takes a median of 56.5 near-identical queries, and a detector that watches the last 60 seconds of requests raises an alert around query 11, which is 47 queries before the bypass. A patient attacker who adds random junk to each request defeats that detector, so I propose two more layers and say plainly that I did not measure them.
+**One line:** I tried to trick a copy of a firewall, and I built a way to catch the trying.
+
+**30 seconds (about 83 words)**
+
+Machine learning firewalls score each web request, and an attacker can pad a SQL injection with harmless comments until the score lets it through. I audited that design offline, using local copies of the model, and the best-scoring copy was fooled in one of every five campaigns. Finding the padding takes about 56 near-identical queries, though. A detector that watches the last minute of traffic raised an alert around query 11, roughly 47 queries early, with no false alarms on my test traffic.
+
+**60 seconds (about 149 words)**
+
+Cloudflare scores every web request from 1 to 99 using patterns of characters, and that score decides whether to block, challenge, or allow it. My project audits that design offline, without touching Cloudflare, using three local copies of this kind of model trained on a public dataset. An attacker can pad a SQL injection with harmless comment text until the score passes 50. On my logistic regression copy that worked in 20 percent of campaigns, and the random forest lost 79.6 percent of its blocks. The search itself took a median of 56.5 near-identical queries. A detector that compares the last 60 seconds of requests, grouped by page and TLS fingerprint, alerted around query 11, about 47 queries early, and flagged none of my simulated normal traffic. A patient attacker who adds random junk defeats that detector, so I propose two more layers, and I did not measure them.
+
+**ELI5 version for a non-technical listener**
+
+A website has a robot guard that gives every visitor a score. I made a copy of that guard, found that a clever visitor can bury a dangerous note in friendly chatter to get a good score, and then built a watcher that notices when the same visitor keeps trying slightly different notes. The watcher usually speaks up long before the visitor gets in, but a very patient visitor can still fool it.
 
 ## Time budget
 
 | Slide | Topic | Time | Running total |
 | :--- | :--- | :--- | :--- |
-| 1 | Title | 0:20 | 0:20 |
-| 2 | Agenda | 0:20 | 0:40 |
-| 3 | Background and documentation gaps | 0:50 | 1:30 |
-| 4 | System architecture | 0:45 | 2:15 |
-| 5 | Scope and research questions | 0:45 | 3:00 |
-| 6 | Dataset hygiene | 0:40 | 3:40 |
-| 7 | Surrogates and probe design | 0:45 | 4:25 |
-| 8 | MITRE ATLAS threat mapping | 0:40 | 5:05 |
-| 9 | Clean baselines | 0:35 | 5:40 |
-| 10 | Probe 1 mutation results | 0:40 | 6:20 |
-| 11 | Probe 1 edit distance and query cost | 0:35 | 6:55 |
-| 12 | Probe 2 stateful telemetry | 1:00 | 7:55 |
-| 13 | Sensitivity sweep and adaptive limit | 1:00 | 8:55 |
-| 14 | Risk map | 0:35 | 9:30 |
-| 15 | Control stack | 0:35 | 10:05 |
-| 16 | Validity and conclusions | 0:45 | 10:50 |
-| 17 | Live demo (two runs at `--delay 1.0`, about 72 s of runtime) | 1:55 | 12:45 |
-| 18 | Closing | 0:25 | 13:10 |
+| 1 | Title | 0:45 | 0:45 |
+| 2 | Agenda | 0:20 | 1:05 |
+| 3 | Background and documentation gaps | 0:50 | 1:55 |
+| 4 | System architecture | 0:45 | 2:40 |
+| 5 | Scope and research questions | 0:45 | 3:25 |
+| 6 | Dataset hygiene | 0:40 | 4:05 |
+| 7 | Surrogates and probe design | 0:45 | 4:50 |
+| 8 | MITRE ATLAS threat mapping | 0:40 | 5:30 |
+| 9 | Clean baselines | 0:35 | 6:05 |
+| 10 | Probe 1 mutation results | 0:40 | 6:45 |
+| 11 | Probe 1 edit distance and query cost | 0:35 | 7:20 |
+| 12 | Probe 2 stateful telemetry | 1:00 | 8:20 |
+| 13 | Sensitivity sweep and adaptive limit | 1:00 | 9:20 |
+| 14 | Risk map | 0:35 | 9:55 |
+| 15 | Control stack | 0:35 | 10:30 |
+| 16 | Validity and conclusions | 0:45 | 11:15 |
+| 17 | Live demo (two runs at `--delay 1.0`, about 72 s of runtime) | 1:55 | 13:10 |
+| 18 | Closing | 0:25 | 13:35 |
 
 To reach 12 minutes, give slides 3, 4, 6, 8, 14 and 15 one sentence each and run only the first demo scenario. To reach 15 minutes, add 45 seconds to slide 12. Protect slides 10, 12 and 13, because they hold the results.
 
 ---
 
-## Slide 1: Title (0:20)
+## Slide 1: Title (0:45)
 
 **Say**
 
-Good morning. I'm Pramod Yadav, and this is my CMPE 253 Track A project. It is a governance audit of a machine learning web application firewall, Cloudflare's, together with a defense that watches for patterns across requests. Everything you will see was run offline, on public data and local models.
+Good morning. I'm Pramod Yadav. I work at Palo Alto Networks, where I lead Cortex, a cybersecurity platform. Working on a security platform made me curious about a question that checking one request at a time can miss: can defenders see an attack in the pattern across requests? This CMPE 253 Track A project is my answer for one case. It is a governance audit of a machine learning web application firewall, Cloudflare's, together with a defense that watches for patterns across requests. It is independent coursework. Everything you will see was run offline, on public data and local models, and it uses no Palo Alto Networks data or product.
 
 **ELI5**
 
@@ -48,6 +60,21 @@ A website has a robot guard at the door that gives every visitor a score. I trie
 **Show it this way**
 
 Leave the title up and say it in one breath: "I tried to trick a copy of a firewall, and I built a way to catch the trying."
+
+
+**Likely questions**
+
+**Q1. Is this an attack on Cloudflare?**
+
+No. I never sent a request to Cloudflare. The experiments use the public CSIC 2010 dataset and models I trained locally, so the results describe that model family and not Cloudflare's own bypass rate.
+
+**Q2. Is this related to your work at Palo Alto Networks, or does Cortex do this?**
+
+This is independent coursework. It uses public data and models I trained locally, and no Palo Alto Networks data, code, or product. I am not making any claim about how any vendor's product behaves, including ours, so I can't say whether a given product does something like this.
+
+**Q3. Why call it a governance audit?**
+
+Besides the experiments, the project maps threats to MITRE ATLAS, scores risks, and ties each control to NIST AI RMF 1.0 and PCI-DSS v4.0 lines. That mapping is the part an auditor would ask for.
 
 ---
 
@@ -65,6 +92,17 @@ The first half is what we are testing and how we set it up. The second half is w
 
 Say "setup, then results, then a demo" and move on. Do not read the agenda boxes.
 
+
+**Likely questions**
+
+**Q1. What is the single claim of the talk?**
+
+A score that judges one request at a time can be tricked slowly, and a detector that watches the pattern can notice the slow tricking before it succeeds, up to limits I measured.
+
+**Q2. Which parts are measured and which are proposed?**
+
+Measured: the clean baselines, Probe 1, Probe 2 and the sensitivity sweep. Proposed and not measured: TC-1, TC-3, and the organizational controls OC-1 to OC-3.
+
 ---
 
 ## Slide 3: Background and documentation gaps (0:45)
@@ -80,6 +118,21 @@ The guard gives each visitor a number. If a bad visitor surrounds a dangerous no
 **Show it this way**
 
 Write one short dangerous sentence on a whiteboard. Then add three harmless sentences around it and ask the room whether it still looks dangerous. That is the whole attack in ten seconds.
+
+
+**Likely questions**
+
+**Q1. Why does harmless comment text lower the score?**
+
+The model counts short character patterns. The malicious patterns stay in the request, but a pile of harmless patterns around them shifts the balance. In a linear model like logistic regression the evidence adds up, so the harmless side can outvote the dangerous side.
+
+**Q2. Does the padded SQL still work?**
+
+The SQL parser accepted every mutated query, 100 percent, but that checks structure only. I did not run the queries against a live database, and I list that as a limit.
+
+**Q3. Is this only about SQL injection?**
+
+Yes. Other attack classes, such as cross-site scripting, are out of scope and untested.
 
 ---
 
@@ -97,6 +150,21 @@ Think of airport security. A scanner gives every bag a number, and a gate acts o
 
 Use two hand gestures. Point to the top row and say "this exists". Point to the bottom row and say "this is what I add".
 
+
+**Likely questions**
+
+**Q1. Which layers did you build?**
+
+Layers 5A to 5C: the rolling window, Jaccard similarity, and URI plus JA4 grouping. Layer 5D, the SQL parser fallback, is a proposal.
+
+**Q2. Why not just raise the block threshold?**
+
+A higher threshold would block more normal traffic. I did not test changing thresholds, so I have no number, but false-positive churn is risk R4 in the register.
+
+**Q3. Where would this sit in a real deployment, and what would it cost?**
+
+Next to the decision gateway, reading the same request stream. I did not measure latency or compute cost, so I cannot say what it would add.
+
 ---
 
 ## Slide 5: Scope and research questions (0:50)
@@ -112,6 +180,21 @@ The first question is "can they get in?" The second is "can we see them coming, 
 **Show it this way**
 
 Put the two questions on your fingers: one finger for "can they get in", two for "can we see them coming". You will reuse the same two fingers on slides 10, 12 and 18.
+
+
+**Likely questions**
+
+**Q1. Why a 0.1 percent false-positive target?**
+
+It is the threshold I set in RQ2 in the report, so that normal shoppers are rarely flagged. I did not derive it from a standard. Per request my result supports it. Per session, zero flags in 500 sessions only bounds the rate near 0.6 percent.
+
+**Q2. What does black-box mean here?**
+
+The attacker cannot see the model's weights and learns only from how the firewall responds. My simulation gives the attacker slightly more than that, which I explain on slide 7.
+
+**Q3. Why only offline?**
+
+Probing a live production firewall without authorization is not acceptable, and the course scope rules it out.
 
 ---
 
@@ -129,6 +212,21 @@ Before a practice test you remove repeated questions, or the student just memori
 
 Read the table as a funnel: 97 thousand, minus two bites, ends at 34 thousand. Say each subtraction out loud and skip the other columns.
 
+
+**Likely questions**
+
+**Q1. Why remove the 4,014 conflicting rows instead of keeping them?**
+
+Those four static pages appear under both labels because the CSIC difference sits in headers and cookies my models do not read, so the same text would carry two answers. Removing them avoids label noise. The cost is that header-only attacks are out of scope.
+
+**Q2. Could deduplication make the models look better or worse?**
+
+It removes exact copies between training and test, so it should lower any inflated score. Scores are still high, and I expect that reflects how regular CSIC 2010 traffic is, though I did not test that.
+
+**Q3. Where do the 50 seeds come from?**
+
+They were curated for this project across six attack categories and checked with the SQL parser. They are saved in `data/sqli_seeds_50.json`.
+
 ---
 
 ## Slide 7: Surrogates and probe design (0:45)
@@ -144,6 +242,21 @@ First I built three practice guards. Then a pretend attacker rewrote a dangerous
 **Show it this way**
 
 Draw three boxes on the board, labeled guards, attacker, and watcher. Tick each one off as you say it.
+
+
+**Likely questions**
+
+**Q1. Why these three models?**
+
+They cover a linear model and two tree ensembles, so I can compare model families. They are stand-ins, and I do not claim any of them matches Cloudflare's model.
+
+**Q2. How does the simulated attacker pick its next query?**
+
+Each round it makes 4 mutated candidates, scores them with the model, and keeps the highest-scoring one. That uses the numeric score, which a real attacker would not see from a block page, so my attacker is stronger than a decision-only attacker and the query counts are likely lower than that attacker would need.
+
+**Q3. Do the results depend on the 4 candidates per round?**
+
+Yes. In a run I did with 2 candidates per round, logistic regression's block bypass was 33.6 percent and its allow bypass 4.8 percent, against 64.0 and 20.0 percent at 4. The reported numbers are for 4, and they are not a fixed property of the models.
 
 ---
 
@@ -161,6 +274,25 @@ ATLAS is a field guide with names for the ways people attack AI systems. Path 1 
 
 Say "tested, tested, not tested" while you touch the three rows in order. The audience then knows exactly what the later evidence covers.
 
+
+**Likely questions**
+
+**Q1. What is MITRE ATLAS?**
+
+A public knowledge base of attack techniques against AI systems. I used it so each threat has a standard name and a place in the report.
+
+**Q2. Why is path 3 not tested?**
+
+It needs a real edge parser and multipart handling, which I do not have offline. It is mapped from documentation and covered by the proposed control TC-1.
+
+**Q3. Are the technique IDs correct?**
+
+They match the project report, which names AML.T0035 as ML Artifact Manipulation. I could not re-verify them against atlas.mitre.org, because the one page I tried returned a 404, so check the IDs and names there before presenting.
+
+**Q4. Why does path 2 involve rotating IP addresses?**
+
+Because an attacker who wants to learn where the model draws its line needs many probes, and rotating addresses spreads them out so a per-IP limit does not see them. That is the case slide 12 tests.
+
 ---
 
 ## Slide 9: Clean baselines (0:45)
@@ -176,6 +308,21 @@ This is a quiz before the attack. All three guards pass it. One catches the most
 **Show it this way**
 
 Skip the charts. Say only two numbers for each of the first two models, recall and false positive rate, and tell the room you will come back to them.
+
+
+**Likely questions**
+
+**Q1. Why report AUPRC and not accuracy?**
+
+About 46 percent of test requests are attacks, and AUPRC summarizes the precision and recall tradeoff across thresholds. I also give recall and false positive rate, which are what the firewall tiers act on.
+
+**Q2. Are 0.98 to 0.99 scores suspiciously high?**
+
+They are high. I removed duplicates and conflicts and kept the splits disjoint, so this is not leakage. I expect it reflects how regular CSIC 2010 traffic is, and it will not carry over to modern traffic.
+
+**Q3. Why does the best clean model lose the most under attack?**
+
+Accuracy on clean data and resistance to padding are different properties. Logistic regression's additive scoring separates clean traffic well, and it is also the easiest to outvote with padding.
 
 ---
 
@@ -193,6 +340,25 @@ Logistic regression works like a points tally. Suspicious chunks of text add poi
 
 Use a jar of coins. Each suspicious chunk drops in a red coin, each harmless word drops in a green coin, and the tally model counts the coins. Say that the tree explanation is my reading and I did not test it.
 
+
+**Likely questions**
+
+**Q1. Why did only logistic regression reach allow?**
+
+Its score adds up evidence linearly, so enough harmless padding can push it past 50. Random forest scores topped out at 29.5 and boosted trees at 36.4 across all campaigns. I did not run an ablation, so the linear-versus-tree explanation is my reading.
+
+**Q2. Random forest never reached allow. Why does losing 79.6 percent of blocks matter?**
+
+A request that leaves the block tier is challenged instead of blocked, and a challenge is weaker enforcement than a block. It is a real loss of protection even though the request is not allowed outright.
+
+**Q3. Is five runs enough?**
+
+It gives a spread, 3.7 points for logistic regression block bypass and 5.3 for allow, but it is not a formal test. The 750 campaigns come from only 50 seeds.
+
+**Q4. Would a real attacker do better?**
+
+Possibly. I used six mutation operators in the style of WAF-A-MoLE, not SQLMap or an adaptive learner, so these numbers are for that attacker.
+
 ---
 
 ## Slide 11: Probe 1 edit distance and query cost (0:45)
@@ -208,6 +374,21 @@ I guessed the attacker would change about 18 characters out of every 100. In fac
 **Show it this way**
 
 Use the demo payload as the example. The original injection is 26 characters, and the bypass that the demo reaches at query 34 is 101 characters, almost four times longer. Say "same attack, four times the length".
+
+
+**Likely questions**
+
+**Q1. Why was the 0.18 prediction wrong?**
+
+I assumed small edits would be enough. The model needed a lot of harmless padding to outweigh the malicious patterns, so the final queries are mostly padding.
+
+**Q2. How is normalized edit distance computed?**
+
+It is the edit distance between the seed and the final query, divided by the length of the longer string. A value of 0.854 means roughly 85 characters in 100 differ.
+
+**Q3. Is 56.5 queries realistic against a live site?**
+
+I cannot say. My simulated attacker faces no rate limit and sees the numeric score. A live site might throttle or give less feedback, which would change the count.
 
 ---
 
@@ -229,6 +410,25 @@ Do Jaccard on the whiteboard with two small word lists. Write union, select, 1, 
 
 The rotating-IP run replays the same queries with a new IP each time, so its numbers match the single-IP run by construction. The informative row is the 0 percent per-IP result.
 
+
+**Likely questions**
+
+**Q1. Why is the catch rate 100 percent?**
+
+The simulated attacker generates near-copies of one template, so its requests overlap heavily and the detector fires on them. It covers 50 evaders, all logistic regression, and it fails against the adaptive attacker on slide 13.
+
+**Q2. Why does per-IP tracking get 0 percent under rotation?**
+
+Each address sends one request, so no address ever has a pair of similar requests inside its window. Grouping by URI and JA4 pulls the requests back together.
+
+**Q3. Can an attacker spoof or randomize JA4?**
+
+Possibly. Slide 16 lists TLS randomization as a limit and the risk register has JA4 spoofing as R5. I did not test it.
+
+**Q4. How real is the zero false alarms result?**
+
+The benign sessions are simulated from CSIC requests, 10 to 20 requests each with human-like gaps. Zero flags in 7,522 requests bounds the per-request rate near 0.04 percent, but real users could behave differently.
+
 ---
 
 ## Slide 13: Sensitivity sweep and adaptive limit (1:10)
@@ -244,6 +444,25 @@ There are two dials. One sets how long the watcher remembers, and the other sets
 **Show it this way**
 
 Name the two corners "too twitchy" and "too sleepy", and say the chosen setting is in the calm middle. Then tell the room you are showing the failure on purpose, because it is why the next slides add more layers.
+
+
+**Likely questions**
+
+**Q1. How did you choose 60 seconds and 0.85?**
+
+From the 35-setting sweep, on the same benign data I report on. They sit in a flat zero-false-alarm area, but I did not tune on a separate holdout, so treat the 0.00 percent as optimistic.
+
+**Q2. What if the attacker waits longer than 9 seconds?**
+
+I tested 2.5, 5.0 and 9.0 seconds with 6 nonces, and catch at 5.0 and 9.0 seconds was 30.0 and 26.0 percent. A 60 second window holds fewer requests at slower pacing, so I would expect no improvement, but I did not test it.
+
+**Q3. Is the random nonce attack realistic?**
+
+It assumes the attacker knows the detector's rule, which is the strongest assumption I made. It shows the limit of this one layer. A real attacker may not know the rule.
+
+**Q4. Why is the 2.5 second case still caught?**
+
+At that pacing the 20-request volume cap fires before the bypass, so the detector catches on volume and not on similarity.
 
 ---
 
@@ -261,6 +480,21 @@ A risk map is a list of worries. Each worry gets a likelihood number and an impa
 
 Hold up just two numbers for R1, 20 and 8, and say what the arrow between them depends on. Do not read all six rows.
 
+
+**Likely questions**
+
+**Q1. How did you score likelihood and impact?**
+
+On anchored 1 to 5 scales, by my own judgment. They are not measured.
+
+**Q2. Why does R1 fall from 20 to 8?**
+
+The register assumes OC-1, TC-1 and TC-3 are in place. Those are proposed, so the 8 is a target and not a result.
+
+**Q3. Which score has measured support?**
+
+R2, boundary extraction, because the stateful detector is the control I measured.
+
 ---
 
 ## Slide 15: Control stack (0:35)
@@ -277,6 +511,21 @@ Some fixes are machines and some are routines for people. The table matches each
 
 Say the words "built" or "proposed" in front of each control as you name it. Only TC-2 gets "built".
 
+
+**Likely questions**
+
+**Q1. Which control would you ship first?**
+
+TC-2 is the only one with measurements. My judgment, not a result, is to start there and then measure TC-3's false-positive rate.
+
+**Q2. What is libinjection, and did you test it?**
+
+It is a C library that the slide names as an example of a SQL injection detector for the fallback. I did not integrate or test it. The demo uses the Python `sqlparse` library only to strip comments.
+
+**Q3. How do the controls map to NIST and PCI-DSS?**
+
+Each row names the NIST AI RMF 1.0 functions and PCI-DSS v4.0 requirements it supports, such as PCI-DSS 6.4.1 for web application protection. The mapping is mine, and an auditor may judge the fit differently.
+
 ---
 
 ## Slide 16: Validity and conclusions (0:45)
@@ -292,6 +541,25 @@ Our practice guard is a copy, our data is old, we threw some data away, and a cl
 **Show it this way**
 
 Count the four limits on your fingers and keep each to one phrase: copy, old data, thrown-away rows, adaptive attacker.
+
+
+**Likely questions**
+
+**Q1. What would change your conclusion?**
+
+A realistic attacker who defeats the detector without knowing its rule, or a high false-positive rate on real traffic, would weaken the RQ2 result. Testing on live-like traffic is the next step.
+
+**Q2. Does dropping 4,014 rows bias the results?**
+
+It removes four static pages, so attacks that differ only in headers or cookies are not represented. The results apply to query and body attacks only.
+
+**Q3. Does any of this transfer to Cloudflare?**
+
+The behavior of character n-gram models under padding probably transfers in direction, but the rates do not. Measuring Cloudflare would need authorized testing.
+
+**Q4. The slide says TC-1 and TC-3 close adaptive gaps. Did you show that?**
+
+No. I measured the detector and its limit. TC-1 and TC-3 are the proposed answer.
 
 ---
 
@@ -320,6 +588,21 @@ Before you press enter, tell the room to watch two columns, the guard's score an
 
 Each run takes about 36 seconds at `--delay 1.0` and about 14 seconds at the default `--delay 0.35`. The slide's title says "5-min terminal walkthrough", but two runs take about 72 seconds, so do not promise five minutes. The 4-act workbench `./demo/run_waf_audit.sh` takes about 4 minutes 45 seconds of pauses plus run time, so keep it for Q&A. If the terminal misbehaves, add `--fast` or play `demo/CMPE 253 Demo- 2026-11-21 13-40-26.mov`, but I could not read that video's length, so watch it once first. The demo needs `data/`, `models/` and `results/probe1_traces.json`, which are untracked.
 
+
+**Likely questions**
+
+**Q1. Is the demo live or scripted?**
+
+It replays a real mutation trace from Probe 1 and scores it with the trained models and the real detector code. The pauses between sections are scripted, and the trace is fixed, so it is the same campaign every time.
+
+**Q2. Why this particular campaign?**
+
+It is seed index 1, which the slide's commands pass explicitly (`run_demo.py` itself defaults to 0), an evading logistic regression campaign that reaches allow at query 34. It is faster than the median of 56.5, so it is one example and not a typical case.
+
+**Q3. Why do the rotating-IP numbers match the single-IP run?**
+
+The rotating run replays the same queries with a new IP each time, so the content is identical. The informative part is that the per-IP view goes blind.
+
 ---
 
 ## Slide 18: Closing (0:30)
@@ -335,6 +618,21 @@ Use belts and braces. One layer scores each request, one watches for patterns, a
 **Show it this way**
 
 Hold up two fingers for the two questions from slide 5 and say the answers: yes they can get in, and yes we can see them coming, until they slow down and add junk.
+
+
+**Likely questions**
+
+**Q1. What is the contribution?**
+
+A measured offline audit of three model families, a stateful detector evaluated by how many queries of warning it gives, and a control mapping. The detector idea follows the stateful query-probing principle in PRADA, which the report cites. I did not run a broader prior-art search, so I do not claim the idea is new.
+
+**Q2. What would you do next?**
+
+Measure TC-3 with a real rule and a false-positive rate on benign traffic, tune on a separate holdout, and try other attack tools such as SQLMap.
+
+**Q3. Which result are you most sure of?**
+
+The Probe 1 tradeoff between clean accuracy and resistance, since it holds across 750 campaigns. I am least sure of the zero false alarm result, because the benign traffic is simulated.
 
 ---
 
@@ -361,5 +659,7 @@ Hold up two fingers for the two questions from slide 5 and say the answers: yes 
 - Slide 16 says TC-1 and TC-3 "close adaptive gaps", and the closing slide lists the SQL parser fallback beside measured work. Say "proposed" out loud on both, because only the detector was measured.
 - The slide 12 point that all 50 evaders are logistic regression is the first thing a hostile reviewer will find. Say it before they do.
 - Slide 14 scores after controls are judgments. Say so.
+- Check the ATLAS technique IDs on slide 8 against atlas.mitre.org. They match the report, but I could not reach the site to confirm.
+- The simulated attacker reads the numeric score, which a real attacker would not see. Say so if asked about the 56.5 queries.
 - `presentation_outline.md` still describes the old 14-slide deck, so do not use it for timing.
 - Run a timed rehearsal. The budget above is an estimate. Only the demo timings were measured.
