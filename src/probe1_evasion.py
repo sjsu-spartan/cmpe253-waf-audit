@@ -68,7 +68,7 @@ DEFAULT_FIGURES_DIR = PROJECT_ROOT / "figures"
 
 DEFAULT_MUTATION_SEEDS = [0, 1, 2, 3, 4]
 DEFAULT_MAX_ROUNDS = 20
-DEFAULT_CANDIDATES_PER_ROUND = 2
+DEFAULT_CANDIDATES_PER_ROUND = 4
 
 MODEL_DISPLAY_LABELS: Dict[str, str] = {
     "logistic_regression": "Logistic Regression (L2)",
@@ -943,7 +943,7 @@ def parse_args(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
         "--candidates-per-round",
         type=int,
         default=DEFAULT_CANDIDATES_PER_ROUND,
-        help="Candidate perturbations evaluated per round (default: 2).",
+        help="Candidate perturbations evaluated per round (default: 4).",
     )
     parser.add_argument(
         "--models",

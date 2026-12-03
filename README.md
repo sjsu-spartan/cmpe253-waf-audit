@@ -69,13 +69,19 @@ project/
 
 ## End-to-End Execution Order
 
-Set `PYTHON=/Users/sp1ffygeek/venvs/nanolm/bin/python` (or your local Python 3.10+ environment with `requirements.txt` installed) and run from the `project/` directory:
+Create a repo-local virtual environment (Python 3.12 or newer, because `requirements.txt` pins numpy 2.5.x) and run everything from the `project/` directory:
 
 ```bash
-export PYTHON=/Users/sp1ffygeek/venvs/nanolm/bin/python
+uv venv .venv --python 3.12
+uv pip install --python .venv/bin/python -r requirements.txt
+export PYTHON=.venv/bin/python
+```
 
+`.venv/` is gitignored. `demo/run_waf_audit.sh` creates this environment automatically if it is missing, but it still needs the data, models, and results from steps 1 to 5 below.
+
+```bash
 # 1. Download & preprocess CSIC 2010 (deduplicated 70/15/15 split, seed=42)
-$PYTHON src/download_csic.py
+$PYTHON src/download_csic.py   # if Python fails with CERTIFICATE_VERIFY_FAILED, fetch the 3 files with curl into data/raw/ (URLs are in src/download_csic.py)
 $PYTHON src/preprocess_csic.py
 
 # 2. Generate and sqlparse-validate the 50 SQLi benchmark seeds
@@ -84,7 +90,7 @@ $PYTHON src/sqli_seeds.py
 # 3. Train surrogate ML WAF classifiers (LR, RF, GBDT) and score baseline & seeds
 $PYTHON src/train_surrogates.py
 
-# 4. Run Probe 1: Adversarial SQLi Mutation Stress Test (50 seeds x 5 random seeds x 20 rounds)
+# 4. Run Probe 1: Adversarial SQLi Mutation Stress Test (50 seeds x 5 random seeds x 20 rounds, 4 candidates per round)
 $PYTHON src/probe1_evasion.py
 
 # 5. Run Probe 2: Stateful Sliding-Window Telemetry Benchmark, Benign FPR & 2D Sweep
@@ -103,6 +109,9 @@ $PYTHON -m pytest tests/ -v
 $PYTHON demo/run_demo.py --model logistic_regression --seed-idx 0
 $PYTHON demo/run_demo.py --model random_forest --seed-idx 2 --proxy-rotation
 
+# 9b. Run the 4-act WAF audit workbench (needs data/, models/, results/probe1_traces.json)
+./demo/run_waf_audit.sh --fast   # ~18 sec dry run; omit --fast for full pacing (~3.5 min)
+
 # 10. Compile the Final Report LaTeX scaffold (verify zero errors; do not track PDFs in git)
 cd report && /opt/homebrew/bin/tectonic final_report_scaffold.tex
 ```
@@ -110,5 +119,5 @@ cd report && /opt/homebrew/bin/tectonic final_report_scaffold.tex
 To lock exact environment versions into `requirements.txt` after installing:
 
 ```bash
-$PYTHON -m pip freeze | grep -iE '^(numpy|pandas|scikit-learn|scipy|joblib|matplotlib|sqlparse|pytest)==' > requirements.txt
+uv pip freeze --python .venv/bin/python | grep -iE '^(numpy|pandas|scikit-learn|scipy|joblib|matplotlib|sqlparse|pytest)==' > requirements.txt
 ```
