@@ -1,6 +1,6 @@
 # CMPE 253 Presentation: Speaker Notes
 
-Deck: `slides/Governance Audit and Stateful Telemetry of ML WAF.pdf` (18 slides). Presenter: Pramod Yadav. Target length: 12 to 15 minutes. The estimate below is 15:00.
+Deck: `slides/Governance Audit and Stateful Telemetry of ML WAF.pdf` (18 slides). Presenter: Pramod Yadav. Target length: 12 to 15 minutes. The estimate below is 15:10.
 
 Each slide has three parts. **Say** is a script written the way you would speak it, so read it aloud as written. **ELI5** is the same idea in everyday terms. **Show it this way** is an easier way to get the point across, such as a gesture, a whiteboard sketch, or one sentence to say before you move on. These notes follow the text on the slides and the files in `results/`. They do not describe the charts.
 
@@ -30,18 +30,18 @@ A website has a robot guard that gives every visitor a score. I made a copy of t
 | 4 | System architecture | 0:50 | 2:50 |
 | 5 | Scope and research questions | 0:50 | 3:40 |
 | 6 | Dataset hygiene | 0:45 | 4:25 |
-| 7 | Surrogates and probe design | 0:50 | 5:15 |
-| 8 | MITRE ATLAS threat mapping | 0:40 | 5:55 |
-| 9 | Clean baselines | 0:40 | 6:35 |
-| 10 | Probe 1 mutation results | 0:45 | 7:20 |
-| 11 | Probe 1 edit distance and query cost | 0:45 | 8:05 |
-| 12 | Probe 2 stateful telemetry | 1:05 | 9:10 |
-| 13 | Sensitivity sweep and adaptive limit | 1:00 | 10:10 |
-| 14 | Risk map | 0:45 | 10:55 |
-| 15 | Control stack | 0:45 | 11:40 |
-| 16 | Validity and conclusions | 0:45 | 12:25 |
-| 17 | Live demo (two runs at `--delay 1.0`, about 72 s of runtime) | 2:05 | 14:30 |
-| 18 | Closing | 0:30 | 15:00 |
+| 7 | Surrogates and probe design | 1:00 | 5:25 |
+| 8 | MITRE ATLAS threat mapping | 0:40 | 6:05 |
+| 9 | Clean baselines | 0:40 | 6:45 |
+| 10 | Probe 1 mutation results | 0:45 | 7:30 |
+| 11 | Probe 1 edit distance and query cost | 0:45 | 8:15 |
+| 12 | Probe 2 stateful telemetry | 1:05 | 9:20 |
+| 13 | Sensitivity sweep and adaptive limit | 1:00 | 10:20 |
+| 14 | Risk map | 0:45 | 11:05 |
+| 15 | Control stack | 0:45 | 11:50 |
+| 16 | Validity and conclusions | 0:45 | 12:35 |
+| 17 | Live demo (two runs at `--delay 1.0`, about 72 s of runtime) | 2:05 | 14:40 |
+| 18 | Closing | 0:30 | 15:10 |
 
 To reach 12 minutes, give slides 4, 6, 8, 14 and 15 one or two sentences each and run only the first demo scenario. If you are running long, the same cuts work. Protect slides 10, 12 and 13, because they hold the results.
 
@@ -241,11 +241,11 @@ They were curated for this project across six attack categories and checked with
 
 ---
 
-## Slide 7: Surrogates and probe design (0:50)
+## Slide 7: Surrogates and probe design (1:00)
 
 **Say**
 
-Now, how did the experiments work? There are three steps. Step one. I built three practice firewalls. They're logistic regression, a random forest, and gradient boosted trees. Each gives a score from 1 to 99. Step two is the attack. A script rewrites each SQL injection for up to 20 rounds. Each round it tries four versions and keeps the one with the best score. I ran 750 of these campaigns, and every rewritten query still counted as valid SQL. Step three is the defender. It keeps the last 60 seconds of requests, up to 20. It sounds the alarm when at least five pairs of requests overlap by 85 percent or more. It tracks by IP address, and by page plus a TLS fingerprint called JA4.
+This slide shows how I built the experiment. Don't worry about the small print. There are three stages, left to right. Stage one is the target. I trained three practice firewalls on public data. They stand in for the real one. Each reads a request and gives it a score from 1 to 99, the same scale Cloudflare uses. Stage two is the attacker. It's a script that takes a SQL injection and rewrites it. Each round, it makes four new versions, scores them, and keeps the best one. It repeats that for up to 20 rounds. I ran this on 50 different attacks, five times each, against all three models. That's 750 attack runs. Stage three is the defender. It watches the last minute of traffic. If five or more pairs of requests are nearly identical, it sounds an alarm. The next slides show what that looks like.
 
 **ELI5**
 
@@ -253,20 +253,32 @@ First I built three practice guards. Then a pretend attacker rewrote a dangerous
 
 **Show it this way**
 
-Draw three boxes on the board, labeled guards, attacker, and watcher. Tick each one off as you say it.
+Draw three boxes on the board in a row: target, attacker, defender. Put an arrow from the attacker to the target, and an eye on the defender watching the arrow. Tell the room to ignore the small print on the slide, then say one sentence per box. The numbers on the slide only matter in one place: 50 attacks times 5 runs times 3 models is 750.
 
 
 **Likely questions**
 
-**Q1. Why these three models?**
+**Q1. What do the terms on the slide mean: TF-IDF, L2 LR, RF, GBDT, deque?**
+
+TF-IDF is how a request becomes numbers: it counts short runs of characters and gives more weight to unusual ones. L2 LR is logistic regression, a simple model that adds up evidence for and against. RF is a random forest and GBDT is gradient boosted trees, two models made of many small decision trees. A deque is just the rolling list of recent requests that the defender keeps. You can say "my three models and a rolling list" and skip the labels.
+
+**Q2. What do "word_and_char3" and "J >= 0.85" mean?**
+
+Word_and_char3 means each request is turned into its words plus every run of three characters. J is the overlap score between two requests, from 0 for nothing shared to 1 for identical, and 0.85 means they share at least 85 percent. The cap of 20 means the defender remembers at most 20 requests at a time.
+
+**Q3. What is JA4?**
+
+A fingerprint of how a client sets up its encrypted connection. Requests from the same tool tend to share it even when the IP address changes. That is why grouping by page plus JA4 still links an attacker who rotates addresses.
+
+**Q4. Why these three models?**
 
 They cover a linear model and two tree ensembles, so I can compare model families. They are stand-ins, and I do not claim any of them matches Cloudflare's model.
 
-**Q2. How does the simulated attacker pick its next query?**
+**Q5. How does the simulated attacker pick its next query?**
 
 Each round it makes 4 mutated candidates, scores them with the model, and keeps the highest-scoring one. That uses the numeric score, which a real attacker would not see from a block page, so my attacker is stronger than a decision-only attacker and the query counts are likely lower than that attacker would need.
 
-**Q3. Do the results depend on the 4 candidates per round?**
+**Q6. Do the results depend on the 4 candidates per round?**
 
 Yes. In a run I did with 2 candidates per round, logistic regression's block bypass was 33.6 percent and its allow bypass 4.8 percent, against 64.0 and 20.0 percent at 4. The reported numbers are for 4, and they are not a fixed property of the models.
 
