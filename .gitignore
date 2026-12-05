@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+data/raw/
+data/csic_*.csv
+models/
+results/probe1_traces.json
+demo/*.mov
+*.aux
+*.log
+*.bbl
+*.blg
+*.out
+*.toc
