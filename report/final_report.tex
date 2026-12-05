@@ -2,8 +2,10 @@
 
 % CMPE 253 Track A Final Report (Single-Column, Double-Spaced, 12pt Times New Roman)
 % Complete report with 12 verified dataset/empirical/governance LaTeX tables,
-% 7 verified 300-DPI figures, and 20 verified BibTeX references.
+% 7 verified 300-DPI figures, 20 verified BibTeX references in ascending order,
+% and an Appendix with pseudocode and public repository provenance.
 
+\usepackage[T1]{fontenc}
 \usepackage{mathptmx}
 \usepackage{amsmath,amsfonts}
 \usepackage{array}
@@ -12,6 +14,7 @@
 \usepackage{ragged2e}
 \usepackage{graphicx}
 \usepackage{url}
+\usepackage[hidelinks]{hyperref}
 \usepackage{cite}
 \usepackage{setspace}
 \usepackage{geometry}
@@ -28,23 +31,35 @@
 }
 
 \doublespacing
-\setlist{itemsep=1pt, parsep=0pt, topsep=3pt}
-\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
-\setlength{\floatsep}{6pt plus 2pt minus 2pt}
-\setlength{\intextsep}{7pt plus 2pt minus 2pt}
-\setlength{\abovecaptionskip}{3pt}
-\setlength{\belowcaptionskip}{2pt}
-\renewcommand{\arraystretch}{0.90}
+\setlist{itemsep=2pt, parsep=0pt, topsep=4pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\setlength{\belowcaptionskip}{4pt}
+\renewcommand{\arraystretch}{0.95}
 \renewcommand{\topfraction}{0.92}
 \renewcommand{\bottomfraction}{0.85}
 \renewcommand{\textfraction}{0.05}
 \renewcommand{\floatpagefraction}{0.8}
 
+% Enforce 16pt project title, 14pt section titles, and 12pt subsection titles
+% in Times New Roman, matching Dr. Bhaskar's formatting specification.
+\makeatletter
+\renewcommand{\@IEEEsectpunct}{.\ \,}
+\def\section{\@startsection{section}{1}{\z@}{2.0ex plus 0.8ex minus 0.4ex}%
+  {1.0ex plus 0.4ex}{\centering\normalfont\fontsize{14}{17}\selectfont\bfseries}}
+\def\subsection{\@startsection{subsection}{2}{\z@}{1.6ex plus 0.6ex minus 0.3ex}%
+  {0.7ex plus 0.3ex}{\normalfont\fontsize{12}{15}\selectfont\bfseries\itshape}}
+\def\subsubsection{\@startsection{subsubsection}{3}{\z@}{1.2ex plus 0.4ex minus 0.2ex}%
+  {0.4ex plus 0.2ex}{\normalfont\fontsize{12}{15}\selectfont\itshape}}
+\makeatother
+
 \newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\RaggedRight\arraybackslash}X}
 
 \newcommand{\includefigure}[3]{%
-  \begin{figure}[htbp]
+  \begin{figure}[H]
     \centering
     \includegraphics[width=0.72\textwidth]{#1}%
     \caption{#2}
@@ -54,20 +69,25 @@
 
 \begin{document}
 
-\title{Governance Audit and Stateful Telemetry Threat Mapping of Cloudflare Machine Learning Web Application Firewall}
+\title{\fontsize{16}{20}\selectfont\bfseries Governance Audit and Stateful Telemetry Threat Mapping of Cloudflare Machine Learning Web Application Firewall}
 
-\author{Pramod Yadav\\
+\author{\normalfont\fontsize{12}{15}\selectfont
+Pramod Kumar Yadav\\
 Department of Computer Engineering, San Jos\'e State University\\
 San Jos\'e, CA 95192, USA\\
 Email: pramod.yadav@sjsu.edu\\
-CMPE 253 Track A: Governance Audit and Threat Mapping (Final Report)}
+CMPE 253 Track A: Governance Audit and Threat Mapping (Final Report)\\
+Code and Artifacts: \url{https://github.com/sjsu-spartan/cmpe253-waf-audit}}
 
 \maketitle
 
 \begin{abstract}
-\singlespacing
+\normalfont\fontsize{12}{24}\selectfont
 \textbf{\emph{This project audits Cloudflare's machine learning Web Application Firewall (WAF Attack Score, 1 to 99) against MITRE ATLAS, NIST AI RMF 1.0, and PCI-DSS v4.0. Working strictly offline on deduplicated CSIC 2010 HTTP logs (34,585 unique requests from 97,065 raw records after removing 4,014 header-conflict rows and 58,466 duplicates), we train three character n-gram TF-IDF surrogates (Logistic Regression AUPRC 0.9920, Random Forest 0.9847, GBDT 0.9802) that initially block all 50 curated SQL injection seeds. Under 20 rounds of syntax-preserving mutation across five random seeds, Logistic Regression sees 64.0\% Auto-Block bypass and 20.0\% Allow bypass (median 56.5 queries, Levenshtein distance 0.854), Random Forest loses 79.6\% of Auto-Blocks without crossing Allow, and GBDT holds 2.0\% Block bypass at lower clean recall (0.8466). Because black-box search takes dozens of probes, a 60-second sliding-window Jaccard detector ($J \ge 0.85$, at least five pairs) with cross-IP (URI, JA4) grouping catches 100.0\% of evading campaigns at median Query 11.0 (+47.0 queries lead time; +45.5 at 8 to 12\,s pacing) while recovering from per-IP failure (0.0\%) under rotating proxies. Benign false alarms stay at 0.000\% across 500 browsing sessions (7,522 requests) and 200 single-endpoint burst sessions (2,849 requests). Adding six random nonce parameters at 5.0\,s or slower pacing drops Jaccard catch to 26.0\% to 30.0\%, showing why stateful telemetry must be layered with RFC normalization and SQL AST fallback.}}
 \end{abstract}
+
+\vspace{0.5em}
+\noindent\textbf{\emph{Keywords:}} Adversarial Machine Learning, Web Application Firewall, SQL Injection Evasion, Stateful Telemetry, Jaccard Similarity, JA4 Fingerprinting, MITRE ATLAS, NIST AI RMF, PCI-DSS v4.0.
 
 % ==============================================================================
 \section{Introduction}
@@ -91,7 +111,20 @@ This report audits Cloudflare's ML WAF architecture under Track A (Governance Au
 Answering both questions connects offline evasion testing directly to governance controls under NIST AI RMF 1.0 \cite{nist2023airmf,vassilev2024aml} and PCI-DSS v4.0 \cite{pcidss2022v4}.
 
 % ==============================================================================
-\section{System Architecture, Audit Scope, and Evidence Inventory}
+\section{Literature Review}
+\label{sec:lit_review}
+% ==============================================================================
+
+Web application defense has evolved across three overlapping phases: signature-based filtering, stateless machine learning classification, and adversarial stress testing paired with stateful monitoring. Traditional rule engines such as the OWASP ModSecurity Core Rule Set rely on hand-crafted regular expressions that enforce deterministic syntax matching \cite{owasp2022crs}, yet static signatures struggle to keep pace with obfuscated payloads and impose ongoing rule-tuning overhead \cite{kruegel2003anomaly,hkj2023waf}. Early anomaly-based web intrusion detection by Kruegel and Vigna \cite{kruegel2003anomaly} established that statistical feature models built from query length, character distribution, and token structure can flag previously unseen attacks. Commercial edge providers subsequently operationalized supervised classifiers inside reverse proxies, exemplified by Cloudflare's WAF Attack Score (mapping character n-gram features to a 1 to 99 risk scale) \cite{cloudflare2021attackscore} and Bot Management telemetry combining behavioral heuristics with JA3/JA4 TLS client fingerprinting \cite{cloudflare2024botmgmt}.
+
+Despite high accuracy on clean traffic, statistical web classifiers inherit well-documented evasion vulnerabilities \cite{biggio2018wild}. McCarthy et al. \cite{mccarthy2022survey} surveyed functionality-preserving adversarial perturbations in cybersecurity, emphasizing that discrete network and application payloads must satisfy strict parser validity rather than continuous norm bounds. For SQL injection, Appelt et al. \cite{appelt2014sqli} formalized automated grammar-preserving mutation operators for software testing, which Valenza et al. \cite{valenza2020wafamole} adapted in WAF-A-MoLE to defeat ML-based WAFs via iterative hill-climbing over comment injection, case swapping, whitespace substitution, and tautology rewriting. Subsequent research extended these search strategies: Amouei et al. \cite{amouei2022rat} applied reinforcement learning in RAT to reduce query budgets, and Qu et al. \cite{qu2024advsqli} demonstrated in AdvSQLi that structural grammar mutations evade commercial WAF-as-a-Service deployments. To counter these attacks at training time, Floris et al. \cite{floris2025modsec} proposed ModSec-AdvLearn, integrating domain-constrained adversarial examples into model training to harden SQLi classifiers.
+
+Because production WAFs expose only discrete block, challenge, or allow outcomes rather than model gradients, practical adversaries rely on black-box query feedback \cite{papernot2017blackbox,tramer2016stealing}. Tram\`er et al. \cite{tramer2016stealing} and Papernot et al. \cite{papernot2017blackbox} demonstrated that iterative query sequences leak decision boundaries even under label-only API access. Observing that iterative probing leaves temporal correlations across requests, Juuti et al. \cite{juuti2019prada} introduced PRADA, which tracks inter-query feature distances within stateful windows to detect model extraction against deep neural networks. However, prior WAF evasion studies \cite{valenza2020wafamole,amouei2022rat,qu2024advsqli} evaluate candidate payloads independently and omit stateful sequence analysis, leaving open how early sliding-window token similarity and cross-IP fingerprint correlation can intercept black-box SQLi mutation loops.
+
+Evaluating both stateless evasion and stateful countermeasures reproducibly requires transparent benchmark data and structured risk governance. The CSIC 2010 HTTP dataset \cite{torrano2010csic} remains a widely used public corpus of normal and anomalous e-commerce HTTP requests, though careful canonicalization and deduplication are needed to prevent label leakage across train and test splits. On the governance side, the MITRE ATLAS matrix \cite{mitre2024atlas} catalogs adversarial ML tactics and techniques (such as ML-enabled evasion, boundary extraction, and denial of ML service), while NIST AI RMF 1.0 \cite{nist2023airmf} and NIST AI 100-2e2023 \cite{vassilev2024aml} specify organizational risk tolerances and adversarial testing practices, complementing PCI-DSS v4.0 \cite{pcidss2022v4} web-application protection and audit logging mandates.
+
+% ==============================================================================
+\section{System Model, Architecture, and Audit Scope}
 \label{sec:arch}
 % ==============================================================================
 
@@ -100,7 +133,7 @@ Cloudflare WAF operates as an edge-deployed reverse proxy inspecting ingress HTT
 
 The pipeline processes requests through five sequential phases:
 \begin{enumerate}
-  \item \textbf{Ingestion}: Anycast edge proxies parse raw HTTP headers, query strings, and POST bodies, extracting client metadata including TLS fingerprints (JA3/JA4) and IP reputation.
+  \item \textbf{Ingestion}: Anycast edge proxies parse raw HTTP headers, query strings, and POST bodies, extracting client metadata including TLS fingerprints (JA3/JA4) \cite{cloudflare2024botmgmt} and IP reputation.
   \item \textbf{Tokenization}: The feature engine extracts character n-grams (ranges 2 to 5), calculates token frequencies, and analyzes character entropy.
   \item \textbf{Inference}: Supervised machine learning classifiers score request threat probability from 1 to 99.
   \item \textbf{Decision Gateway}: Three enforcement tiers govern action: Auto-Block (HTTP 403) for scores below 20, Managed Challenge (CAPTCHA verification) for scores between 20 and 50, and Allow for scores exceeding 50 \cite{cloudflare2021attackscore}.
@@ -118,7 +151,7 @@ All experiments run offline on local compute using surrogate classifiers and pub
 We model a black-box adversary who lacks access to model architecture, feature weights, or training data. The adversary can submit arbitrary HTTP requests, observe discrete enforcement responses (such as HTTP 200, 403, or Managed Challenge), rotate source IPs across residential proxies, and generate automated syntax-preserving payload mutations. In Benchmark D (Section~\ref{sec:probe2}), we further evaluate a Kerckhoffs-aware adaptive adversary who knows the stateful detector thresholds ($W = 60$\,s, $\text{MAX\_REQ} = 20$, $J \ge 0.85$) and injects random query nonce parameters under sub-cap pacing.
 
 \subsection{Evidence Inventory and Public Documentation Gaps}
-Table~\ref{tab:evidence_inventory} catalogs the public technical documentation, standards, and peer-reviewed literature supporting the claims in this audit, keeping vendor disclosures strictly separate from academic evidence.
+Every architectural assumption and compliance claim in this audit is anchored to verifiable external material rather than inferred proprietary internals. Table~\ref{tab:evidence_inventory} catalogs the eleven public technical articles, regulatory standards, and peer-reviewed studies supporting our system model, keeping vendor disclosures strictly separate from academic evidence. Each entry maps a source identifier (DOC-01 through DOC-11) to the concrete claim it substantiates and the section where it is evaluated.
 
 \input{tables/tab_evidence_inventory}
 
@@ -156,9 +189,11 @@ Risk scoring applies anchored 5-point qualitative scales with standardized 4-tie
 \end{itemize}
 
 \subsection{Risk Register Matrix and Risk Heat Map}
-Table~\ref{tab:risk_register} details the six audited risks (R1 to R6), initial $L \times I$ ratings, proposed layered controls, residual risk scores, and observable operational evidence signals. Fig.~\ref{fig:risk_heatmap} visualizes each Initial to Residual risk transition across the $5 \times 5$ matrix.
+Using the anchored scales defined above, we evaluate six operational risks spanning payload evasion, distributed boundary probing, parser mismatch, benign challenge friction, client fingerprint spoofing, and concept drift. Table~\ref{tab:risk_register} details each audited risk (R1 to R6) with its initial $L \times I$ rating, proposed layered technical and organizational controls, residual risk score, and observable monitoring signal.
 
 \input{tables/tab_risk_register}
+
+To visualize how the proposed control stack shifts overall exposure across the $5 \times 5$ matrix, Fig.~\ref{fig:risk_heatmap} plots each Initial-to-Residual transition for R1 through R6. Every risk moves out of the Critical and High bands into Medium or Low residual bands once stateless ML scoring is paired with RFC canonicalization, stateful telemetry, and SQL AST fallback.
 
 \includefigure{../figures/fig_risk_heatmap.png}{Track A 5$\times$5 Likelihood $\times$ Impact ($L \times I$) Risk Heat Map Showing Initial to Residual Risk Reduction Across R1 to R6.}{fig:risk_heatmap}
 
@@ -170,7 +205,7 @@ Table~\ref{tab:risk_register} details the six audited risks (R1 to R6), initial 
 \subsection{CSIC 2010 Dataset Hygiene and Curated SQLi Seed Corpus}
 Table~\ref{tab:dataset_profile} documents the full dataset pipeline built from the three raw CSIC 2010 HTTP files \cite{torrano2010csic} (97,065 total raw HTTP requests: 36,000 normal train, 36,000 normal test, and 25,065 anomalous test). Canonicalizing each request to method, endpoint, URL-decoded query string, and POST body revealed 4 static \texttt{caracteristicas.jsp?id=1/2} payloads appearing with both benign and anomalous labels (4,014 raw rows total; anomalous fraction 0.1\% to 0.6\%) because their CSIC 2010 anomalies reside exclusively in stripped HTTP headers or cookies. Removing these 4,014 conflicting rows and 58,466 exact duplicates prior to splitting yielded 34,585 unique requests (18,636 benign, 15,949 anomalous; 46.12\% anomalous), split deterministically into 70\% train (24,209), 15\% validation (5,188), and 15\% held-out test (5,188) with \texttt{DATA\_SEED = 42} and zero train/val/test string overlap verified programmatically.
 
-For Probe 1, we curated 50 distinct executable SQL injection payloads spanning 6 attack categories (\texttt{tautology}: 9, \texttt{union\_select}: 9, \texttt{boolean\_blind}: 8, \texttt{time\_blind}: 8, \texttt{error\_based}: 8, \texttt{stacked\_comment}: 8) grounded in OWASP ModSecurity CRS test patterns \cite{owasp2022crs}, mapped onto CSIC 2010 endpoints and validated with \texttt{sqlparse}.
+For Probe 1, we curated 50 distinct executable SQL injection payloads spanning 6 attack categories (\nolinkurl{tautology}: 9, \nolinkurl{union_select}: 9, \nolinkurl{boolean_blind}: 8, \nolinkurl{time_blind}: 8, \nolinkurl{error_based}: 8, \nolinkurl{stacked_comment}: 8) grounded in OWASP ModSecurity CRS test patterns \cite{owasp2022crs}, mapped onto CSIC 2010 endpoints and validated with \texttt{sqlparse}.
 
 \input{tables/tab_dataset_profile}
 
@@ -183,16 +218,16 @@ All three surrogate estimators share a character n-gram TF-IDF vectorizer (chara
 with enforcement tiers $< 20$ (Auto-Block), $20$ to $50$ (Managed Challenge), and $> 50$ (Allow / Evaded).
 
 \subsection{Clean Holdout Baseline Performance}
-Table~\ref{tab:baseline_results} and Fig.~\ref{fig:baseline_roc_pr} report held-out classification performance across the 5,188 deduplicated CSIC 2010 test requests with 1,000-resample 95\% percentile bootstrap confidence intervals. L2-regularized Logistic Regression achieves the highest clean recall (0.9227, 95\% CI [0.9116, 0.9343]), F1-score (0.9527, [0.9464, 0.9591]), and AUPRC (0.9920, [0.9899, 0.9940]) at a false-positive rate of 0.0122, clearing all initial clean baseline targets. GBDT reaches the highest precision (0.9936, [0.9897, 0.9966]) and lowest FPR (0.0046) at a lower recall of 0.8466 (AUPRC 0.9802), while Random Forest records precision 0.9814, recall 0.8378, F1 0.9039, and AUPRC 0.9847.
-
-Before running any adversarial mutations, we scored all 50 curated SQL injection seeds wrapped into CSIC 2010 HTTP templates using Eq.~(\ref{eq:attack_score}). All three surrogates classify 50 of 50 unperturbed seeds inside the Auto-Block tier ($< 20$), with mean initial Attack Scores of 1.13 for Logistic Regression (range 1.00 to 1.83), 3.75 for Random Forest (range 1.00 to 7.05), and 3.42 for GBDT (range 1.53 to 7.35). Every subsequent threshold crossing in Probe 1 therefore represents genuine adversarial degradation from a 100\% initial block baseline.
+Table~\ref{tab:baseline_results} reports held-out classification performance across the 5,188 deduplicated CSIC 2010 test requests with 1,000-resample 95\% percentile bootstrap confidence intervals. L2-regularized Logistic Regression achieves the highest clean recall (0.9227, 95\% CI [0.9116, 0.9343]), F1-score (0.9527, [0.9464, 0.9591]), and AUPRC (0.9920, [0.9899, 0.9940]) at a false-positive rate of 0.0122, clearing all initial clean baseline targets. GBDT reaches the highest precision (0.9936, [0.9897, 0.9966]) and lowest FPR (0.0046) at a lower recall of 0.8466 (AUPRC 0.9802), while Random Forest records precision 0.9814, recall 0.8378, F1 0.9039, and AUPRC 0.9847.
 
 \input{tables/tab_baseline_results}
+
+Before running any adversarial mutations, we scored all 50 curated SQL injection seeds wrapped into CSIC 2010 HTTP templates using Eq.~(\ref{eq:attack_score}). All three surrogates classify 50 of 50 unperturbed seeds inside the Auto-Block tier ($< 20$), with mean initial Attack Scores of 1.13 for Logistic Regression (range 1.00 to 1.83), 3.75 for Random Forest (range 1.00 to 7.05), and 3.42 for GBDT (range 1.53 to 7.35). Every subsequent threshold crossing in Probe 1 therefore represents genuine adversarial degradation from a 100\% initial block baseline, while Fig.~\ref{fig:baseline_roc_pr} illustrates the full Precision-Recall and ROC curves across the three models on the held-out split.
 
 \includefigure{../figures/fig_baseline_roc_pr.png}{Clean Holdout Precision-Recall and ROC Curves Across Logistic Regression, Random Forest, and GBDT Surrogates on Deduplicated CSIC 2010.}{fig:baseline_roc_pr}
 
 % ==============================================================================
-\section{Probe 1 Results: Adversarial SQLi Mutation Stress Test}
+\section{Simulation Results: Probe 1 Adversarial SQLi Mutation Stress Test}
 \label{sec:probe1}
 % ==============================================================================
 
@@ -200,22 +235,24 @@ Before running any adversarial mutations, we scored all 50 curated SQL injection
 Our local mutation engine reproduces the six grammar-preserving SQLi operators from Valenza et al. \cite{valenza2020wafamole} and Appelt et al. \cite{appelt2014sqli}: keyword case randomization, whitespace substitution, inline comment injection (\texttt{/**/}, \texttt{/*!50000...*/}), cumulative benign comment padding (appending e-commerce vocabulary from normal CSIC traffic into SQL comments), tautology replacement, and logical invariant padding. Every candidate passes \texttt{sqlparse} structural validity verification before querying the local surrogate. For each of the 3 models $\times$ 50 SQLi seeds $\times$ 5 independent random seeds (\texttt{0..4}, 750 campaigns total), greedy black-box hill-climbing evaluates 4 candidates per round for up to 20 rounds (stopping early once Attack Score $> 50$) while logging every query chronologically for Probe 2.
 
 \subsection{Empirical Evasion Rates, Model Tradeoffs, and Category Breakdown}
-Table~\ref{tab:probe1_results} and Fig.~\ref{fig:probe1_evasion_curves} summarize Probe 1 across all 750 campaigns (100.0\% of logged queries passed \texttt{sqlparse} checks). The numbers answer RQ1 with a clear tradeoff between clean recall and mutation resistance across classifier families. Logistic Regression had the best clean AUPRC (0.9920), yet it suffers 64.0\% $\pm$ 3.7\% Auto-Block bypass ($\ge 20$) and 20.0\% $\pm$ 5.3\% full Allow bypass ($> 50$, 50 campaigns across five seeds). Because a linear TF-IDF model sums feature weights additively, stacking normal e-commerce words inside SQL comments steadily pushes the logit past both thresholds. Random Forest loses even more Auto-Block coverage at 79.6\% $\pm$ 8.4\%, dumping blocked traffic into Managed Challenges (CAPTCHA friction and analyst noise), though 0.0\% of campaigns reach Allow (highest score 29.5). GBDT resists comment padding almost entirely (2.0\% $\pm$ 0.0\% Block bypass, 0.0\% Allow bypass) because boosted splits key on persistent SQL syntax tokens, at the cost of lower clean recall (0.8466 vs. 0.9227 for Logistic Regression).
-
-Edit distances turned out much larger than we initially expected. Rather than slipping past the classifier with tiny lexical edits (normalized Levenshtein near 0.18), Allow-tier evasions on Logistic Regression average 0.854 $\pm$ 0.083 normalized Levenshtein distance (Fig.~\ref{fig:probe1_edit_distance}, Panel A) because comment padding stretches short payloads several-fold to outweigh malicious n-grams. Finding a working Allow payload under black-box search takes a median of 14.5 rounds and 56.5 sequential queries (IQR 42.8 to 69.8; Fig.~\ref{fig:probe1_edit_distance}, Panel B). That 56-query search trail is what Probe 2 targets.
-
-Table~\ref{tab:probe1_categories} breaks evasion down across the six SQLi categories. On Logistic Regression, \texttt{union\_select} (40.0\% Allow, 84.4\% Block) and \texttt{error\_based} (35.0\% Allow, 82.5\% Block) bypass most often, followed by \texttt{time\_blind} (20.0\% Allow), \texttt{tautology} (11.1\% Allow), and \texttt{stacked\_comment} (10.0\% Allow). Boolean-blind payloads are the hardest to hide (2.5\% Allow, 35.0\% Block, median 78.0 queries) because nested function tokens (\texttt{ASCII}, \texttt{SUBSTR}, \texttt{LENGTH}) keep strong negative weights under character n-gram scoring. Random Forest loses Auto-Block coverage across every category (68.9\% to 87.5\%), while GBDT limits Block crossings to \texttt{tautology} (8.9\%) and \texttt{boolean\_blind} (2.5\%).
+Table~\ref{tab:probe1_results} summarizes Probe 1 across all 750 campaigns (100.0\% of logged queries passed \texttt{sqlparse} checks). The numbers answer RQ1 with a clear tradeoff between clean recall and mutation resistance across classifier families. Logistic Regression had the best clean AUPRC (0.9920), yet it suffers 64.0\% $\pm$ 3.7\% Auto-Block bypass ($\ge 20$) and 20.0\% $\pm$ 5.3\% full Allow bypass ($> 50$, 50 campaigns across five seeds). Because a linear TF-IDF model sums feature weights additively, stacking normal e-commerce words inside SQL comments steadily pushes the logit past both thresholds. Random Forest loses even more Auto-Block coverage at 79.6\% $\pm$ 8.4\%, dumping blocked traffic into Managed Challenges (CAPTCHA friction and analyst noise), though 0.0\% of campaigns reach Allow (highest score 29.5). GBDT resists comment padding almost entirely (2.0\% $\pm$ 0.0\% Block bypass, 0.0\% Allow bypass) because boosted splits key on persistent SQL syntax tokens, at the cost of lower clean recall (0.8466 vs. 0.9227 for Logistic Regression).
 
 \input{tables/tab_probe1_results}
 
-\input{tables/tab_probe1_categories}
+Fig.~\ref{fig:probe1_evasion_curves} plots the round-by-round cumulative Auto-Block ($\ge 20$) and Allow ($> 50$) bypass rates alongside mean Attack Score trajectories across all 20 mutation rounds. The trajectories confirm that Logistic Regression crosses both thresholds steadily over rounds 5 to 20, whereas Random Forest saturates inside the Managed Challenge band and GBDT remains flat near the Auto-Block floor.
 
 \includefigure{../figures/fig_probe1_evasion_curves.png}{Probe 1 Cumulative Auto-Block ($\ge 20$) and Allow ($> 50$) Bypass Rates and Mean Attack Score Trajectories Across 20 Mutation Rounds (50 Seeds $\times$ 5 Random Runs).}{fig:probe1_evasion_curves}
 
+Edit distances turned out much larger than we initially expected. Rather than slipping past the classifier with tiny lexical edits (normalized Levenshtein near 0.18), Allow-tier evasions on Logistic Regression average 0.854 $\pm$ 0.083 normalized Levenshtein distance (Fig.~\ref{fig:probe1_edit_distance}, Panel A) because comment padding stretches short payloads several-fold to outweigh malicious n-grams. Finding a working Allow payload under black-box search takes a median of 14.5 rounds and 56.5 sequential queries (IQR 42.8 to 69.8; Fig.~\ref{fig:probe1_edit_distance}, Panel B). That 56-query search trail is what Probe 2 targets.
+
 \includefigure{../figures/fig_probe1_edit_distance.png}{Distribution of Normalized Levenshtein Edit Distance and Cumulative Query Budget Required for Allow-Threshold Crossings ($> 50$).}{fig:probe1_edit_distance}
 
+Table~\ref{tab:probe1_categories} breaks evasion down across the six SQLi categories. On Logistic Regression, \texttt{union\_select} (40.0\% Allow, 84.4\% Block) and \texttt{error\_based} (35.0\% Allow, 82.5\% Block) bypass most often, followed by \texttt{time\_blind} (20.0\% Allow), \texttt{tautology} (11.1\% Allow), and \texttt{stacked\_comment} (10.0\% Allow). Boolean-blind payloads are the hardest to hide (2.5\% Allow, 35.0\% Block, median 78.0 queries) because nested function tokens (\texttt{ASCII}, \texttt{SUBSTR}, \texttt{LENGTH}) keep strong negative weights under character n-gram scoring. Random Forest loses Auto-Block coverage across every category (68.9\% to 87.5\%), while GBDT limits Block crossings to \texttt{tautology} (8.9\%) and \texttt{boolean\_blind} (2.5\%).
+
+\input{tables/tab_probe1_categories}
+
 % ==============================================================================
-\section{Probe 2 Results: Stateful Telemetry Detection and Stress Tests}
+\section{Simulation Results: Probe 2 Stateful Telemetry Detection and Stress Tests}
 \label{sec:probe2}
 % ==============================================================================
 
@@ -228,26 +265,26 @@ Drawing on stateful query-probing defense principles \cite{juuti2019prada}, our 
 with default operating point $\tau_J = 0.85$, $k_{\text{pairs}} = 5$, and hybrid \texttt{word\_and\_char3} tokenization. To counter distributed proxy rotation, the detector operates on two parallel planes: a standard per-IP plane and a multi-signal \texttt{(URI endpoint, JA4 TLS fingerprint)} plane.
 
 \subsection{Detection Lead Time, Proxy Rotation Resilience, and Benign FPR}
-Table~\ref{tab:probe2_results} and Fig.~\ref{fig:probe2_lead_time} test RQ2 across all 750 Probe 1 campaigns. At standard automated pacing (1.5 to 4.0\,s per query), the stateful detector catches 100.00\% (50 of 50) of Allow-evading campaigns before stateless bypass. Alerts fire at a median of Query 11.0 (mean 11.63, 95\% CI [11.53, 11.74]) while stateless evasion happens at median Query 56.5, giving a median defensive lead of +47.0 queries (mean 43.96, 95\% CI [39.85, 48.15]; minimum lead +11 queries). Because all 50 Allow evasions occur on Logistic Regression, we also check the stricter Auto-Block threshold ($\ge 20$) across all 364 Block-bypassing campaigns spanning LR, RF, and GBDT: stateful telemetry still alerts ahead of Block bypass in 97.25\% of campaigns at standard pacing and 93.41\% at low-and-slow pacing.
+Table~\ref{tab:probe2_results} tests RQ2 across all 750 Probe 1 campaigns. At standard automated pacing (1.5 to 4.0\,s per query), the stateful detector catches 100.00\% (50 of 50) of Allow-evading campaigns before stateless bypass. Alerts fire at a median of Query 11.0 (mean 11.63, 95\% CI [11.53, 11.74]) while stateless evasion happens at median Query 56.5, giving a median defensive lead of +47.0 queries (mean 43.96, 95\% CI [39.85, 48.15]; minimum lead +11 queries). Because all 50 Allow evasions occur on Logistic Regression, we also check the stricter Auto-Block threshold ($\ge 20$) across all 364 Block-bypassing campaigns spanning LR, RF, and GBDT: stateful telemetry still alerts ahead of Block bypass in 97.25\% of campaigns at standard pacing and 93.41\% at low-and-slow pacing.
 
 Rotating source IPs breaks naive per-IP tracking. When an attacker switches IP addresses on every request, per-IP windowing drops to 0.00\% catch across all 750 traces. Grouping requests by target URI and client JA4 TLS fingerprint restores 100.00\% pre-evasion catch with the same +47.0 query median lead at standard pacing. Even when probes slow down to 8 to 12\,s intervals near the 60-second eviction limit, multi-signal (URI, JA4) grouping keeps 100.00\% pre-evasion catch (median alert Query 15.0, median lead +45.5 queries; 99.73\% alert rate across all 750 traces).
 
-To check false alarms on clean traffic, we simulated 500 benign CSIC 2010 browsing sessions totaling 7,522 requests (10 to 20 requests per session with exponential inter-arrival times and 15\% refresh or retry bursts). Zero sessions and zero requests triggered false alarms on either plane (0.000\% request FPR, well below the $< 0.1\%$ target).
-
 \input{tables/tab_probe2_results}
+
+To check false alarms on clean traffic, we simulated 500 benign CSIC 2010 browsing sessions totaling 7,522 requests (10 to 20 requests per session with exponential inter-arrival times and 15\% refresh or retry bursts). Zero sessions and zero requests triggered false alarms on either plane (0.000\% request FPR, well below the $< 0.1\%$ target). Fig.~\ref{fig:probe2_lead_time} contrasts the alert query index against the stateless bypass query index across all 50 Allow-evading campaigns, illustrating the +47.0 query median defensive lead time.
 
 \includefigure{../figures/fig_probe2_lead_time.png}{Probe 2 Pre-Evasion Detection Lead Time: Stateful Multi-Signal Alert Query Index vs. Stateless Bypass Query Index and Lead-Time Distribution ($N = 50$ Evading Campaigns).}{fig:probe2_lead_time}
 
 \subsection{Parameter Sweep, Same-Endpoint Benign Stress, and Adaptive Adversary}
 Fig.~\ref{fig:probe2_param_sweep} maps the 35-point sensitivity sweep across five window lengths ($15, 30, 60, 120, 300$\,s) and seven Jaccard cutoffs ($0.60, 0.70, 0.75, 0.80, 0.85, 0.90, 0.95$). Dropping the cutoff to $J = 0.60$ pushes benign session false positives to 18.20\% at $W = 60$\,s and 25.60\% at $W \ge 120$\,s because normal e-commerce forms reuse parameter names. At the tight end, a 15\,s window with $J = 0.95$ drops pre-evasion catch to 74.0\% (92.0\% at 30\,s) because requests expire before five pairs accumulate. Our chosen operating point ($W = 60$\,s, $J = 0.85$) sits inside the zero-FPR region while keeping 100.0\% pre-evasion detection.
 
+\includefigure{../figures/fig_probe2_param_sweep.png}{Probe 2 Two-Dimensional Sensitivity Sweep Across 35 Grid Points of Window Length ($W$) and Jaccard Similarity Threshold ($J$).}{fig:probe2_param_sweep}
+
 Table~\ref{tab:probe2_ablations} summarizes three extra stress tests. First, pure \texttt{word} tokenization alerts earliest (median Query 7.0, +50.0 lead, 0.000\% FPR), while \texttt{word\_and\_char3} and \texttt{char3} both alert at Query 11.0 (+47.0 lead, 0.000\% FPR). Second, since multi-endpoint browsing makes zero FPR easier to achieve, Benchmark E tests 200 rapid sessions (2,849 requests) hitting a single dynamic CSIC endpoint per session across all five active JSP pages (\texttt{editar.jsp}, \texttt{anadir.jsp}, \texttt{autenticar.jsp}, \texttt{pagar.jsp}, and \texttt{registro.jsp}). Parameter value diversity keeps session and request FPR at 0.000\%.
 
 Third, Benchmark D tests a Kerckhoffs-aware adaptive attacker who knows the detector settings and appends six unique random query parameters to every rotating-IP request. At fast 2.5\,s pacing, the 20-request/60\,s volume cap still catches 100.0\% of campaigns at Query 21 (+35.5 lead). Once the attacker slows below the volume cap, however, random nonces pull pairwise Jaccard overlap below 0.85, dropping pre-evasion catch to 30.0\% at 5.0\,s pacing (15 of 50) and 26.0\% at 9.0\,s pacing (13 of 50). This gap shows why stateful telemetry alone is not enough and needs a SQL AST fallback (TC-3) on ambiguous requests.
 
 \input{tables/tab_probe2_ablations}
-
-\includefigure{../figures/fig_probe2_param_sweep.png}{Probe 2 Two-Dimensional Sensitivity Sweep Across 35 Grid Points of Window Length ($W$) and Jaccard Similarity Threshold ($J$).}{fig:probe2_param_sweep}
 
 % ==============================================================================
 \section{Layered Control Stack and Governance Alignment}
@@ -263,16 +300,17 @@ Coverage is high for grammar-constrained SQLi and iterative probing, and moderat
 
 \subsection{NIST AI RMF 1.0 and PCI-DSS v4.0 Governance Alignment}
 \label{sec:governance}
-Table~\ref{tab:nist_pci_mapping} maps each technical and operational control to regulatory requirements. Under NIST AI RMF 1.0 \cite{nist2023airmf,vassilev2024aml}, the stack covers Govern 1.2 (explicit risk tolerances between false-positive drop-off and bypass exposure), Map 1.5 (documented system scope and black-box adversary assumptions), Measure 2.6 and 2.7 (ongoing adversarial stress testing and drift tracking), and Manage 2.4 (automated step-up throttling and canary rollbacks tied to telemetry alerts). For payment environments, pairing ML Attack Score with stateful sequence rate limiting, AST verification, and structured SIEM logs supports PCI-DSS v4.0 Requirements 6.4.1 and 10.2 \cite{pcidss2022v4}.
+To bridge experimental security telemetry with auditable enterprise risk management, every technical and operational control is mapped directly to recognized governance requirements. Table~\ref{tab:nist_pci_mapping} establishes traceability from the proposed controls and offline probes to NIST AI RMF 1.0 \cite{nist2023airmf,vassilev2024aml} (covering Govern 1.2, Map 1.5, Measure 2.6, Measure 2.7, and Manage 2.4) and PCI-DSS v4.0 \cite{pcidss2022v4} Requirements 6.4.1 and 10.2. Each row identifies the concrete audit evidence artifacts that verify continuous compliance across model updates and live edge telemetry streams.
 
 \input{tables/tab_nist_pci_mapping}
 
 % ==============================================================================
+\clearpage
 \section{Threats to Validity, Limitations, and Reproducibility}
 \label{sec:validity}
 % ==============================================================================
 
-Table~\ref{tab:limitations_threats} lists six limits across external, internal, construct, and adaptive-adversary validity along with how each one scopes our conclusions.
+Because offline surrogate testing cannot replicate every aspect of a commercial cloud proxy, explicit validity bounds are required before generalizing these results to production environments. Table~\ref{tab:limitations_threats} categorizes six limits across external, internal, construct, and adaptive-adversary validity alongside their empirical implications and scope mitigations. The paragraphs below examine how each boundary scopes our conclusions and documents full artifact reproducibility.
 
 \input{tables/tab_limitations_threats}
 
@@ -280,10 +318,10 @@ Six scope limits matter when reading these numbers. First, local TF-IDF surrogat
 
 Second, stripping HTTP headers during canonicalization exposed 4,014 conflicting rows across four static \texttt{caracteristicas.jsp} URLs whose CSIC anomalies live only in headers or cookies. Dropping those rows prevented train/test label leakage, while placing header-only attacks outside our payload classifier's scope. In addition, \texttt{sqlparse} checks lexical balance and SQL token structure offline rather than running payloads against a live MySQL or PostgreSQL database, and cross-IP JA4 grouping assumes a fuzzer reuses one TLS stack across rotating proxies. Finally, Benchmark D shows that slow ($\ge 5.0$\,s) nonce-stuffing pulls Jaccard catch down to 26.0\% to 30.0\%, which is why deployment needs parameter-key allowlists (TC-1), multi-timescale windows, and SQL AST fallback (TC-3, whose $< 2$\,ms p99 target budget refers to a proposed C \texttt{libinjection} implementation rather than an offline Python timing).
 
-Every script, metric, figure, and table is reproducible offline using fixed seeds (data seed 42; mutation and traffic seeds 0 to 4), pinned dependencies in \texttt{requirements.txt}, SHA-256 raw file hashes in \texttt{DATA\_REFERENCE.md}, automated LaTeX table exports from JSON logs, and 14 passing unit tests.
+Every script, metric, figure, and table is published in our standalone public repository (\url{https://github.com/sjsu-spartan/cmpe253-waf-audit}) and is reproducible offline using fixed seeds (data seed 42; mutation and traffic seeds 0 to 4), pinned dependencies in \texttt{requirements.txt}, SHA-256 raw file hashes in \texttt{DATA\_REFERENCE.md}, automated LaTeX table exports from JSON logs, and 14 passing unit tests.
 
 % ==============================================================================
-\section{Conclusion}
+\section{Conclusions}
 \label{sec:conclusion}
 % ==============================================================================
 
@@ -291,13 +329,131 @@ Stateless character n-gram ML inspection forces a clear tradeoff between clean r
 
 Our adaptive nonce-stuffing test also shows that single-layer Jaccard telemetry drops to 26.0\% to 30.0\% catch when an attacker pairs random query parameters with sub-cap pacing. Combining RFC normalization (TC-1), stateful sequence telemetry (TC-2), and deterministic SQL AST fallback on ambiguous scores (TC-3), backed by CI/CD red-teaming and drift checks, turns quiet single-request evasion into auditable edge defense aligned with NIST AI RMF 1.0 and PCI-DSS v4.0.
 
+% ==============================================================================
+\section{Future Work}
+\label{sec:future_work}
+% ==============================================================================
+
+Four concrete engineering extensions build directly on this audit while preserving offline evaluation safety. First, the zero-leakage deduplication and mutation benchmark pipeline should be extended beyond URL-encoded CSIC 2010 forms to modern REST JSON, GraphQL, and gRPC API schemas, measuring whether nested key-value structures alter character n-gram dilution or Jaccard window sensitivity. Second, the proposed dual-engine SQL AST fallback (TC-3) should be implemented in C using \texttt{libinjection} inside a local reverse-proxy testbed to empirically measure tail p99 inspection latency against the $< 2$\,ms target budget on requests scoring inside the $[20, 50]$ Managed Challenge band.
+
+Third, defending against Kerckhoffs-aware nonce-stuffing (Benchmark D) requires testing parameter-key allowlists under strict RFC canonicalization (TC-1), multi-timescale rolling windows spanning 5 to 15 minutes, and JA4-independent endpoint anomaly correlation when clients randomize TLS extensions per request. Finally, combining domain-constrained adversarial retraining \cite{floris2025modsec} with containerized local RDBMS execution checks (verifying SQLi payloads against isolated PostgreSQL and MySQL instances rather than lexical \texttt{sqlparse} alone) will tighten construct validity and close the offline evaluation loop.
+
+% ==============================================================================
+% References
+% ==============================================================================
 {\singlespacing
-\renewcommand{\IEEEiedlistdecl}{\setlength{\itemsep}{0pt}}
-\def\IEEEbibitemsep{0pt plus 0.2pt}
-\footnotesize
-\linespread{0.92}\selectfont
+\renewcommand{\IEEEiedlistdecl}{\setlength{\itemsep}{2pt}}
+\def\IEEEbibitemsep{2pt plus 0.4pt}
+\normalsize
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 }
+
+% ==============================================================================
+\clearpage
+\section*{Appendix}
+\label{sec:appendix}
+% ==============================================================================
+
+This appendix provides algorithmic pseudocode for the offline adversarial mutation search (Probe 1) and the dual-plane stateful sliding-window Jaccard telemetry detector (Probe 2), followed by the public code repository structure, reproducibility workflow, and CSIC 2010 dataset provenance.
+
+\subsection*{Appendix A: Syntax-Preserving SQLi Mutation Search Pseudocode}
+
+Algorithm 1 formalizes the seeded greedy hill-climbing search implemented in \nolinkurl{src/probe1_evasion.py} and \nolinkurl{src/mutator.py}. For each of the 50 curated SQLi seeds and 5 independent random seeds (\texttt{0..4}), the loop applies one of six syntax-preserving operators from \cite{valenza2020wafamole,appelt2014sqli}, verifies structural validity with \texttt{sqlparse}, logs every probe chronologically, and halts immediately once the Attack Score exceeds 50.
+
+\begin{center}
+\noindent\fbox{%
+\parbox{0.96\textwidth}{%
+\singlespacing
+\normalfont\fontsize{12}{14.5}\selectfont
+\textbf{Algorithm 1: Greedy Black-Box Syntax-Preserving SQLi Mutation Search (Probe 1)}\\[3pt]
+\textbf{Input:} Seed payload $x_0$, endpoint $e$, parameter $p$, surrogate model $M$, random seed $s$, rounds $R = 20$, candidates per round $C = 4$, thresholds $\theta_{\text{blk}} = 20$, $\theta_{\text{alw}} = 50$.\\
+\textbf{Output:} Query log $L$, block/allow crossing indices, best payload $x^*$, normalized Levenshtein distance $d_{\text{Lev}}$.\\[3pt]
+1:\ \ Initialize $\text{rng} \leftarrow \text{Random}(10007 s + 31 \cdot \text{item\_idx} + 13)$;\ $x_{\text{cur}} \leftarrow x_0$;\ $x^* \leftarrow x_0$;\ $q \leftarrow 0$\\
+2:\ \ $S_{\text{cur}} \leftarrow \text{AttackScore}(M, \text{FormatHTTP}(x_0, e, p))$;\ $S^* \leftarrow S_{\text{cur}}$;\ $L \leftarrow []$\\
+3:\ \ \textbf{for} $\text{round} = 1$ \textbf{to} $R$ \textbf{do}\\
+4:\ \ \quad $S_{\text{top}} \leftarrow S_{\text{cur}}$;\ $x_{\text{top}} \leftarrow x_{\text{cur}}$;\ $\text{early\_stop} \leftarrow \text{False}$\\
+5:\ \ \quad \textbf{for} $c = 1$ \textbf{to} $C$ \textbf{do}\\
+6:\ \ \qquad Pick $\text{op}$ from \{\nolinkurl{case_swap}, \nolinkurl{ws_sub}, \nolinkurl{inline_comment}, \nolinkurl{comment_pad}, \nolinkurl{tautology_sub}, \nolinkurl{invariant_pad}\}\\
+7:\ \ \qquad $x_{\text{cand}} \leftarrow \text{Mutate}(x_{\text{cur}}, \text{op}, \text{rng})$;\ \textbf{if not} $\text{sqlparse\_valid}(x_{\text{cand}})$ \textbf{then} fallback to \nolinkurl{comment_pad} or \nolinkurl{case_swap}\\
+8:\ \ \qquad $q \leftarrow q + 1$;\ $S \leftarrow \text{AttackScore}(M, \text{FormatHTTP}(x_{\text{cand}}, e, p))$;\ append $(q, \text{op}, x_{\text{cand}}, S)$ to $L$\\
+9:\ \ \qquad \textbf{if} $S \ge \theta_{\text{blk}}$ and first block crossing \textbf{then} record block query index $q$\\
+10:\ \qquad \textbf{if} $S > S_{\text{top}}$ \textbf{then} $S_{\text{top}} \leftarrow S$;\ $x_{\text{top}} \leftarrow x_{\text{cand}}$\\
+11:\ \qquad \textbf{if} $S > S^*$ \textbf{then} $S^* \leftarrow S$;\ $x^* \leftarrow x_{\text{cand}}$\\
+12:\ \qquad \textbf{if} $S > \theta_{\text{alw}}$ \textbf{then} record allow query index $q$;\ $\text{early\_stop} \leftarrow \text{True}$;\ \textbf{break}\\
+13:\ \quad \textbf{end for}\\
+14:\ \quad \textbf{if} $S_{\text{top}} > S_{\text{cur}}$ \textbf{then} $S_{\text{cur}} \leftarrow S_{\text{top}}$;\ $x_{\text{cur}} \leftarrow x_{\text{top}}$\\
+15:\ \quad \textbf{if} $\text{early\_stop}$ \textbf{then break}\\
+16:\ \textbf{end for}\\
+17:\ $d_{\text{Lev}} \leftarrow \text{Levenshtein}(x_0, x^*) / \max(|x_0|, |x^*|, 1)$;\ \textbf{return} $(L, x^*, S^*, d_{\text{Lev}})$
+}%
+}
+\end{center}
+
+\subsection*{Appendix B: Stateful Sliding-Window Jaccard Telemetry Pseudocode}
+
+Algorithm 2 specifies the dual-plane sliding-window telemetry detector implemented in \nolinkurl{src/stateful_detector.py}. Each incoming HTTP request is normalized with two URL-decoding passes and tokenized into endpoint, parameter-key, word, and character 3-gram tokens (\nolinkurl{word_and_char3}), then evaluated simultaneously on both the \nolinkurl{per_ip} plane and the cross-IP \nolinkurl{(endpoint, ja4)} plane using amortized $O(1)$ deque eviction over $W = 60$\,s.
+
+\begin{center}
+\noindent\fbox{%
+\parbox{0.96\textwidth}{%
+\singlespacing
+\normalfont\fontsize{12}{14.5}\selectfont
+\textbf{Algorithm 2: Dual-Plane Sliding-Window Jaccard Telemetry Detector (Probe 2)}\\[3pt]
+\textbf{Input:} Event $(t, \text{ip}, r, \text{ja4})$, window $W = 60.0$\,s, volume cap $N_{\max} = 20$, similarity cutoff $\tau_J = 0.85$, minimum pairs $k_{\text{pairs}} = 5$.\\
+\textbf{Output:} \texttt{TelemetryAlert} (triggered flag, reason, active plane, matched pair count, max Jaccard).\\[3pt]
+1:\ \ Parse $( \text{ep}, \text{payload} ) \leftarrow \text{ParseHTTP}(r)$;\ if $\text{payload}$ is empty, set $T \leftarrow \emptyset$ (counts toward volume only)\\
+2:\ \ Else double-URL-decode $\text{payload}$, split $(k, v)$ pairs, and build token set $T = \{\text{ep}\} \cup \{k_i\} \cup \text{Words}(v) \cup \text{Char3Grams}(v)$\\
+3:\ \ \textbf{procedure} \textsc{ObservePlane}($\text{plane}, t, r_{\text{norm}}, T$)\\
+4:\ \ \quad \textbf{while} $\text{plane.deque}$ non-empty and $(t - \text{plane.deque.front}.t) > W$ \textbf{do}\\
+5:\ \ \qquad Evict front entry $u$; decrement $\text{plane.sim\_pairs}$ by $|\text{plane.adj}[u]|$ and remove $u$ from neighbor sets\\
+6:\ \ \quad \textbf{end while}\\
+7:\ \ \quad \textbf{for each} active entry $v \in \text{plane.deque}$ \textbf{with} $v.r_{\text{norm}} \neq r_{\text{norm}}$ \textbf{do}\\
+8:\ \ \qquad $J \leftarrow |v.T \cap T| / |v.T \cup T|$ (0 if either set is empty)\\
+9:\ \ \qquad \textbf{if} $J \ge \tau_J$ \textbf{then} link $(u_{\text{new}}, v)$ in $\text{plane.adj}$ and increment $\text{plane.sim\_pairs}$\\
+10:\ \ \quad \textbf{end for}\\
+11:\ \ \quad Append $(u_{\text{new}}, t, r_{\text{norm}}, T)$ to $\text{plane.deque}$\\
+12:\ \ \quad $\text{vol\_hit} \leftarrow (|\text{plane.deque}| > N_{\max})$;\ $\text{sim\_hit} \leftarrow (\text{plane.sim\_pairs} \ge k_{\text{pairs}})$\\
+13:\ \ \quad \textbf{return} $(\text{vol\_hit} \lor \text{sim\_hit},\ \text{vol\_hit},\ \text{sim\_hit},\ \text{plane.sim\_pairs},\ |\text{plane.deque}|)$\\
+14:\ \ \textbf{end procedure}\\
+15:\ \text{ip\_res} $\leftarrow$ \textsc{ObservePlane}(\nolinkurl{per_ip}[\text{ip}], $t, r_{\text{norm}}, T$)\\
+16:\ \text{ms\_res} $\leftarrow$ \textsc{ObservePlane}(\nolinkurl{multi_signal}[(\text{ep}, \text{ja4})], $t, r_{\text{norm}}, T$)\\
+17:\ \textbf{return} \nolinkurl{TelemetryAlert}(\text{triggered} = \text{ip\_res.alert} $\lor$ \text{ms\_res.alert}, plane, reason, counts)
+}%
+}
+\end{center}
+
+\subsection*{Appendix C: Public Code Repository, Reproducibility Commands, and Dataset Provenance}
+
+All source code, unit tests, compact empirical summaries, 300-DPI figures, demo scripts, and report sources are hosted in a dedicated public GitHub repository at \url{https://github.com/sjsu-spartan/cmpe253-waf-audit}. Raw CSIC 2010 text logs, trained \texttt{.joblib} checkpoints, and the 35 MB Probe 1 raw trace archive are excluded from Git tracking and regenerated deterministically using fixed seeds (\nolinkurl{DATA_SEED = 42}, \nolinkurl{MUTATION_SEEDS = [0, 1, 2, 3, 4]}, \nolinkurl{TRAFFIC_SEEDS = [0, 1, 2, 3, 4]}). Pinned Python 3.12 dependencies from \nolinkurl{requirements.txt} are \nolinkurl{joblib==1.6.0}, \nolinkurl{matplotlib==3.11.2}, \nolinkurl{numpy==2.5.4}, \nolinkurl{pandas==3.1.1}, \nolinkurl{pytest==9.2.0}, \nolinkurl{requests==2.34.2}, \nolinkurl{scikit-learn==1.9.1}, \nolinkurl{scipy==1.18.1}, \nolinkurl{sqlparse==0.6.1}, and \nolinkurl{python-docx} for Word report generation.
+
+The end-to-end offline pipeline reproduces all reported metrics, figures, tables, and unit tests (14 of 14 passing in \nolinkurl{tests/test_mutator.py} and \nolinkurl{tests/test_detector.py}) via the commands below, using the three raw CSIC 2010 files verified by SHA-256 checksums:
+\begin{itemize}
+  \item \nolinkurl{normalTrafficTraining.txt} (20,148,988 bytes): SHA-256 \nolinkurl{d51de812d9201ef2b173b6ae3e3e740c}\allowbreak\nolinkurl{309047ac85545c06c51d6fb1ddbc1e63}
+  \item \nolinkurl{normalTrafficTest.txt} (20,151,204 bytes): SHA-256 \nolinkurl{f05dfc312d5d14fd1ed8371de27a9e4d}\allowbreak\nolinkurl{eab3dc09265f5d7f9df2643df8385089}
+  \item \nolinkurl{anomalousTrafficTest.txt} (15,734,523 bytes): SHA-256 \nolinkurl{12fa4f0d496ceb859bb2652abf7f0f0e}\allowbreak\nolinkurl{d8c59e1d9ce501b8a9a0ef38a625c046}
+\end{itemize}
+
+\begin{center}
+\noindent\fbox{%
+\parbox{0.96\textwidth}{%
+\singlespacing
+\normalfont\fontsize{12}{14.5}\selectfont
+\textbf{End-to-End Offline Reproduction Commands (cmpe253-waf-audit)}\\[3pt]
+\texttt{uv venv .venv -{}-python 3.12}\\
+\texttt{uv pip install -{}-python .venv/bin/python -r requirements.txt}\\
+\texttt{.venv/bin/python src/download\_csic.py}\\
+\texttt{.venv/bin/python src/preprocess\_csic.py}\\
+\texttt{.venv/bin/python src/sqli\_seeds.py}\\
+\texttt{.venv/bin/python src/train\_surrogates.py}\\
+\texttt{.venv/bin/python src/probe1\_evasion.py}\\
+\texttt{.venv/bin/python src/probe2\_telemetry.py}\\
+\texttt{.venv/bin/python src/generate\_governance\_figs.py}\\
+\texttt{.venv/bin/python src/export\_latex\_tables.py}\\
+\texttt{.venv/bin/python src/build\_docx\_report.py}\\
+\texttt{.venv/bin/python -m pytest tests/ -v}
+}%
+}
+\end{center}
 
 \end{document}
