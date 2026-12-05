@@ -10,17 +10,17 @@
 \toprule
 \textbf{Source ID} & \textbf{Document Title and Type} & \textbf{Key Public Claim Supported} & \textbf{Section} \\
 \midrule
-DOC-01 & Cloudflare Engineering (2021), \emph{Inside WAF Attack Score} \cite{cloudflare2021attackscore} & Describes character n-gram tokenization, ensemble ML scoring (1 to 99), and three-tier decision thresholds. & \S\ref{sec:arch} \\
+DOC-01 & Cloudflare Engineering (2022), \emph{Making the Cloudflare WAF Smarter (WAF Attack Score)} \cite{cloudflare2021attackscore} & Describes character n-gram tokenization, ensemble ML scoring (1 to 99), and three-tier decision thresholds. & \S\ref{sec:arch} \\
 DOC-02 & Cloudflare Developer Docs, \emph{Bot Management Overview} \cite{cloudflare2024botmgmt} & Documents behavioral analysis heuristics, machine learning bot scoring, and JA3/JA4 TLS fingerprinting. & \S\ref{sec:arch} \\
 DOC-03 & PCI Security Standards Council (2022), \emph{PCI-DSS v4.0} \cite{pcidss2022v4} & Requirement 6.4.1 mandates automated web attack mitigation; Requirement 10.2 mandates automated security audit logs. & \S\ref{sec:governance} \\
 DOC-04 & Valenza et al. (2020), \emph{WAF-A-MoLE} (SoftwareX) \cite{valenza2020wafamole} & Validates that syntax-preserving SQL mutation operators bypass character-level ML WAF classifiers. & \S\ref{sec:probe1} \\
 DOC-05 & Qu et al. (2024), \emph{AdvSQLi} (IEEE TIFS) \cite{qu2024advsqli} & Demonstrates that commercial cloud WAF services exhibit structural SQL injection evasion blind spots. & \S\ref{sec:threat_model} \\
-DOC-06 & Floris et al. (2025), \emph{ModSec-AdvLearn} (IEEE TIFS) \cite{floris2025modsec} & Demonstrates domain-constrained adversarial training defenses for robust SQL injection classification. & \S\ref{sec:controls} \\
+DOC-06 & Floris et al. (2025), \emph{ModSec-AdvLearn} (IEEE TIFS) \cite{floris2025modsec} & Demonstrates domain-constrained adversarial training defenses for evasion-resistant SQL injection classification. & \S\ref{sec:controls} \\
 DOC-07 & Kruegel and Vigna (2003), \emph{Web Anomaly Detection} (CCS) \cite{kruegel2003anomaly} & Establishes statistical anomaly detection for capturing abnormal query shifts in web application traffic. & \S\ref{sec:intro} \\
 DOC-08 & Juuti et al. (2019), \emph{PRADA} (IEEE EuroS\&P) \cite{juuti2019prada} & Shows stateful inter-query distance monitoring detects black-box model probing and extraction loops. & \S\ref{sec:probe2} \\
 DOC-09 & Appelt et al. (2014), \emph{SQLi Mutation Testing} (ISSTA) \cite{appelt2014sqli} & Formalizes automated grammar mutation operators that preserve valid backend SQL execution semantics. & \S\ref{sec:probe1} \\
 DOC-10 & OWASP Foundation (2022), \emph{ModSecurity CRS v3.3.x} \cite{owasp2022crs} & Provides baseline regex signatures and benchmark SQLi test suites for web application firewall evaluation. & \S\ref{sec:setup} \\
-DOC-11 & NIST (2023, 2024), \emph{AI RMF 1.0} and \emph{AML Taxonomy} \cite{nist2023airmf,vassilev2024aml} & Defines federal governance controls for adversarial robustness (Govern 1.2, Map 1.5, Measure 2.6/2.7, Manage 2.4). & \S\ref{sec:governance} \\
+DOC-11 & NIST (2023, 2024), \emph{AI RMF 1.0} and \emph{NIST AI 100-2e2023} \cite{nist2023airmf,vassilev2024aml} & Defines federal governance controls for adversarial resilience (Govern 1.2, Map 1.5, Measure 2.6/2.7, Manage 2.4). & \S\ref{sec:governance} \\
 \bottomrule
 \end{tabularx}
 \end{table}

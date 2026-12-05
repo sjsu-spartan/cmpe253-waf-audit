@@ -10,17 +10,17 @@
 \toprule
 \textbf{ID} & \textbf{Control Name \& Layer} & \textbf{Risks} & \textbf{Assurance Coverage} & \textbf{Feasibility} & \textbf{Expected Efficacy} & \textbf{Operational Dependencies} \\
 \midrule
-TC-1 & Strict RFC HTTP Normalization (Technical, Edge Pre-Processor) & R1, R3 & High for encoding obfuscation; moderate for custom app parsers & High (stateless C/Rust edge filter) & Eliminates null-byte, Unicode, and double-URL tokenization skew; enforces fail-closed parse caps & Synchronized canonicalization rules aligned with origin web server and DB parser behavior \\
+TC-1 & Strict RFC HTTP Normalization (Technical, Edge Pre-Processor) & R1, R3 & High for encoding obfuscation; moderate for custom app parsers & High (stateless C/Rust edge filter) & Normalizes null-byte, Unicode, and double-URL encoding skew; enforces fail-closed parse caps & Synchronized canonicalization rules aligned with origin web server and DB parser behavior \\
 \midrule
 TC-2 & Stateful Sliding-Window Jaccard \& JA4 Telemetry (Technical, Edge) & R1, R2, R5 & High for iterative black-box fuzzing; degrades under slow nonce-stuffing (26.0\% to 30.0\%, Table~\ref{tab:probe2_ablations}), mitigated by TC-3 & High (64-bit token hashes in 60s deque) & Flags mutation loops within initial exploratory queries prior to bypass discovery; links rotating proxy IPs via URI + JA4 & Edge state-store access (per-PoP ring buffer), TLS JA4 extraction, and SIEM alerting hook \\
 \midrule
 TC-3 & Dual-Engine SQL AST Fallback Validation (Technical, Tier [20, 50]) & R1, R4 & High for structured SQLi syntax; low for non-SQL logic flaws & Medium-High (invoked only on ambiguous band) & Reconciles statistical ML uncertainty against deterministic SQL grammar parsing without slowing clean traffic & Proposed architecture control; low-latency C AST parser (e.g., libinjection) targeting $<$ 2 ms p99 latency budget (not measured offline) \\
 \midrule
-OC-1 & Continuous CI/CD Mutation Red-Teaming (Organizational) & R1, R6 & High across known mutation operators; requires periodic operator updates & High (offline automated test harness) & Blocks deployment of regression-prone checkpoints; operationalizes adversarial training (ModSec-AdvLearn) & Curated seed suite, fixed random seeds, and CI gate blocking releases below recall floor \\
+OC-1 & Continuous CI/CD Mutation Red-Teaming (Organizational) & R1, R6 & High across known mutation operators; requires periodic operator updates & High (offline automated test harness) & Blocks deployment of regression-prone checkpoints; automates adversarial retraining (ModSec-AdvLearn) & Curated seed suite, fixed random seeds, and CI gate blocking releases below recall floor \\
 \midrule
 OC-2 & False Positive Triage Playbook \& 4h SLA (Organizational) & R4 & High for recurring benign parameter collisions & High (standard SOC/WAF runbook) & Controls customer availability loss and feeds verified benign samples back into retraining queues & Customer ticketing telemetry, challenge drop-off dashboards, and rule override audit trails \\
 \midrule
-OC-3 & Weekly Drift Audits \& Canary Shadow Rollout (Organizational) & R6 & High for gradual traffic shifts; moderate for abrupt API schema changes & Medium (requires mirrored traffic) & Detects recall decay before customer impact and enables rapid automated rollback & Clean holdout benchmark archive, shadow inference pipeline, and divergence alerting \\
+OC-3 & Daily/Weekly PSI Drift Audits \& Canary Shadow Rollout (Organizational) & R6 & High for gradual traffic shifts; moderate for abrupt API schema changes & Medium (requires mirrored traffic) & Tracks Attack Score quintile PSI ($<0.10$ stable, $0.10$ to $0.25$ investigate, $>0.25$ act) and triggers canary rollback & Clean holdout benchmark archive, shadow inference pipeline, and divergence alerting \\
 \bottomrule
 \end{tabularx}
 \end{table}

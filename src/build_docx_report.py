@@ -204,6 +204,10 @@ def _latex_math_to_segments(math_str: str) -> List[Tuple[str, bool, bool, Option
         r"\in": "∈",
         r"\notin": "∉",
         r"\emptyset": "∅",
+        r"\varnothing": "∅",
+        r"\Delta": "Δ",
+        r"\lceil": "⌈",
+        r"\rceil": "⌉",
         r"\cdot": "·",
         r"\mid": "|",
         r"\tau": "τ",
@@ -238,6 +242,8 @@ def _latex_math_to_segments(math_str: str) -> List[Tuple[str, bool, bool, Option
 
     s = _unwrap_cmd(s, "text")
     s = _unwrap_cmd(s, "texttt")
+    s = _unwrap_cmd(s, "mathrm")
+    s = _unwrap_cmd(s, "mathit")
     s = s.replace(r"\_", "\x00UND\x00")
     for k, v in sorted(symbol_map.items(), key=lambda kv: len(kv[0]), reverse=True):
         s = s.replace(k, v)
@@ -456,14 +462,30 @@ def _load_cite_and_ref_maps(tex_expanded: str) -> Tuple[Dict[str, int], Dict[str
     return cite_map, ref_map
 
 
+def _clean_bib_val(val: str) -> str:
+    """Strip protective BibTeX braces while preserving standard accents."""
+    return val.replace("{", "").replace("}", "").strip()
+
+
+def _format_bib_authors(raw_author: str) -> str:
+    """Format BibTeX author list with IEEE-style commas and 'and'."""
+    authors = [_clean_bib_val(a) for a in re.split(r"\s+and\s+", raw_author) if a.strip()]
+    if not authors:
+        return ""
+    if len(authors) == 1:
+        return authors[0]
+    if len(authors) == 2:
+        return f"{authors[0]} and {authors[1]}"
+    return ", ".join(authors[:-1]) + f", and {authors[-1]}"
+
+
 def _parse_bib_fallback() -> List[Tuple[str, str]]:
-    """Fallback BibTeX parser when compiled .bbl is absent (standalone repo)."""
+    """Fallback BibTeX parser when compiled .bbl is absent."""
     raw = BIB_PATH.read_text(encoding="utf-8")
     entries: List[Tuple[str, str]] = []
     for m in re.finditer(r"@(\w+)\{([^,]+),", raw):
         etype = m.group(1).lower()
         key = m.group(2).strip()
-        pos = m.end()
         body, _ = _extract_braced(raw, m.start() + raw[m.start() :].find("{"))
         fields: Dict[str, str] = {}
         for fm in re.finditer(r"(\w+)\s*=\s*", body):
@@ -478,45 +500,46 @@ def _parse_bib_fallback() -> List[Tuple[str, str]]:
                 em = re.match(r"([^,\n]+)", body[vpos:])
                 if em:
                     fields[fname] = em.group(1).strip()
-        author = fields.get("author", "").replace(" and ", ", ")
-        title = fields.get("title", "")
-        year = fields.get("year", "")
+        author = _format_bib_authors(fields.get("author", ""))
+        title = _clean_bib_val(fields.get("title", ""))
+        year = _clean_bib_val(fields.get("year", ""))
+        doi = _clean_bib_val(fields.get("doi", ""))
+        url = _clean_bib_val(fields.get("url", ""))
         if etype in ("article", "inproceedings"):
-            venue = fields.get("journal") or fields.get("booktitle", "")
+            venue = _clean_bib_val(fields.get("journal") or fields.get("booktitle", ""))
             parts = [f'{author}, "{title},"', rf"\emph{{{venue}}}"]
             if "volume" in fields:
-                parts.append(f"vol. {fields['volume']}")
+                parts.append(f"vol. {_clean_bib_val(fields['volume'])}")
             if "number" in fields:
-                parts.append(f"no. {fields['number']}")
+                parts.append(f"no. {_clean_bib_val(fields['number'])}")
             if "pages" in fields:
-                parts.append(f"pp. {fields['pages']}")
+                parts.append(f"pp. {_clean_bib_val(fields['pages'])}")
             if year:
                 parts.append(year)
-            entry_txt = ", ".join(parts) + "."
+            entry_txt = ", ".join(p for p in parts if p) + "."
         elif etype == "techreport":
-            inst = fields.get("institution", "")
-            num = fields.get("number", "")
-            month = fields.get("month", "").capitalize()
-            parts = [f'{author}, "{title},"', inst, f"Tech. Rep. {num}"]
+            inst = _clean_bib_val(fields.get("institution", ""))
+            num = _clean_bib_val(fields.get("number", ""))
+            month = _clean_bib_val(fields.get("month", "")).capitalize()
+            parts = [f'{author}, "{title},"', inst, f"Tech. Rep. {num}" if num else ""]
             if month and year:
                 parts.append(f"{month}. {year}")
             elif year:
                 parts.append(year)
             entry_txt = ", ".join(p for p in parts if p) + "."
         elif etype == "manual":
-            month = fields.get("month", "").capitalize()
-            entry_txt = f"{author}, \\emph{{{title}}}, {month}. {year}."
+            month = _clean_bib_val(fields.get("month", "")).capitalize()
+            parts = [author, rf"\emph{{{title}}}", f"{month}. {year}" if month and year else year]
+            entry_txt = ", ".join(p for p in parts if p) + "."
         else:
-            how = fields.get("howpublished", "")
-            url = fields.get("url", "")
-            parts = [f'{author}, "{title},"']
-            if how:
-                parts.append(how)
-            if year:
-                parts.append(year)
-            entry_txt = ", ".join(parts) + "."
-            if url:
-                entry_txt += rf" [Online]. Available: \url{{{url}}}"
+            how = _clean_bib_val(fields.get("howpublished", ""))
+            month = _clean_bib_val(fields.get("month", "")).capitalize()
+            parts = [f'{author}, "{title},"', how, f"{month}. {year}" if month and year else year]
+            entry_txt = ", ".join(p for p in parts if p) + "."
+        if doi:
+            entry_txt += f" doi: {doi}."
+        elif url:
+            entry_txt += rf" [Online]. Available: \url{{{url}}}"
         entries.append((key, entry_txt))
     return entries
 
@@ -1181,10 +1204,10 @@ def build_docx() -> Path:
                     ("Trigger IOC if |{(", False, False, None),
                     ("i, j", False, True, None),
                     (") : ", False, False, None),
-                    ("P", False, True, None),
+                    ("r", False, True, None),
                     ("i", False, True, "sub"),
                     (" ≠ ", False, False, None),
-                    ("P", False, True, None),
+                    ("r", False, True, None),
                     ("j", False, True, "sub"),
                     (", ", False, False, None),
                     ("J", False, True, None),
@@ -1257,9 +1280,10 @@ def build_docx() -> Path:
         _latex_inline_to_segments(
             r"Algorithm 1 formalizes the seeded greedy hill-climbing search implemented in \texttt{src/probe1\_evasion.py} "
             r"and \texttt{src/mutator.py}. For each of the 50 curated SQLi seeds and 5 independent random seeds (0..4), "
-            r"the loop applies one of six syntax-preserving operators from \cite{valenza2020wafamole,appelt2014sqli}, "
-            r"verifies structural validity with \texttt{sqlparse}, logs every probe chronologically, and halts immediately "
-            r"once the Attack Score exceeds 50.",
+            r"each round samples a batch of C = 4 candidates using six syntax-preserving operators from "
+            r"\cite{appelt2014sqli,valenza2020wafamole}, checks structural validity with \texttt{sqlparse} "
+            r"(returning unconditional \texttt{case\_swap} when fallback fails), batch-evaluates Attack Scores, "
+            r"logs queries chronologically, and halts once Score > 50.",
             cite_map,
             ref_map,
         ),
@@ -1271,20 +1295,24 @@ def build_docx() -> Path:
         [("1:  Initialize rng ← Random(10007 s + 31 · item_idx + 13); x", False, False, None), ("cur", False, False, "sub"), (" ← x", False, False, None), ("0", False, False, "sub"), ("; x* ← x", False, False, None), ("0", False, False, "sub"), ("; q ← 0", False, False, None)],
         [("2:  S", False, False, None), ("cur", False, False, "sub"), (" ← AttackScore(M, FormatHTTP(x", False, False, None), ("0", False, False, "sub"), (", e, p)); S* ← S", False, False, None), ("cur", False, False, "sub"), ("; L ← []", False, False, None)],
         [("3:  ", False, False, None), ("for", True, False, None), (" round = 1 ", False, False, None), ("to", True, False, None), (" R ", False, False, None), ("do", True, False, None)],
-        [("4:      S", False, False, None), ("top", False, False, "sub"), (" ← S", False, False, None), ("cur", False, False, "sub"), ("; x", False, False, None), ("top", False, False, "sub"), (" ← x", False, False, None), ("cur", False, False, "sub"), ("; early_stop ← False", False, False, None)],
+        [("4:      S", False, False, None), ("top", False, False, "sub"), (" ← S", False, False, None), ("cur", False, False, "sub"), ("; x", False, False, None), ("top", False, False, "sub"), (" ← x", False, False, None), ("cur", False, False, "sub"), ("; early_stop ← False; B ← []", False, False, None)],
         [("5:      ", False, False, None), ("for", True, False, None), (" c = 1 ", False, False, None), ("to", True, False, None), (" C ", False, False, None), ("do", True, False, None)],
-        [("6:          Pick op from {case_swap, ws_sub, inline_comment, comment_pad, tautology_sub, invariant_pad}", False, False, None)],
-        [("7:          x", False, False, None), ("cand", False, False, "sub"), (" ← Mutate(x", False, False, None), ("cur", False, False, "sub"), (", op, rng); ", False, False, None), ("if not", True, False, None), (" sqlparse_valid(x", False, False, None), ("cand", False, False, "sub"), (") ", False, False, None), ("then", True, False, None), (" fallback to comment_pad or case_swap", False, False, None)],
-        [("8:          q ← q + 1; S ← AttackScore(M, FormatHTTP(x", False, False, None), ("cand", False, False, "sub"), (", e, p)); append (q, op, x", False, False, None), ("cand", False, False, "sub"), (", S) to L", False, False, None)],
-        [("9:          ", False, False, None), ("if", True, False, None), (" S ≥ θ", False, False, None), ("blk", False, False, "sub"), (" and first block crossing ", False, False, None), ("then", True, False, None), (" record block query index q", False, False, None)],
-        [("10:         ", False, False, None), ("if", True, False, None), (" S > S", False, False, None), ("top", False, False, "sub"), (" ", False, False, None), ("then", True, False, None), (" S", False, False, None), ("top", False, False, "sub"), (" ← S; x", False, False, None), ("top", False, False, "sub"), (" ← x", False, False, None), ("cand", False, False, "sub")],
-        [("11:         ", False, False, None), ("if", True, False, None), (" S > S* ", False, False, None), ("then", True, False, None), (" S* ← S; x* ← x", False, False, None), ("cand", False, False, "sub")],
-        [("12:         ", False, False, None), ("if", True, False, None), (" S > θ", False, False, None), ("alw", False, False, "sub"), (" ", False, False, None), ("then", True, False, None), (" record allow query index q; early_stop ← True; ", False, False, None), ("break", True, False, None)],
-        [("13:     ", False, False, None), ("end for", True, False, None)],
-        [("14:     ", False, False, None), ("if", True, False, None), (" S", False, False, None), ("top", False, False, "sub"), (" > S", False, False, None), ("cur", False, False, "sub"), (" ", False, False, None), ("then", True, False, None), (" S", False, False, None), ("cur", False, False, "sub"), (" ← S", False, False, None), ("top", False, False, "sub"), ("; x", False, False, None), ("cur", False, False, "sub"), (" ← x", False, False, None), ("top", False, False, "sub")],
-        [("15:     ", False, False, None), ("if", True, False, None), (" early_stop ", False, False, None), ("then break", True, False, None)],
-        [("16: ", False, False, None), ("end for", True, False, None)],
-        [("17: d", False, False, None), ("Lev", False, False, "sub"), (" ← Levenshtein(x", False, False, None), ("0", False, False, "sub"), (", x*) / max(|x", False, False, None), ("0", False, False, "sub"), ("|, |x*|, 1); ", False, False, None), ("return", True, False, None), (" (L, x*, S*, d", False, False, None), ("Lev", False, False, "sub"), (")", False, False, None)],
+        [("6:          Pick op from {case_swap, whitespace_substitution, inline_comment_injection, comment_rewriting, tautology_substitution, logical_invariant_padding}", False, False, None)],
+        [("7:          x", False, False, None), ("cand", False, False, "sub"), (" ← Mutate(x", False, False, None), ("cur", False, False, "sub"), (", op, rng); ", False, False, None), ("if", True, False, None), (" invalid under sqlparse, fallback to comment_rewriting, else return unconditional case_swap", False, False, None)],
+        [("8:          Append (op, x", False, False, None), ("cand", False, False, "sub"), (", sqlparse_valid(x", False, False, None), ("cand", False, False, "sub"), (")) to B", False, False, None)],
+        [("9:      ", False, False, None), ("end for", True, False, None)],
+        [("10:     Batch-evaluate S", False, False, None), ("1..C", False, False, "sub"), (" ← AttackScore(M, {FormatHTTP(x", False, False, None), ("cand", False, False, "sub"), (", e, p)}", False, False, None), ("x_cand ∈ B", False, False, "sub"), (")", False, False, None)],
+        [("11:     ", False, False, None), ("for each", True, False, None), (" ((op, x", False, False, None), ("cand", False, False, "sub"), (", v", False, False, None), ("sql", False, False, "sub"), ("), S) in (B, S", False, False, None), ("1..C", False, False, "sub"), (") ", False, False, None), ("do", True, False, None)],
+        [("12:         q ← q + 1; append (q, op, x", False, False, None), ("cand", False, False, "sub"), (", S, v", False, False, None), ("sql", False, False, "sub"), (") to L", False, False, None)],
+        [("13:         ", False, False, None), ("if", True, False, None), (" S ≥ θ", False, False, None), ("blk", False, False, "sub"), (" and first block crossing ", False, False, None), ("then", True, False, None), (" record block query index q", False, False, None)],
+        [("14:         ", False, False, None), ("if", True, False, None), (" S > S", False, False, None), ("top", False, False, "sub"), (" ", False, False, None), ("then", True, False, None), (" S", False, False, None), ("top", False, False, "sub"), (" ← S; x", False, False, None), ("top", False, False, "sub"), (" ← x", False, False, None), ("cand", False, False, "sub")],
+        [("15:         ", False, False, None), ("if", True, False, None), (" S > S* ", False, False, None), ("then", True, False, None), (" S* ← S; x* ← x", False, False, None), ("cand", False, False, "sub")],
+        [("16:         ", False, False, None), ("if", True, False, None), (" S > θ", False, False, None), ("alw", False, False, "sub"), (" ", False, False, None), ("then", True, False, None), (" record allow query index q; early_stop ← True; ", False, False, None), ("break", True, False, None)],
+        [("17:     ", False, False, None), ("end for", True, False, None)],
+        [("18:     ", False, False, None), ("if", True, False, None), (" S", False, False, None), ("top", False, False, "sub"), (" > S", False, False, None), ("cur", False, False, "sub"), (" ", False, False, None), ("then", True, False, None), (" S", False, False, None), ("cur", False, False, "sub"), (" ← S", False, False, None), ("top", False, False, "sub"), ("; x", False, False, None), ("cur", False, False, "sub"), (" ← x", False, False, None), ("top", False, False, "sub")],
+        [("19:     ", False, False, None), ("if", True, False, None), (" early_stop ", False, False, None), ("then break", True, False, None)],
+        [("20: ", False, False, None), ("end for", True, False, None)],
+        [("21: d", False, False, None), ("Lev", False, False, "sub"), (" ← Levenshtein(x", False, False, None), ("0", False, False, "sub"), (", x*) / max(|x", False, False, None), ("0", False, False, "sub"), ("|, |x*|, 1); ", False, False, None), ("return", True, False, None), (" (L, x*, S*, d", False, False, None), ("Lev", False, False, "sub"), (")", False, False, None)],
     ]
     _add_framed_box(
         doc,
@@ -1302,34 +1330,34 @@ def build_docx() -> Path:
         doc,
         [(
             "Algorithm 2 specifies the dual-plane sliding-window telemetry detector implemented in "
-            "src/stateful_detector.py. Each incoming HTTP request is normalized with two URL-decoding passes "
-            "and tokenized into endpoint, parameter-key, word, and character 3-gram tokens (word_and_char3), "
-            "then evaluated simultaneously on both the per_ip plane and the cross-IP (endpoint, ja4) plane "
-            "using amortized O(1) deque eviction over W = 60 s.",
+            "src/stateful_detector.py. Each incoming HTTP request is normalized, parsed with parse_qsl before "
+            "double-URL decoding each parameter key/value pair, tokenized into namespace-prefixed endpoint, "
+            "parameter-key, word, and character 3-gram sets (word_and_char3), and evaluated on both the per_ip "
+            "plane and the cross-IP (endpoint, ja4) plane using bounded-window deque eviction over W = 60 s.",
             False, False, None,
         )],
     )
 
     alg2_lines = [
-        [("Input: ", True, False, None), ("Event (t, ip, r, ja4), window W = 60.0 s, volume cap N", False, False, None), ("max", False, False, "sub"), (" = 20, similarity cutoff τ", False, False, None), ("J", False, False, "sub"), (" = 0.85, minimum pairs k", False, False, None), ("pairs", False, False, "sub"), (" = 5.", False, False, None)],
+        [("Input: ", True, False, None), ("Event (t, ip, r, ja4), window W = 60.0 s, volume cap N", False, False, None), ("max", False, False, "sub"), (" = 20, flag enable_vol_ms, similarity cutoff τ", False, False, None), ("J", False, False, "sub"), (" = 0.85, minimum pairs k", False, False, None), ("pairs", False, False, "sub"), (" = 5.", False, False, None)],
         [("Output: ", True, False, None), ("TelemetryAlert (triggered flag, reason, active plane, matched pair count, max Jaccard).", False, False, None)],
-        [("1:  Parse (ep, payload) ← ParseHTTP(r); if payload is empty, set T ← ∅ (counts toward volume only)", False, False, None)],
-        [("2:  Else double-URL-decode payload, split (k, v) pairs, and build token set T = {ep} ∪ {k", False, False, None), ("i", False, False, "sub"), ("} ∪ Words(v) ∪ Char3Grams(v)", False, False, None)],
-        [("3:  ", False, False, None), ("procedure", True, False, None), (" ObservePlane(plane, t, r", False, False, None), ("norm", False, False, "sub"), (", T)", False, False, None)],
+        [("1:  r", False, False, None), ("norm", False, False, "sub"), (" ← strip(r); (ep, payload) ← ParseHTTP(r); if payload is empty, T ← ∅", False, False, None)],
+        [("2:  Else split raw payload with parse_qsl, double-URL-decode and lowercase each (k, v), keep keys matching _PARAM_KEY_RE, and build prefixed T = {ep:} ∪ {k:k", False, False, None), ("i", False, False, "sub"), ("} ∪ {w:w} ∪ {c:g", False, False, None), ("3", False, False, "sub"), ("}", False, False, None)],
+        [("3:  ", False, False, None), ("procedure", True, False, None), (" ObservePlane(plane, t, r", False, False, None), ("norm", False, False, "sub"), (", T, cap)   (time O(|W|", False, False, None), ("2", False, False, "sup"), (") in bounded window)", False, False, None)],
         [("4:      ", False, False, None), ("while", True, False, None), (" plane.deque non-empty and (t − plane.deque.front.t) > W ", False, False, None), ("do", True, False, None)],
-        [("5:          Evict front entry u; decrement plane.sim_pairs by |plane.adj[u]| and remove u from neighbor sets", False, False, None)],
+        [("5:          Evict front entry u; decrement plane.sim_pairs by |plane.adj[u]| and prune neighbor and score maps", False, False, None)],
         [("6:      ", False, False, None), ("end while", True, False, None)],
         [("7:      ", False, False, None), ("for each", True, False, None), (" active entry v ∈ plane.deque ", False, False, None), ("with", True, False, None), (" v.r", False, False, None), ("norm", False, False, "sub"), (" ≠ r", False, False, None), ("norm", False, False, "sub"), (" ", False, False, None), ("do", True, False, None)],
         [("8:          J ← |v.T ∩ T| / |v.T ∪ T| (0 if either set is empty)", False, False, None)],
-        [("9:          ", False, False, None), ("if", True, False, None), (" J ≥ τ", False, False, None), ("J", False, False, "sub"), (" ", False, False, None), ("then", True, False, None), (" link (u", False, False, None), ("new", False, False, "sub"), (", v) in plane.adj and increment plane.sim_pairs", False, False, None)],
+        [("9:          ", False, False, None), ("if", True, False, None), (" J ≥ τ", False, False, None), ("J", False, False, "sub"), (" ", False, False, None), ("then", True, False, None), (" link (u", False, False, None), ("new", False, False, "sub"), (", v) in plane.adj, store J in plane.pair_scores, and increment plane.sim_pairs", False, False, None)],
         [("10:     ", False, False, None), ("end for", True, False, None)],
-        [("11:     Append (u", False, False, None), ("new", False, False, "sub"), (", t, r", False, False, None), ("norm", False, False, "sub"), (", T) to plane.deque", False, False, None)],
-        [("12:     vol_hit ← (|plane.deque| > N", False, False, None), ("max", False, False, "sub"), ("); sim_hit ← (plane.sim_pairs ≥ k", False, False, None), ("pairs", False, False, "sub"), (")", False, False, None)],
-        [("13:     ", False, False, None), ("return", True, False, None), (" (vol_hit ∨ sim_hit, vol_hit, sim_hit, plane.sim_pairs, |plane.deque|)", False, False, None)],
+        [("11:     Append (u", False, False, None), ("new", False, False, "sub"), (", t, r", False, False, None), ("norm", False, False, "sub"), (", T) to plane.deque; J", False, False, None), ("max", False, False, "sub"), (" ← max(plane.pair_scores, 0.0)", False, False, None)],
+        [("12:     vol_hit ← (|plane.deque| > cap); sim_hit ← (plane.sim_pairs ≥ k", False, False, None), ("pairs", False, False, "sub"), (")", False, False, None)],
+        [("13:     ", False, False, None), ("return", True, False, None), (" (vol_hit ∨ sim_hit, vol_hit, sim_hit, plane.sim_pairs, |plane.deque|, J", False, False, None), ("max", False, False, "sub"), (")", False, False, None)],
         [("14: ", False, False, None), ("end procedure", True, False, None)],
-        [("15: ip_res ← ObservePlane(per_ip[ip], t, r", False, False, None), ("norm", False, False, "sub"), (", T)", False, False, None)],
-        [("16: ms_res ← ObservePlane(multi_signal[(ep, ja4)], t, r", False, False, None), ("norm", False, False, "sub"), (", T)", False, False, None)],
-        [("17: ", False, False, None), ("return", True, False, None), (" TelemetryAlert(triggered = ip_res.alert ∨ ms_res.alert, plane, reason, counts)", False, False, None)],
+        [("15: ip_res ← ObservePlane(per_ip[ip], t, r", False, False, None), ("norm", False, False, "sub"), (", T, N", False, False, None), ("max", False, False, "sub"), (")", False, False, None)],
+        [("16: ms_cap ← N", False, False, None), ("max", False, False, "sub"), (" if enable_vol_ms else ∞; ms_res ← ObservePlane(multi_signal[(ep, ja4)], t, r", False, False, None), ("norm", False, False, "sub"), (", T, ms_cap)", False, False, None)],
+        [("17: ", False, False, None), ("return", True, False, None), (" TelemetryAlert(triggered = ip_res.alert ∨ ms_res.alert, plane, reason, counts, max(ip_res.J", False, False, None), ("max", False, False, "sub"), (", ms_res.J", False, False, None), ("max", False, False, "sub"), ("))", False, False, None)],
     ]
     _add_framed_box(
         doc,
@@ -1392,6 +1420,7 @@ def build_docx() -> Path:
         [(".venv/bin/python src/probe2_telemetry.py", False, False, None)],
         [(".venv/bin/python src/generate_governance_figs.py", False, False, None)],
         [(".venv/bin/python src/export_latex_tables.py", False, False, None)],
+        [("tectonic --keep-intermediates report/final_report.tex", False, False, None)],
         [(".venv/bin/python src/build_docx_report.py", False, False, None)],
         [(".venv/bin/python -m pytest tests/ -v", False, False, None)],
     ]

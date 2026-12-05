@@ -16,6 +16,6 @@ Standard Pacing (Rotating IP, URI + JA4) & 100.00\% & 11.0 & 56.5 & +47.0 & 0.00
 Low-and-Slow Pacing (Rotating IP, URI + JA4) & 100.00\% & 15.0 & 56.5 & +45.5 & 0.000\% \\
 \bottomrule
 \multicolumn{6}{@{}p{\textwidth}@{}}{
-\footnotesize \emph{Note:} Evaluated across all Probe 1 traces (tokenizer mode: \texttt{word\_and\_char3}) and 500 simulated benign CSIC 2010 sessions (7522 requests). Lead Time = Evasion Query $-$ Alert Query.}
+\footnotesize \emph{Note:} Alert Query medians span all $N = 750$ Probe 1 traces ($N = 748$ at low-and-slow pacing; tokenizer \texttt{word\_and\_char3}). Evasion Query and pairwise Lead Time ($E - A$) medians span the $N = 50$ Allow-evading Logistic Regression traces, so $\mathrm{median}(E - A)$ differs slightly from $\mathrm{median}(E) - \mathrm{median}(A)$. Benign FPR is $0/7522$ requests (Wilson 95\% CI $[0.000\%, 0.051\%]$) over $500$ sessions ($0/500$, Wilson 95\% CI $[0.000\%, 0.762\%]$) with the cross-IP volume cap disabled during benign checks (Section~\ref{sec:probe2}).}
 \end{tabularx}
 \end{table}

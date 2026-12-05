@@ -10,18 +10,18 @@
 \toprule
 \textbf{ID} & \textbf{Risk Statement \& Asset} & \textbf{Initial $L \times I$} & \textbf{Proposed Controls} & \textbf{Residual $L \times I$} & \textbf{Evidence Signal} \\
 \midrule
-R1 & Syntax-preserving SQLi mutations bypass ML Attack Score; threatens DB integrity & $4 \times 5 = 20$ (Critical) & Domain-constrained adversarial training (OC-1); dual-engine SQL AST fallback (TC-3); strict normalization (TC-1) & $2 \times 4 = 8$ (Medium) & AST vs. ML score discrepancy log spikes \\
+R1 & Syntax-preserving SQLi mutations bypass ML Attack Score; threatens DB integrity & $4 \times 5 = 20$ (Critical) & Strict RFC normalization (TC-1); stateful Jaccard telemetry (TC-2); dual-engine SQL AST fallback (TC-3); CI/CD mutation retraining (OC-1) & $2 \times 4 = 8$ (Medium) & AST vs. ML score discrepancy log spikes \\
 \midrule
-R2 & Distributed low-and-slow probing extracts ML decision boundary; threatens model confidentiality & $4 \times 3 = 12$ (High) & Stateful 60s sliding-window Jaccard detector with URI + JA4 clustering (TC-2); threshold score jittering & $2 \times 2 = 4$ (Low) & Near-duplicate query alerts ($\ge 5$ pairs, $J \ge 0.85$) in 60s window \\
+R2 & Distributed low-and-slow probing extracts ML decision boundary; threatens model confidentiality & $4 \times 3 = 12$ (High) & Stateful 60s sliding-window Jaccard detector with URI + JA4 clustering (TC-2); threshold score jittering (vendor-edge) & $2 \times 2 = 4$ (Low) & Near-duplicate query alerts ($\ge 5$ pairs, $J \ge 0.85$) in 60s window \\
 \midrule
 R3 & Parsing asymmetry between edge tokenizer and origin DB parser; threatens defense integrity & $3 \times 4 = 12$ (High) & Strict RFC HTTP canonicalization prior to tokenization (TC-1); bounded parse depth; fail-closed timeout policy & $1 \times 4 = 4$ (Low) & Inspection timeout counters and malformed MIME parse error rates \\
 \midrule
-R4 & Elevated false positive challenge rate on benign traffic; threatens availability and user trust & $3 \times 3 = 9$ (Medium) & Managed Challenge intermediate gating [20, 50]; structured FP review queue with 4-hour remediation SLA (OC-2) & $2 \times 2 = 4$ (Low) & Managed Challenge drop-off rate and verified customer FP tickets \\
+R4 & Elevated false positive challenge rate on benign traffic; threatens availability and user trust & $3 \times 3 = 9$ (Medium) & Managed Challenge intermediate gating [20, 50]; SQL AST disambiguation on [20, 50] (TC-3); FP review queue with 4h SLA (OC-2) & $2 \times 2 = 4$ (Low) & Managed Challenge drop-off rate and verified customer FP tickets \\
 \midrule
-R5 & Headless client and JA4 fingerprint spoofing evades bot scoring; threatens client filtering & $4 \times 3 = 12$ (High) & Multi-signal behavioral biometrics; cross-IP URI + JA4 sequence correlation (TC-2); step-up client attestation & $2 \times 3 = 6$ (Medium) & Canvas/audio browser entropy mismatch and headless challenge failures \\
+R5 & Headless client and JA4 fingerprint spoofing evades bot scoring; threatens client filtering & $4 \times 3 = 12$ (High) & Cross-IP URI + JA4 sequence correlation (TC-2); behavioral biometrics and step-up attestation (vendor-edge) & $2 \times 3 = 6$ (Medium) & Canvas/audio browser entropy mismatch and headless challenge failures \\
 \midrule
-R6 & Application traffic concept drift degrades ML detection recall over time; threatens model accuracy & $3 \times 4 = 12$ (High) & Weekly clean-holdout drift benchmarking; automated canary shadow model deployment and rollback gates (OC-3) & $1 \times 3 = 3$ (Low) & Prediction divergence score between shadow and production models \\
+R6 & Application traffic concept drift degrades ML detection recall over time; threatens model accuracy & $3 \times 4 = 12$ (High) & CI/CD mutation regression gating (OC-1); daily/weekly PSI drift audits and canary shadow rollback gates (OC-3) & $1 \times 3 = 3$ (Low) & Attack Score PSI and shadow vs. production prediction divergence \\
 \bottomrule
-\multicolumn{6}{@{}p{\textwidth}@{}}{\footnotesize \emph{Note:} Risk tiers follow the standardized 4-tier scale: Low (1 to 5), Medium (6 to 10), High (11 to 15), and Critical (16 to 25). Transitions are plotted in Fig.~\ref{fig:risk_heatmap}.}
+\multicolumn{6}{@{}p{\textwidth}@{}}{\footnotesize \emph{Note:} Risk tiers follow the standardized 4-tier scale: Low (1 to 5), Medium (6 to 10), High (11 to 15), and Critical (16 to 25). Residual ratings reflect likelihood-reduction efficacy $e_L$ via $L_{\mathrm{res}} = \lceil L(1 - e_L)\rceil$ alongside impact containment (Section~\ref{sec:threat_model}); transitions match Fig.~\ref{fig:risk_heatmap}.}
 \end{tabularx}
 \end{table}
