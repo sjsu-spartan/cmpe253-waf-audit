@@ -1,6 +1,6 @@
 # CMPE 253 Track A: Cloudflare ML WAF Governance Audit & Stateful Telemetry Threat Mapping
 
-**Author:** Pramod Kumar Yadav (San Jose State University, CMPE 253 Sec 01: AI Threat Intelligence)  
+**Author:** Pramod Yadav (San Jose State University, CMPE 253 Sec 01: AI Threat Intelligence)  
 **Track:** Track A (Governance Audit and Threat Mapping)
 
 ---
